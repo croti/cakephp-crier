@@ -634,8 +634,8 @@ msgstr "Schreibt Blogbeiträge und bearbeitet die eigenen."
 msgid "Editor"
 msgstr "Redakteur"
 
-msgid "Edits all blog posts, categories, tags, authors and media."
-msgstr "Bearbeitet alle Blogbeiträge, Kategorien, Schlagwörter, Autoren und Medien."
+msgid "Edits all blog posts, comments, categories, tags, authors and media."
+msgstr "Bearbeitet alle Blogbeiträge, Kommentare, Kategorien, Schlagwörter, Autoren und Medien."
 
 msgid "This account has an author already."
 msgstr "Zu diesem Konto gibt es schon einen Autor."
@@ -645,3 +645,174 @@ msgstr "Benutzerkonto"
 
 msgid "The user writes as this author; new posts of the user get this author."
 msgstr "Der Benutzer schreibt als dieser Autor; seine neuen Beiträge bekommen diesen Autor."
+
+msgid "Comments on this post are closed."
+msgstr "Die Kommentare zu diesem Beitrag sind geschlossen."
+
+msgid "User"
+msgstr "Benutzer"
+
+msgid "Your comment could not be sent. Please send it again."
+msgstr "Ihr Kommentar konnte nicht gesendet werden. Bitte senden Sie ihn noch einmal."
+
+msgid "You have written many comments just now. Please wait a few minutes."
+msgstr "Sie haben gerade viele Kommentare geschrieben. Bitte warten Sie ein paar Minuten."
+
+msgid "Thank you for your comment."
+msgstr "Vielen Dank für Ihren Kommentar."
+
+msgid "Thank you! Your comment will appear once it is approved."
+msgstr "Vielen Dank! Ihr Kommentar erscheint, sobald er freigegeben ist."
+
+msgid "{0} comment changed."
+msgid_plural "{0} comments changed."
+msgstr[0] "{0} Kommentar geändert."
+msgstr[1] "{0} Kommentare geändert."
+
+msgid "{0} spam comment deleted."
+msgid_plural "{0} spam comments deleted."
+msgstr[0] "{0} Spam-Kommentar gelöscht."
+msgstr[1] "{0} Spam-Kommentare gelöscht."
+
+msgid "The comment is saved."
+msgstr "Der Kommentar ist gespeichert."
+
+msgid "The comment is approved."
+msgstr "Der Kommentar ist freigegeben."
+
+msgid "The comment waits again."
+msgstr "Der Kommentar wartet wieder auf Freigabe."
+
+msgid "The comment is marked as spam."
+msgstr "Der Kommentar ist als Spam markiert."
+
+msgid "The comment is deleted."
+msgstr "Der Kommentar ist gelöscht."
+
+msgid "Choose comments and an action."
+msgstr "Wählen Sie Kommentare und eine Aktion."
+
+msgid "Waiting"
+msgstr "Wartend"
+
+msgid "Approved"
+msgstr "Freigegeben"
+
+msgid "Spam"
+msgstr "Spam"
+
+msgid "Enter an e-mail address."
+msgstr "Geben Sie eine E-Mail-Adresse ein."
+
+msgid "This comment cannot be answered."
+msgstr "Auf diesen Kommentar kann nicht geantwortet werden."
+
+msgid "{0} comment"
+msgid_plural "{0} comments"
+msgstr[0] "{0} Kommentar"
+msgstr[1] "{0} Kommentare"
+
+msgid "Reply"
+msgstr "Antworten"
+
+msgid "to {0}"
+msgstr "auf {0}"
+
+msgid "Comments"
+msgstr "Kommentare"
+
+msgid "No comments yet. Be the first!"
+msgstr "Noch keine Kommentare. Schreiben Sie den ersten!"
+
+msgid "Please sign in to write a comment."
+msgstr "Bitte melden Sie sich an, um einen Kommentar zu schreiben."
+
+msgid "Reply to {0}"
+msgstr "Antwort auf {0}"
+
+msgid "Write a comment"
+msgstr "Kommentar schreiben"
+
+msgid "Cancel reply"
+msgstr "Antwort abbrechen"
+
+msgid "You write as {0}."
+msgstr "Sie schreiben als {0}."
+
+msgid "E-mail (not shown)"
+msgstr "E-Mail (wird nicht angezeigt)"
+
+msgid "Comment"
+msgstr "Kommentar"
+
+msgid "Leave this field empty"
+msgstr "Dieses Feld leer lassen"
+
+msgid "Plain text; line breaks are kept."
+msgstr "Nur Text; Zeilenumbrüche bleiben erhalten."
+
+msgid "Plain text; line breaks are kept. Your e-mail address is not published."
+msgstr "Nur Text; Zeilenumbrüche bleiben erhalten. Ihre E-Mail-Adresse wird nicht veröffentlicht."
+
+msgid "Send comment"
+msgstr "Kommentar senden"
+
+msgid "Comment by {0}"
+msgstr "Kommentar von {0}"
+
+msgid "On {0}, written {1}"
+msgstr "Zu {0}, geschrieben am {1}"
+
+msgid "E-mail"
+msgstr "E-Mail"
+
+msgid "Name, e-mail or text contains"
+msgstr "Name, E-Mail oder Text enthält"
+
+msgid "Comments on {0}"
+msgstr "Kommentare zu {0}"
+
+msgid "Select all"
+msgstr "Alle auswählen"
+
+msgid "Post"
+msgstr "Beitrag"
+
+msgid "Written"
+msgstr "Geschrieben"
+
+msgid "Select the comment by {0}"
+msgstr "Kommentar von {0} auswählen"
+
+msgid "Approve"
+msgstr "Freigeben"
+
+msgid "Unapprove"
+msgstr "Zurückziehen"
+
+msgid "Delete the comment by {0}? Its replies are deleted too."
+msgstr "Den Kommentar von {0} löschen? Die Antworten darauf werden auch gelöscht."
+
+msgid "No comments are waiting."
+msgstr "Keine Kommentare warten auf Freigabe."
+
+msgid "No comments match."
+msgstr "Keine Kommentare gefunden."
+
+msgid "Selected comments:"
+msgstr "Ausgewählte Kommentare:"
+
+msgid "Mark as spam"
+msgstr "Als Spam markieren"
+
+msgid "Apply"
+msgstr "Ausführen"
+
+msgid "Delete all spam"
+msgstr "Allen Spam löschen"
+
+msgid "Delete all comments marked as spam?"
+msgstr "Alle als Spam markierten Kommentare löschen?"
+
+msgid "Allow comments"
+msgstr "Kommentare erlauben"

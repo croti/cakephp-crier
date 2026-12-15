@@ -7,6 +7,7 @@
  * @var \Crier\Model\Entity\Post|null $newer
  * @var \Crier\Model\Entity\Post|null $older
  * @var string $blogTitle
+ * @var array<string, mixed> $comments See BlogController::view()
  */
 use function Cake\Core\h;
 use function Cake\I18n\__d;
@@ -58,7 +59,7 @@ if ($feed !== null) {
     <?php if ($post->author && $post->author->bio) : ?>
         <aside class="crier-author-box">
             <?php if ($post->author->avatar) : ?>
-                <img class="crier-avatar" src="<?= h($post->author->avatar) ?>" alt="" width="64" height="64">
+                <img class="crier-avatar" src="<?= h($this->Crier->appUrl($post->author->avatar)) ?>" alt="" width="64" height="64">
             <?php endif; ?>
             <div>
                 <p class="crier-author-name">
@@ -85,4 +86,6 @@ if ($feed !== null) {
             <?php endif; ?>
         </nav>
     <?php endif; ?>
+
+    <?= $this->element('Crier.crier/blog/comments', ['post' => $post, 'comments' => $comments]) ?>
 </article>

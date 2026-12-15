@@ -5,13 +5,21 @@ namespace Crier\Controller;
 
 use Cake\Core\Configure;
 use Cake\Event\EventInterface;
+use Cake\Http\Exception\ForbiddenException;
 use Cake\Http\Exception\NotFoundException;
+use Cake\Http\Response;
 use Cake\I18n\DateTime;
 use Cake\ORM\Query\SelectQuery;
+use Crier\Comment\CommentConfig;
+use Crier\Comment\SpamGuard;
+use Crier\Integration\UserAccounts;
 use Crier\Model\Entity\Author;
+use Crier\Model\Entity\Comment;
 use Crier\Model\Entity\Post;
 use Crier\Model\Entity\Tag;
+use Crier\Model\Table\CommentsTable;
 use Crier\Model\Table\PostsTable;
+use Crier\Routing\BlogUrl;
 use Croute\Attribute\Nav;
 use function Cake\I18n\__d;
 
@@ -22,6 +30,11 @@ use function Cake\I18n\__d;
 #[Nav(label: 'Blog', icon: 'journal-text', domain: 'crier')]
 class BlogController extends AppController
 {
+    /**
+     * @var \Crier\Model\Table\CommentsTable
+     */
+    protected CommentsTable $Comments;
+
     protected PostsTable $Posts;
 
     /**
@@ -41,6 +54,9 @@ class BlogController extends AppController
         /** @var \Crier\Model\Table\PostsTable $posts */
         $posts = $this->fetchTable('Crier.Posts');
         $this->Posts = $posts;
+        /** @var \Crier\Model\Table\CommentsTable $comments */
+        $comments = $this->fetchTable('Crier.Comments');
+        $this->Comments = $comments;
         $this->paginate['limit'] = (int)Configure::read('Crier.blog.limit', 10);
     }
 
@@ -86,12 +102,14 @@ class BlogController extends AppController
     }
 
     /**
-     * One post.
+     * One post, with its comments. A POST adds a comment (see
+     * `Crier.comments`); with errors the page shows the form again.
      *
-     * @param string $slug Post slug
-     * @return void
+     * @param string $slug Address of the post
+     * @return \Cake\Http\Response|null
+     * @throws \Cake\Http\Exception\NotFoundException When the post is not visible
      */
-    public function view(string $slug): void
+    public function view(string $slug): ?Response
     {
         $post = $this->Posts->find('published')
             ->contain(['Categories', 'Authors', 'Tags'])
@@ -101,10 +119,137 @@ class BlogController extends AppController
             throw new NotFoundException(__d('crier', 'This post does not exist.'));
         }
 
+        $comments = $this->Comments;
+        $userId = $this->userId();
+        $open = CommentConfig::open($post);
+        $canWrite = $open && ($userId !== null || CommentConfig::guests());
+        $comment = $comments->newEmptyEntity();
+        if ($this->request->is('post')) {
+            if (!$canWrite) {
+                throw new ForbiddenException(__d('crier', 'Comments on this post are closed.'));
+            }
+            $response = $this->addComment($post, $comment, $userId);
+            if ($response !== null) {
+                return $response;
+            }
+        }
+
         $this->set('post', $post);
         $this->set('newer', $this->Posts->neighbour($post, true));
         $this->set('older', $this->Posts->neighbour($post, false));
         $this->set('blogTitle', $this->blogTitle());
+        $this->set('comments', [
+            'enabled' => CommentConfig::enabled(),
+            'list' => CommentConfig::enabled() ? $comments->thread($post) : [],
+            'open' => $open,
+            'canWrite' => $canWrite,
+            'replies' => CommentConfig::replies(),
+            'replyTo' => $canWrite ? $this->replyTo($post) : null,
+            'form' => $comment,
+            'user' => $userId !== null ? UserAccounts::name($this->request) : null,
+            'signedIn' => $userId !== null,
+        ]);
+
+        return null;
+    }
+
+    /**
+     * Save a comment from the form. Returns the redirect on success, null
+     * to show the form again.
+     *
+     * @param \Crier\Model\Entity\Post $post Post
+     * @param \Crier\Model\Entity\Comment $comment Empty comment
+     * @param int|null $userId Signed-in account
+     * @return \Cake\Http\Response|null
+     */
+    protected function addComment(Post $post, Comment $comment, ?int $userId): ?Response
+    {
+        $comments = $this->Comments;
+        $data = (array)$this->request->getData();
+        $input = [
+            'parent_id' => $data['parent_id'] ?? null,
+            'body' => $data['body'] ?? null,
+        ];
+        if ($userId === null) {
+            $input['name'] = $data['name'] ?? null;
+            $input['email'] = $data['email'] ?? null;
+        } else {
+            $input['name'] = UserAccounts::name($this->request) ?? __d('crier', 'User');
+            $input['email'] = UserAccounts::email($this->request);
+        }
+        $comments->patchEntity($comment, $input, ['validate' => $userId === null ? 'guest' : 'default']);
+        $comment->post_id = $post->id;
+        $comment->user_id = $userId;
+
+        if (!SpamGuard::isHuman($data, CommentConfig::minSeconds())) {
+            $this->Flash->error(
+                __d('crier', 'Your comment could not be sent. Please send it again.'),
+                ['key' => 'crierComment'],
+            );
+
+            return null;
+        }
+        $comment->ip_hash = SpamGuard::ipHash((string)$this->request->clientIp());
+        if ($comments->tooMany($comment->ip_hash)) {
+            $this->Flash->error(
+                __d('crier', 'You have written many comments just now. Please wait a few minutes.'),
+                ['key' => 'crierComment'],
+            );
+
+            return null;
+        }
+
+        $comment->status = $comments->statusFor($comment);
+        if (!$comments->save($comment)) {
+            $this->Flash->error(__d('crier', 'Please check your entries.'), ['key' => 'crierComment']);
+
+            return null;
+        }
+
+        // Full address: redirect() would add the base path to a built path again.
+        $url = (string)BlogUrl::post($post, true);
+        if ($comment->isApproved()) {
+            $this->Flash->success(__d('crier', 'Thank you for your comment.'), ['key' => 'crierComment']);
+
+            return $this->redirect($url . '#comment-' . $comment->id);
+        }
+        $this->Flash->success(
+            __d('crier', 'Thank you! Your comment will appear once it is approved.'),
+            ['key' => 'crierComment'],
+        );
+
+        return $this->redirect($url . '#comments');
+    }
+
+    /**
+     * The comment named by `?reply=`, if it can be answered.
+     *
+     * @param \Crier\Model\Entity\Post $post Post
+     * @return \Crier\Model\Entity\Comment|null
+     */
+    protected function replyTo(Post $post): ?Comment
+    {
+        $id = $this->request->getData('parent_id') ?? $this->request->getQuery('reply');
+        if (!CommentConfig::replies() || !is_scalar($id) || !ctype_digit((string)$id)) {
+            return null;
+        }
+        $comment = $this->Comments->find('approved')
+            ->where(['Comments.id' => (int)$id, 'Comments.post_id' => $post->id, 'Comments.parent_id IS' => null])
+            ->first();
+
+        return $comment instanceof Comment ? $comment : null;
+    }
+
+    /**
+     * The signed-in account as a whole number (comments store integers).
+     *
+     * @return int|null
+     */
+    protected function userId(): ?int
+    {
+        $id = UserAccounts::id($this->request);
+
+        return is_int($id) || (is_string($id) && ctype_digit($id)) ? (int)$id : null;
     }
 
     /**

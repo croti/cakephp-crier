@@ -2,7 +2,7 @@
 
 A blog for CakePHP 5. Posts are built from blocks (text, heading, image, quote, notice, code, button, divider) that are chained one after another, as in a block editor.
 
-> **Status: in development.** This version holds the block foundation (block types, the HTML filter, a behavior that gives any table block content, a helper that renders it), the block editor with a preview, the admin for posts, categories, tags, authors and a media library, the public blog with RSS feed and sitemap, and the connection to Cronyx, Croute and Crowd.
+> **Status: in development.** This version holds the block foundation (block types, the HTML filter, a behavior that gives any table block content, a helper that renders it), the block editor with a preview, the admin for posts, comments, categories, tags, authors and a media library, the public blog with comments, RSS feed and sitemap, and the connection to Cronyx, Croute and Crowd.
 
 Crier works on its own. With [Cronyx](https://github.com/croti/cakephp-cronyx), [Croute](https://github.com/croti/cakephp-croute) or [Crowd](https://github.com/croti/cakephp-crowd) loaded it uses them (theme, menus, users and rights), see [With Cronyx, Croute and Crowd](#with-cronyx-croute-and-crowd).
 
@@ -19,7 +19,7 @@ bin/cake plugin load Crier
 bin/cake migrations migrate -p Crier
 ```
 
-The migrations create `crier_posts` (with `user_id`, the account a post belongs to), `crier_categories`, `crier_tags`, `crier_posts_tags`, `crier_authors` and `crier_media`. The block editor and the `Blocks` behavior work without them, on your own tables.
+The migrations create `crier_posts` (with `user_id`, the account a post belongs to, and `comments_open`), `crier_comments`, `crier_categories`, `crier_tags`, `crier_posts_tags`, `crier_authors` and `crier_media`. The block editor and the `Blocks` behavior work without them, on your own tables.
 
 ## The blog
 
@@ -71,6 +71,7 @@ BlogUrl::feed(true);             // with scheme and host
 The admin pages are at `/admin/blog` (`Crier.manage.path`):
 
 - **Posts**: list with tabs for drafts, scheduled and published posts, filters for category, author and tag, and a title search; visible posts have a link to their page. The form has the block editor with preview, the teaser and a sidebar for status, date, category, author, tags, cover image and the description for search engines. After saving you stay on the post.
+- **Comments**: starts with the comments waiting for approval; tabs for approved ones and spam, a search in name, e-mail address and text, and the comments of one post (linked from the post form). Approve, take back, mark as spam, edit or delete them one by one or several at once; delete all spam with one click. See [Comments](#comments).
 - **Categories**: a tree. Move categories up and down among their siblings, or to another parent. A category with subcategories cannot be deleted; deleting one keeps its posts, without category.
 - **Tags**: with the number of posts. Tags are also created by typing them into a post, separated by commas; a name that differs only in case or accents is the same tag.
 - **Authors**: name, short bio and picture. Inactive authors are no longer offered for new posts. Authors are kept apart from user accounts, so the blog runs without a user plugin; with an accounts table (Crowd's, or `Crier.users`) the form links an author to an account.
@@ -103,12 +104,45 @@ $post->isVisible();
 
 Addresses (slugs) are made from the title or name when left empty, with a number added while they are taken (`news-2`). An address typed in is cleaned up (`Mein Beitrag!` becomes `mein-beitrag`) and must be free.
 
+### Comments
+
+Visitors comment below a post; the post form switches comments off for that post (*Allow comments*). Comments are plain text: line breaks are kept, HTML is shown as typed, links are not made clickable. A comment can be answered (one level of replies). Guests give their name and e-mail address, which is never shown; signed-in users write under their account's name.
+
+New comments wait for approval until the writer (the account, or else the e-mail address) has one approved comment; after that they appear at once, as in WordPress. Against spam, without cookies or outside services:
+
+- a hidden field people leave empty, and a signed time stamp: forms sent within three seconds or after a day are refused;
+- at most five comments in ten minutes from one IP address. The address is not stored, only a keyed hash of it (with your app's security salt).
+
+```php
+'Crier' => ['comments' => [
+    'enabled' => true,       // false: no comments anywhere (stored ones are kept, hidden)
+    'guests' => true,        // false: only signed-in users write
+    'moderation' => 'first', // 'all': every comment waits; 'none': none waits
+    'replies' => true,
+    'closeAfter' => null,    // days after publishing, e.g. 30; null: never
+    'maxLength' => 5000,
+    'rate' => ['count' => 5, 'minutes' => 10],  // count 0: no limit
+    'minSeconds' => 3,
+]],
+```
+
+The list and the form are the element `crier/blog/comments`; override it in `templates/plugin/Crier/element/crier/blog/comments.php`. In code:
+
+```php
+$comments = $this->fetchTable('Crier.Comments');
+$comments->thread($post);       // approved comments, oldest first, each with its approved `replies`
+$comments->countFor($post);     // number of approved comments
+$comments->pendingCount();      // waiting for approval, e.g. for a dashboard
+```
+
+Deleting a post deletes its comments; deleting a comment deletes its replies.
+
 ### Fixtures
 
 Crier's fixtures are part of the Composer package, for your own tests. Create the tables with the plugin's migrations in `tests/bootstrap.php` (`(new Migrator())->runMany([['plugin' => 'Crier'], …])`), then list the fixtures you need:
 
 ```php
-protected array $fixtures = ['plugin.Crier.Posts', 'plugin.Crier.Categories', 'plugin.Crier.Tags', 'plugin.Crier.PostsTags', 'plugin.Crier.Authors'];
+protected array $fixtures = ['plugin.Crier.Posts', 'plugin.Crier.Categories', 'plugin.Crier.Tags', 'plugin.Crier.PostsTags', 'plugin.Crier.Authors', 'plugin.Crier.Comments'];
 ```
 
 They use the plugin's table classes, so they also work in apps that turn off fallback table classes (the CakePHP 5 default).
@@ -302,7 +336,7 @@ Crier uses the other plugins of the family when they are loaded; none of them is
 
 **Croute.**
 
-- The admin pages carry `#[Nav]` attributes: the automatic menu `admin` gets a group *Blog* with Posts, New post, Categories, Tags, Authors and Media (`Croute.groups.Blog` sets its icon and position).
+- The admin pages carry `#[Nav]` attributes: the automatic menu `admin` gets a group *Blog* with Posts, New post, Comments, Categories, Tags, Authors and Media (`Croute.groups.Blog` sets its icon and position).
 - Three data sources can be placed anywhere in a menu: `crier_categories` (active categories as a tree), `crier_posts` (published posts, newest first; filter by category or author) and `crier_tags`. Their links follow the blog's named routes. Configure a source of the same name under `Croute.sources` to replace it, or set it to `false` to remove it.
 
 **Crowd.** The admin pages are closed until the permission matrix opens them. A post belongs to the account that wrote it (`user_id`, `#[OwnRecords]`):
@@ -311,10 +345,11 @@ Crier uses the other plugins of the family when they are loaded; none of them is
 - `Posts::edit@all` (or the whole controller) opens all posts and the choice of any author. A new post with the author left empty gets the user's own author.
 - `bin/cake crier roles` creates two roles:
   - **author**: own posts, the preview, the media library and uploads;
-  - **editor**: all posts, categories, tags, authors and media.
+  - **editor**: all posts, comments, categories, tags, authors and media.
 
   Existing roles keep their other permissions; missing ones are added. Then assign them: `bin/cake crowd role assign author ann@example.com`.
 - The tabs of the admin pages show only what the user may open.
+- Comments are moderated with `Crier.Manage/Comments` (part of the role editor). The blog itself (`Crier.Blog`) must be open to read and write comments: add `'Crier.Blog::*'` to `Crowd.access.public` for guests and to `Crowd.access.signedIn` for everybody signed in, or open it in the matrix.
 - With `'crowd' => false`, or Crowd's `authorization` switched off, posts are not limited to their owners: every role allowed `Posts::edit` edits all posts.
 
 Another user system works too: Crier reads the signed-in user from the request's `identity` attribute (cakephp/authentication), stores its id on new posts and links authors to the accounts in `Crier.users`:
@@ -323,7 +358,7 @@ Another user system works too: Crier reads the signed-in user from the request's
 'Crier' => ['users' => ['table' => 'Users', 'title' => 'name']],
 ```
 
-Rights for own posts then come from your app. Account ids must be whole numbers; each account has at most one author.
+Rights for own posts then come from your app. A signed-in user comments under the name of the account (`display_name`, `name`, `username` or `email`). Account ids must be whole numbers; each account has at most one author.
 
 ## Configuration
 

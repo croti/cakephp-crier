@@ -12,8 +12,6 @@
  * @var string $actions Buttons (HTML)
  * @var bool $crierUseBlocks
  */
-use Crier\Integration\Plugins;
-use Crowd\View\Helper\UserHelper;
 use function Cake\Core\h;
 use function Cake\I18n\__d;
 
@@ -21,6 +19,7 @@ $actions ??= '';
 $crumbs ??= [];
 $tabs = [
     'Posts' => __d('crier', 'Posts'),
+    'Comments' => __d('crier', 'Comments'),
     'Categories' => __d('crier', 'Categories'),
     'Tags' => __d('crier', 'Tags'),
     'Authors' => __d('crier', 'Authors'),
@@ -28,19 +27,12 @@ $tabs = [
 ];
 $current = $this->getRequest()->getParam('controller');
 // With Crowd: only the tabs the user may open.
-if (Plugins::crowdRights() && class_exists(UserHelper::class)) {
-    if (!$this->helpers()->has('User')) {
-        $this->loadHelper('User', ['className' => 'Crowd.User']);
-    }
-    $user = $this->helpers()->get('User');
-    $tabs = array_filter(
-        $tabs,
-        fn(string $controller): bool => $controller === $current
-            || !$user instanceof UserHelper
-            || $user->can(['controller' => $controller, 'action' => 'index']),
-        ARRAY_FILTER_USE_KEY,
-    );
-}
+$tabs = array_filter(
+    $tabs,
+    fn(string $controller): bool => $controller === $current
+        || $this->Crier->may(['controller' => $controller, 'action' => 'index']),
+    ARRAY_FILTER_USE_KEY,
+);
 
 // Bootstrap markup, also for a layout that renders the breadcrumbs.
 if (!str_starts_with(get_class($this->Breadcrumbs), 'BootstrapUI\\')) {

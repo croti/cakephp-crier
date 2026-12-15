@@ -123,7 +123,7 @@ class CrouteTest extends TestCase
         $this->assertNotNull($blog);
         $this->assertSame('journal-text', $blog['icon']);
         $this->assertSame(
-            ['Posts', 'New post', 'Categories', 'Tags', 'Authors', 'Media'],
+            ['Posts', 'New post', 'Comments', 'Categories', 'Tags', 'Authors', 'Media'],
             array_column($blog['children'], 'title'),
         );
     }

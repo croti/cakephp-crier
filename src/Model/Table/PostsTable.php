@@ -29,6 +29,7 @@ use function Cake\I18n\__d;
  * @property \Cake\ORM\Association\BelongsTo<\Crier\Model\Table\CategoriesTable> $Categories
  * @property \Cake\ORM\Association\BelongsTo<\Crier\Model\Table\AuthorsTable> $Authors
  * @property \Cake\ORM\Association\BelongsToMany<\Crier\Model\Table\TagsTable> $Tags
+ * @property \Cake\ORM\Association\HasMany<\Crier\Model\Table\CommentsTable> $Comments
  * @mixin \Crier\Model\Behavior\BlocksBehavior
  * @mixin \Crier\Model\Behavior\SlugBehavior
  * @extends \Cake\ORM\Table<array{Blocks: \Crier\Model\Behavior\BlocksBehavior, Slug: \Crier\Model\Behavior\SlugBehavior, Timestamp: \Cake\ORM\Behavior\TimestampBehavior}, \Crier\Model\Entity\Post>
@@ -66,6 +67,11 @@ class PostsTable extends Table
             'targetForeignKey' => 'tag_id',
             'sort' => ['Tags.name' => 'ASC'],
         ]);
+        $this->hasMany('Comments', [
+            'className' => 'Crier.Comments',
+            'foreignKey' => 'post_id',
+            'dependent' => true,
+        ]);
     }
 
     /**
@@ -98,6 +104,7 @@ class PostsTable extends Table
             ])
             ->allowEmptyString('meta_description')
             ->maxLength('meta_description', 300, __d('crier', 'At most {0} characters.', 300))
+            ->boolean('comments_open')
             ->allowEmptyString('tag_string')
             ->maxLength('tag_string', 1000, __d('crier', 'At most {0} characters.', 1000));
     }

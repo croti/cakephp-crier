@@ -632,7 +632,7 @@ msgstr ""
 msgid "Editor"
 msgstr ""
 
-msgid "Edits all blog posts, categories, tags, authors and media."
+msgid "Edits all blog posts, comments, categories, tags, authors and media."
 msgstr ""
 
 msgid "This account has an author already."
@@ -642,4 +642,175 @@ msgid "User account"
 msgstr ""
 
 msgid "The user writes as this author; new posts of the user get this author."
+msgstr ""
+
+msgid "Comments on this post are closed."
+msgstr ""
+
+msgid "User"
+msgstr ""
+
+msgid "Your comment could not be sent. Please send it again."
+msgstr ""
+
+msgid "You have written many comments just now. Please wait a few minutes."
+msgstr ""
+
+msgid "Thank you for your comment."
+msgstr ""
+
+msgid "Thank you! Your comment will appear once it is approved."
+msgstr ""
+
+msgid "{0} comment changed."
+msgid_plural "{0} comments changed."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "{0} spam comment deleted."
+msgid_plural "{0} spam comments deleted."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "The comment is saved."
+msgstr ""
+
+msgid "The comment is approved."
+msgstr ""
+
+msgid "The comment waits again."
+msgstr ""
+
+msgid "The comment is marked as spam."
+msgstr ""
+
+msgid "The comment is deleted."
+msgstr ""
+
+msgid "Choose comments and an action."
+msgstr ""
+
+msgid "Waiting"
+msgstr ""
+
+msgid "Approved"
+msgstr ""
+
+msgid "Spam"
+msgstr ""
+
+msgid "Enter an e-mail address."
+msgstr ""
+
+msgid "This comment cannot be answered."
+msgstr ""
+
+msgid "{0} comment"
+msgid_plural "{0} comments"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Reply"
+msgstr ""
+
+msgid "to {0}"
+msgstr ""
+
+msgid "Comments"
+msgstr ""
+
+msgid "No comments yet. Be the first!"
+msgstr ""
+
+msgid "Please sign in to write a comment."
+msgstr ""
+
+msgid "Reply to {0}"
+msgstr ""
+
+msgid "Write a comment"
+msgstr ""
+
+msgid "Cancel reply"
+msgstr ""
+
+msgid "You write as {0}."
+msgstr ""
+
+msgid "E-mail (not shown)"
+msgstr ""
+
+msgid "Comment"
+msgstr ""
+
+msgid "Leave this field empty"
+msgstr ""
+
+msgid "Plain text; line breaks are kept."
+msgstr ""
+
+msgid "Plain text; line breaks are kept. Your e-mail address is not published."
+msgstr ""
+
+msgid "Send comment"
+msgstr ""
+
+msgid "Comment by {0}"
+msgstr ""
+
+msgid "On {0}, written {1}"
+msgstr ""
+
+msgid "E-mail"
+msgstr ""
+
+msgid "Name, e-mail or text contains"
+msgstr ""
+
+msgid "Comments on {0}"
+msgstr ""
+
+msgid "Select all"
+msgstr ""
+
+msgid "Post"
+msgstr ""
+
+msgid "Written"
+msgstr ""
+
+msgid "Select the comment by {0}"
+msgstr ""
+
+msgid "Approve"
+msgstr ""
+
+msgid "Unapprove"
+msgstr ""
+
+msgid "Delete the comment by {0}? Its replies are deleted too."
+msgstr ""
+
+msgid "No comments are waiting."
+msgstr ""
+
+msgid "No comments match."
+msgstr ""
+
+msgid "Selected comments:"
+msgstr ""
+
+msgid "Mark as spam"
+msgstr ""
+
+msgid "Apply"
+msgstr ""
+
+msgid "Delete all spam"
+msgstr ""
+
+msgid "Delete all comments marked as spam?"
+msgstr ""
+
+msgid "Allow comments"
 msgstr ""

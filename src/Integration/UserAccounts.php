@@ -99,12 +99,39 @@ class UserAccounts
      */
     public static function name(ServerRequest $request): ?string
     {
+        $value = static::field($request, ['display_name', 'name', 'username', 'email']);
+
+        return $value !== null ? mb_substr($value, 0, 100) : null;
+    }
+
+    /**
+     * E-mail address of the signed-in user, if the account has one.
+     *
+     * @param \Cake\Http\ServerRequest $request Request
+     * @return string|null
+     */
+    public static function email(ServerRequest $request): ?string
+    {
+        $value = static::field($request, ['email']);
+
+        return $value !== null && filter_var($value, FILTER_VALIDATE_EMAIL) !== false ? $value : null;
+    }
+
+    /**
+     * The first non-empty of these fields of the signed-in user's account.
+     *
+     * @param \Cake\Http\ServerRequest $request Request
+     * @param list<string> $fields Field names
+     * @return string|null
+     */
+    protected static function field(ServerRequest $request, array $fields): ?string
+    {
         $identity = $request->getAttribute('identity');
         $data = null;
         if (is_object($identity) && method_exists($identity, 'getOriginalData')) {
             $data = $identity->getOriginalData();
         }
-        foreach (['display_name', 'name', 'username', 'email'] as $field) {
+        foreach ($fields as $field) {
             $value = null;
             if ($data instanceof EntityInterface) {
                 $value = $data->get($field);
@@ -112,7 +139,7 @@ class UserAccounts
                 $value = $data[$field] ?? null;
             }
             if (is_string($value) && trim($value) !== '') {
-                return mb_substr(trim($value), 0, 100);
+                return trim($value);
             }
         }
 

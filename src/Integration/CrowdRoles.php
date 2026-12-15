@@ -39,6 +39,7 @@ class CrowdRoles
             ],
             'editor' => [
                 'Crier.Manage/Posts' => ['*'],
+                'Crier.Manage/Comments' => ['*'],
                 'Crier.Manage/Categories' => ['*'],
                 'Crier.Manage/Tags' => ['*'],
                 'Crier.Manage/Authors' => ['*'],
@@ -62,7 +63,7 @@ class CrowdRoles
             ],
             'editor' => [
                 'name' => __d('crier', 'Editor'),
-                'description' => __d('crier', 'Edits all blog posts, categories, tags, authors and media.'),
+                'description' => __d('crier', 'Edits all blog posts, comments, categories, tags, authors and media.'),
             ],
         ];
     }

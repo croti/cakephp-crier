@@ -100,6 +100,7 @@ class PostsController extends AppController
     {
         $post = $this->Posts->newEmptyEntity();
         $post->status = PostStatus::Draft;
+        $post->comments_open = true;
         $userId = $this->userId();
         if ($userId !== null) {
             $post->user_id = $userId;
@@ -167,6 +168,9 @@ class PostsController extends AppController
         $this->set('categories', $this->Posts->Categories->options());
         $this->set('authors', $this->authorOptions($post->author_id));
         $this->set('authorEmpty', $this->authorEmpty());
+        $this->set('commentCount', $post->isNew()
+            ? null
+            : $this->Posts->Comments->find()->where(['post_id' => $post->id])->count());
         $this->render('form');
 
         return null;

@@ -7,8 +7,10 @@ use Cake\Console\TestSuite\ConsoleIntegrationTestTrait;
 use Cake\Core\Configure;
 use Cake\TestSuite\IntegrationTestTrait;
 use Cake\TestSuite\TestCase;
+use Crier\Comment\SpamGuard;
 use Crier\Integration\CrowdRoles;
 use Crier\Model\Entity\Post;
+use Crier\Model\Enum\CommentStatus;
 use Crier\Model\Table\PostsTable;
 use Crier\Test\TestCase\IntegrationsTrait;
 use Crowd\Model\Entity\User;
@@ -34,6 +36,7 @@ class CrowdTest extends TestCase
         'plugin.Crier.Posts',
         'plugin.Crier.PostsTags',
         'plugin.Crier.Media',
+        'plugin.Crier.Comments',
         'plugin.Crowd.Users',
         'plugin.Crowd.Roles',
         'plugin.Crowd.RolesUsers',
@@ -248,6 +251,57 @@ class CrowdTest extends TestCase
         $this->post('/admin/blog/authors/add', ['name' => 'Niemand', 'user_id' => 999]);
         $this->assertResponseContains('Choose one of the options.');
         $this->assertFalse($this->Posts->Authors->exists(['name' => 'Niemand']));
+    }
+
+    /**
+     * A signed-in user comments under the account's name, without e-mail
+     * field; the post's owner gets the badge "Author". Editors moderate.
+     *
+     * @return void
+     */
+    public function testSignedInComment(): void
+    {
+        // The blog is open to guests and to every signed-in user.
+        Configure::write('Crowd.access.public', ['Crier.Blog::*']);
+        Configure::write('Crowd.access.signedIn', ['Crowd.Profile::*', 'Crier.Blog::*']);
+        $this->resetFamily();
+        $ann = $this->user('ann@example.com', 'Ann Author', 'author');
+        $post = $this->makePost('Anns Beitrag', $ann);
+        $this->Posts->updateAll(['status' => 'published', 'published' => '2026-01-01 10:00:00'], ['id' => $post->id]);
+
+        $this->session(['Auth' => $ann->id]);
+        $this->get('/blog/anns-beitrag');
+        $this->assertResponseOk();
+        $this->assertResponseContains('You write as Ann Author.');
+        $this->assertResponseNotContains('name="email"');
+
+        $this->enableCsrfToken();
+        $this->post('/blog/anns-beitrag', [
+            'body' => 'Danke fürs Lesen!',
+            'name' => 'Jemand anderes',
+            SpamGuard::TOKEN => SpamGuard::token(time() - 30),
+        ]);
+        $this->assertRedirectContains('/blog/anns-beitrag#comment');
+        /** @var \Crier\Model\Table\CommentsTable $comments */
+        $comments = $this->getTableLocator()->get('Crier.Comments');
+        $comment = $comments->find()->firstOrFail();
+        $this->assertSame('Ann Author', $comment->name);
+        $this->assertSame('ann@example.com', $comment->email);
+        $this->assertSame($ann->id, $comment->user_id);
+        $this->assertSame(CommentStatus::Pending, $comment->status, 'the first comment waits');
+
+        $comments->setStatus($comment, CommentStatus::Approved);
+        $this->get('/blog/anns-beitrag');
+        $this->assertResponseContains('<span class="crier-comment-badge">Author</span>');
+
+        // Authors do not moderate; editors do.
+        $this->get('/admin/blog/comments');
+        $this->assertResponseCode(403);
+        $eve = $this->user('eve@example.com', 'Eve Editor', 'editor');
+        $this->session(['Auth' => $eve->id]);
+        $this->get('/admin/blog/comments?status=all');
+        $this->assertResponseOk();
+        $this->assertResponseContains('Danke fürs Lesen!');
     }
 
     /**

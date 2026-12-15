@@ -6,8 +6,10 @@
  * @var array<int, string> $authors
  * @var string|false|null $authorEmpty
  */
+use Crier\Comment\CommentConfig;
 use Crier\Model\Enum\PostStatus;
 use function Cake\I18n\__d;
+use function Cake\I18n\__dn;
 
 $title = $post->isNew() ? __d('crier', 'New post') : (string)$post->getOriginal('title');
 echo $this->element('Crier.crier/manage/header', [
@@ -70,6 +72,25 @@ $field = fn(string $name, array $options): string => $this->element('Crier.crier
                 <?php endif; ?>
             </div>
         </div>
+        <?php if (CommentConfig::enabled()) : ?>
+            <div class="card mb-4">
+                <div class="card-header fw-semibold"><?= __d('crier', 'Comments') ?></div>
+                <div class="card-body">
+                    <?= $field('comments_open', [
+                        'type' => 'checkbox',
+                        'label' => __d('crier', 'Allow comments'),
+                    ]) ?>
+                    <?php if (($commentCount ?? null) !== null && $this->Crier->may(['controller' => 'Comments', 'action' => 'index'])) : ?>
+                        <p class="small mb-0">
+                            <?= $this->Html->link(
+                                __dn('crier', '{0} comment', '{0} comments', $commentCount, $commentCount),
+                                ['controller' => 'Comments', 'action' => 'index', '?' => ['post' => $post->id, 'status' => 'all']],
+                            ) ?>
+                        </p>
+                    <?php endif; ?>
+                </div>
+            </div>
+        <?php endif; ?>
         <div class="card mb-4">
             <div class="card-header fw-semibold"><?= __d('crier', 'Sorting') ?></div>
             <div class="card-body">

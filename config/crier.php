@@ -161,6 +161,37 @@ return [
         'limit' => 24,
     ],
 
+    // Comments below the posts. Plain text only; links are not made
+    // clickable. Signed-in users write under their account's name.
+    'comments' => [
+        // false: no comments anywhere (stored ones stay, hidden).
+        'enabled' => true,
+        // Visitors who are not signed in may write (with name and e-mail
+        // address; the address is never shown). false: only signed-in users.
+        'guests' => true,
+        // Which new comments wait for approval in the admin area:
+        // 'first': until a writer (account or e-mail address) has one
+        // approved comment, then they appear at once; 'all': every one;
+        // 'none': none.
+        'moderation' => 'first',
+        // Replies to comments (one level).
+        'replies' => true,
+        // Close the comments of a post this many days after publishing;
+        // null: never. Per post they can be switched off in its form.
+        'closeAfter' => null,
+        // Longest comment in characters.
+        'maxLength' => 5000,
+        // At most `count` comments per `minutes` from one IP address
+        // (counted with a keyed hash; the address is not stored). Count 0:
+        // no limit.
+        'rate' => [
+            'count' => 5,
+            'minutes' => 10,
+        ],
+        // Forms sent faster than this (seconds) count as sent by a bot.
+        'minSeconds' => 3,
+    ],
+
     // Preview of unsaved blocks (POST to the `Manage/Preview` route).
     'preview' => [
         // Layout of the preview page; null: the app's default layout.

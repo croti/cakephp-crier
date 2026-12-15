@@ -8,12 +8,14 @@ use Cake\I18n\DateTime;
 use Cake\View\Helper;
 use Crier\Block\BlockList;
 use Crier\Block\BlockRegistry;
+use Crier\Integration\Plugins;
 use Crier\Model\Entity\Author;
 use Crier\Model\Entity\Category;
 use Crier\Model\Entity\Post;
 use Crier\Model\Entity\Tag;
 use Crier\Routing\AppPath;
 use Crier\Routing\BlogUrl;
+use Crowd\View\Helper\UserHelper;
 use IntlDateFormatter;
 use function Cake\Core\h;
 
@@ -323,6 +325,27 @@ class CrierHelper extends Helper
         $attributes = array_filter($attributes, fn($value): bool => $value !== false && $value !== null);
 
         return $this->Html->tag('a', h($title), ['href' => $url] + $attributes);
+    }
+
+    /**
+     * Whether the signed-in user may open an address of the admin area.
+     * Always true without Crowd's rights (the app protects the area then).
+     *
+     * @param array<string, mixed> $url Route within the current prefix
+     * @return bool
+     */
+    public function may(array $url): bool
+    {
+        if (!Plugins::crowdRights() || !class_exists(UserHelper::class)) {
+            return true;
+        }
+        $view = $this->getView();
+        if (!$view->helpers()->has('User')) {
+            $view->loadHelper('User', ['className' => 'Crowd.User']);
+        }
+        $user = $view->helpers()->get('User');
+
+        return !$user instanceof UserHelper || $user->can($url);
     }
 
     /**

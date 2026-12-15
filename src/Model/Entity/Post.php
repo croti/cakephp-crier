@@ -24,12 +24,14 @@ use Crier\Model\Enum\PostStatus;
  * @property int|null $user_id Account the post belongs to
  * @property string|null $cover_image
  * @property string|null $meta_description
+ * @property bool $comments_open Comments allowed on this post
  * @property \Cake\I18n\DateTime|null $created
  * @property \Cake\I18n\DateTime|null $modified
  * @property \Crier\Model\Entity\Category|null $category
  * @property \Crier\Model\Entity\Author|null $author
  * @property array<\Crier\Model\Entity\Tag> $tags
  * @property string $tag_string Names of the tags, separated by commas
+ * @property array<\Crier\Model\Entity\Comment> $comments
  */
 class Post extends Entity
 {
@@ -51,6 +53,7 @@ class Post extends Entity
         'author_id' => true,
         'cover_image' => true,
         'meta_description' => true,
+        'comments_open' => true,
         'tags' => true,
         'tag_string' => true,
     ];
