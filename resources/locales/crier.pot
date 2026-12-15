@@ -1,0 +1,109 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "This field is required."
+msgstr ""
+
+msgid "At most {0} characters."
+msgstr ""
+
+msgid "Choose one of the options."
+msgstr ""
+
+msgid "Enter a web address (https://…) or a path (/…)."
+msgstr ""
+
+msgid "Unknown block type \"{0}\"."
+msgstr ""
+
+msgid "Button"
+msgstr ""
+
+msgid "Label"
+msgstr ""
+
+msgid "Address"
+msgstr ""
+
+msgid "Style"
+msgstr ""
+
+msgid "Primary"
+msgstr ""
+
+msgid "Secondary"
+msgstr ""
+
+msgid "Open in a new tab"
+msgstr ""
+
+msgid "Code"
+msgstr ""
+
+msgid "Language"
+msgstr ""
+
+msgid "Divider"
+msgstr ""
+
+msgid "Heading"
+msgstr ""
+
+msgid "Level"
+msgstr ""
+
+msgid "Anchor"
+msgstr ""
+
+msgid "Image"
+msgstr ""
+
+msgid "Image address"
+msgstr ""
+
+msgid "Alternative text"
+msgstr ""
+
+msgid "Caption"
+msgstr ""
+
+msgid "Width"
+msgstr ""
+
+msgid "Text width"
+msgstr ""
+
+msgid "Wide"
+msgstr ""
+
+msgid "Full width"
+msgstr ""
+
+msgid "Notice"
+msgstr ""
+
+msgid "Kind"
+msgstr ""
+
+msgid "Info"
+msgstr ""
+
+msgid "Tip"
+msgstr ""
+
+msgid "Warning"
+msgstr ""
+
+msgid "Title"
+msgstr ""
+
+msgid "Text"
+msgstr ""
+
+msgid "Quote"
+msgstr ""
+
+msgid "Source"
+msgstr ""

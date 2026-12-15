@@ -1,0 +1,111 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: de_DE\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "This field is required."
+msgstr "Dieses Feld ist erforderlich."
+
+msgid "At most {0} characters."
+msgstr "Höchstens {0} Zeichen."
+
+msgid "Choose one of the options."
+msgstr "Bitte wählen Sie eine der Möglichkeiten."
+
+msgid "Enter a web address (https://…) or a path (/…)."
+msgstr "Geben Sie eine Webadresse (https://…) oder einen Pfad (/…) ein."
+
+msgid "Unknown block type \"{0}\"."
+msgstr "Unbekannter Blocktyp „{0}“."
+
+msgid "Button"
+msgstr "Button"
+
+msgid "Label"
+msgstr "Beschriftung"
+
+msgid "Address"
+msgstr "Adresse"
+
+msgid "Style"
+msgstr "Stil"
+
+msgid "Primary"
+msgstr "Hauptaktion"
+
+msgid "Secondary"
+msgstr "Nebenaktion"
+
+msgid "Open in a new tab"
+msgstr "In neuem Tab öffnen"
+
+msgid "Code"
+msgstr "Code"
+
+msgid "Language"
+msgstr "Sprache"
+
+msgid "Divider"
+msgstr "Trennlinie"
+
+msgid "Heading"
+msgstr "Überschrift"
+
+msgid "Level"
+msgstr "Ebene"
+
+msgid "Anchor"
+msgstr "Sprungmarke"
+
+msgid "Image"
+msgstr "Bild"
+
+msgid "Image address"
+msgstr "Bildadresse"
+
+msgid "Alternative text"
+msgstr "Alternativtext"
+
+msgid "Caption"
+msgstr "Bildunterschrift"
+
+msgid "Width"
+msgstr "Breite"
+
+msgid "Text width"
+msgstr "Textbreite"
+
+msgid "Wide"
+msgstr "Breit"
+
+msgid "Full width"
+msgstr "Volle Breite"
+
+msgid "Notice"
+msgstr "Hinweis"
+
+msgid "Kind"
+msgstr "Art"
+
+msgid "Info"
+msgstr "Info"
+
+msgid "Tip"
+msgstr "Tipp"
+
+msgid "Warning"
+msgstr "Warnung"
+
+msgid "Title"
+msgstr "Titel"
+
+msgid "Text"
+msgstr "Text"
+
+msgid "Quote"
+msgstr "Zitat"
+
+msgid "Source"
+msgstr "Quelle"
