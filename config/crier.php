@@ -109,7 +109,13 @@ return [
     // false: no routes. The controllers use the plugin's own `Manage`
     // prefix and extend your App\Controller\AppController: protect the path.
     'manage' => [
+        // URL path of the admin pages; null: /<prefix>/blog; false: no
+        // routes (connect your own).
         'path' => '/admin/blog',
+        // Routing prefix of the admin pages, e.g. 'Admin' or 'Admin/Blog'.
+        // The controllers and templates stay in Manage; Crowd's permissions
+        // carry the prefix (`Crier.Admin/Posts`). Default: 'Manage'.
+        'prefix' => 'Manage',
         // Layout of the admin pages; null keeps the app's default.
         'layout' => null,
         // true if the layout shows the `title` and `actions` view blocks and
@@ -205,7 +211,7 @@ return [
         'mergeMinutes' => 10,
     ],
 
-    // Preview of unsaved blocks (POST to the `Manage/Preview` route).
+    // Preview of unsaved blocks (POST to the `Preview` route of the admin pages).
     'preview' => [
         // Layout of the preview page; null: the app's default layout.
         'layout' => null,

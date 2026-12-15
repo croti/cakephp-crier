@@ -138,6 +138,7 @@ ConnectionManager::alias('test', 'default');
 
 Plugin::getCollection()->add(new CrierPlugin(['path' => $pluginRoot . DS]));
 CrierPlugin::loadConfig();
+CrierPlugin::aliasControllers();
 
 // Crowd's tables too when Crowd is installed (dev dependency), for the
 // integration tests; the plugin is loaded only while they run.

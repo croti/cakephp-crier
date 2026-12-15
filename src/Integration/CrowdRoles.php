@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace Crier\Integration;
 
 use Cake\ORM\Locator\LocatorAwareTrait;
+use Crier\CrierPlugin;
 use Crowd\Model\Entity\Role;
 use Crowd\Model\Table\PermissionsTable;
 use RuntimeException;
@@ -25,26 +26,29 @@ class CrowdRoles
     use LocatorAwareTrait;
 
     /**
-     * Permissions by role alias: resource => actions.
+     * Permissions by role alias: resource (with the configured prefix,
+     * e.g. `Crier.Manage/Posts`) => actions.
      *
      * @return array<string, array<string, list<string>>>
      */
     public static function permissions(): array
     {
+        $p = 'Crier.' . CrierPlugin::prefix() . '/';
+
         return [
             'author' => [
-                'Crier.Manage/Posts' => ['index', 'add', 'edit', 'delete', 'revisions', 'compare', 'restore'],
-                'Crier.Manage/Preview' => ['*'],
-                'Crier.Manage/Media' => ['index', 'add', 'upload', 'browse'],
+                $p . 'Posts' => ['index', 'add', 'edit', 'delete', 'revisions', 'compare', 'restore'],
+                $p . 'Preview' => ['*'],
+                $p . 'Media' => ['index', 'add', 'upload', 'browse'],
             ],
             'editor' => [
-                'Crier.Manage/Posts' => ['*'],
-                'Crier.Manage/Comments' => ['*'],
-                'Crier.Manage/Categories' => ['*'],
-                'Crier.Manage/Tags' => ['*'],
-                'Crier.Manage/Authors' => ['*'],
-                'Crier.Manage/Media' => ['*'],
-                'Crier.Manage/Preview' => ['*'],
+                $p . 'Posts' => ['*'],
+                $p . 'Comments' => ['*'],
+                $p . 'Categories' => ['*'],
+                $p . 'Tags' => ['*'],
+                $p . 'Authors' => ['*'],
+                $p . 'Media' => ['*'],
+                $p . 'Preview' => ['*'],
             ],
         ];
     }

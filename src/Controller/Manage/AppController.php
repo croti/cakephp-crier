@@ -9,7 +9,8 @@ use Crier\Controller\AppController as BaseController;
 use Crier\Integration\Plugins;
 
 /**
- * Base of the admin pages at `Crier.manage.path`. Crier checks no rights
+ * Base of the admin pages at `Crier.manage.path`, with the routing prefix
+ * `Crier.manage.prefix` (see `CrierPlugin::aliasControllers()`). Crier checks no rights
  * of its own: protect the path with your app's authentication, or let
  * Crowd do it.
  */
@@ -34,6 +35,8 @@ class AppController extends BaseController
     public function initialize(): void
     {
         parent::initialize();
+        // The templates live in Manage/ whatever the routing prefix.
+        $this->viewBuilder()->setTemplatePath('Manage/' . $this->getName());
         $this->paginate['limit'] = (int)Configure::read('Crier.manage.limit', 25);
     }
 

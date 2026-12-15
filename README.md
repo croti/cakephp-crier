@@ -81,7 +81,8 @@ Without Crowd, Crier checks no rights of its own. The controllers extend your `A
 
 ```php
 'Crier' => ['manage' => [
-    'path' => '/admin/blog',  // any area or none; false: connect your own routes
+    'path' => '/admin/blog',  // any area or none; null: /<prefix>/blog; false: connect your own routes
+    'prefix' => 'Manage',     // routing prefix, e.g. 'Admin' or 'Admin/Blog'
     'layout' => null,         // e.g. 'admin'; null: the app's default layout
     'useBlocks' => null,      // true if the layout shows the `title` and `actions` blocks and the breadcrumbs; null: true with Cronyx's layout
     'limit' => 25,            // rows per page
@@ -89,6 +90,20 @@ Without Crowd, Crier checks no rights of its own. The controllers extend your `A
 ```
 
 The pages use Bootstrap 5 classes and work with CakePHP's helpers or BootstrapUI's. Override any template in `templates/plugin/Crier/Manage/…`; the parts shared by all pages are elements in `crier/manage/`.
+
+### Routing prefix
+
+The admin pages use the routing prefix `Manage` unless you set `Crier.manage.prefix`. With `'prefix' => 'Admin'` the requests carry `prefix: Admin`, so your app's checks for the admin area apply to the blog as well. Each segment is camelized (`admin` becomes `Admin`; nested: `Admin/Blog`). The controllers exist only once, in `Crier\Controller\Manage`: the plugin's bootstrap registers an autoloader that answers `Crier\Controller\Admin\PostsController` with an alias of the real class. The templates stay in `Manage/` (also for overrides in your app).
+
+Link to the admin pages from outside them with `CrierPlugin::url()`, which adds plugin and prefix:
+
+```php
+use Crier\CrierPlugin;
+
+$this->Html->link(__('Blog'), CrierPlugin::url(['controller' => 'Posts', 'action' => 'index']));
+```
+
+With Crowd the permissions carry the prefix (`Crier.Admin/Posts::edit`); `bin/cake crier roles` grants those of the configured prefix. Choose the prefix before you hand out rights: permissions given under another prefix stay in the database but no longer apply.
 
 ### Status and date
 
@@ -374,7 +389,7 @@ Crier uses the other plugins of the family when they are loaded; none of them is
 
 **Crowd.** The admin pages are closed until the permission matrix opens them. A post belongs to the account that wrote it (`user_id`, `#[OwnRecords]`):
 
-- A role with `Crier.Manage/Posts::index`, `edit` and `delete` sees and changes only its own posts; with `revisions`, `compare` and `restore` it also sees and restores their versions. It always writes as its own author: the author linked to the account, made from the account's name on the first post.
+- A role with `Crier.Manage/Posts::index` (with another [routing prefix](#routing-prefix) e.g. `Crier.Admin/Posts`), `edit` and `delete` sees and changes only its own posts; with `revisions`, `compare` and `restore` it also sees and restores their versions. It always writes as its own author: the author linked to the account, made from the account's name on the first post.
 - `Posts::edit@all` (or the whole controller) opens all posts and the choice of any author. A new post with the author left empty gets the user's own author.
 - `bin/cake crier roles` creates two roles:
   - **author**: own posts and their versions, the preview, the media library and uploads;

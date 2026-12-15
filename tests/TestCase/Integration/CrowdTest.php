@@ -176,6 +176,39 @@ class CrowdTest extends TestCase
     }
 
     /**
+     * Another routing prefix: the roles carry it, own posts still apply.
+     *
+     * @return void
+     */
+    public function testAuthorUnderOtherPrefix(): void
+    {
+        Configure::write('Crier.manage.prefix', 'Admin');
+        Configure::write('Crier.manage.path', null);
+        (new CrowdRoles())->apply();
+        $this->resetFamily();
+        $ann = $this->user('ann@example.com', 'Ann Author', 'author');
+        $bob = $this->user('bob@example.com', 'Bob Author', 'author');
+        $own = $this->makePost('Anns Beitrag', $ann);
+        $other = $this->makePost('Bobs Beitrag', $bob);
+
+        $this->session(['Auth' => $ann->id]);
+        $this->get('/admin/blog/posts');
+        $this->assertResponseOk();
+        $this->assertSame('Admin', $this->_controller?->getRequest()->getParam('prefix'));
+        $this->assertResponseContains('Anns Beitrag');
+        $this->assertResponseNotContains('Bobs Beitrag');
+        $this->assertResponseContains('/admin/blog/media');
+        $this->assertResponseNotContains('/admin/blog/categories');
+
+        $this->get('/admin/blog/posts/edit/' . $own->id);
+        $this->assertResponseOk();
+        $this->get('/admin/blog/posts/edit/' . $other->id);
+        $this->assertResponseCode(403);
+        $this->get('/admin/blog/categories');
+        $this->assertResponseCode(403);
+    }
+
+    /**
      * An editor works on all posts and chooses any author.
      *
      * @return void

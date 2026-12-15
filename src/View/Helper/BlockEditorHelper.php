@@ -9,6 +9,7 @@ use Cake\View\Helper;
 use Crier\Block\BlockInterface;
 use Crier\Block\BlockRegistry;
 use Crier\Block\ContainerBlockInterface;
+use Crier\CrierPlugin;
 use function Cake\Core\h;
 use function Cake\I18n\__d;
 
@@ -377,7 +378,7 @@ class BlockEditorHelper extends Helper
      */
     protected function mediaUrls(): ?array
     {
-        $route = ['plugin' => 'Crier', 'prefix' => 'Manage', 'controller' => 'Media'];
+        $route = CrierPlugin::url(['controller' => 'Media']);
         try {
             return [
                 'browse' => $this->Url->build($route + ['action' => 'browse']),
@@ -402,12 +403,7 @@ class BlockEditorHelper extends Helper
             return $this->Url->build($preview);
         }
         try {
-            return $this->Url->build([
-                'plugin' => 'Crier',
-                'prefix' => 'Manage',
-                'controller' => 'Preview',
-                'action' => 'blocks',
-            ]);
+            return $this->Url->build(CrierPlugin::url(['controller' => 'Preview', 'action' => 'blocks']));
         } catch (MissingRouteException) {
             return null;
         }

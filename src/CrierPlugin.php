@@ -9,6 +9,7 @@ use Cake\Core\Configure;
 use Cake\Core\PluginApplicationInterface;
 use Cake\Routing\Route\DashedRoute;
 use Cake\Routing\RouteBuilder;
+use Cake\Utility\Inflector;
 use Crier\Command\RevisionsPruneCommand;
 use Crier\Command\RolesCommand;
 use Crier\Integration\CrouteSetup;
@@ -40,12 +41,108 @@ class CrierPlugin extends BasePlugin
     protected bool $servicesEnabled = false;
 
     /**
+     * Whether the controller alias autoloader is registered.
+     *
+     * @var bool
+     */
+    protected static bool $aliasing = false;
+
+    /**
+     * Routing prefix of the admin pages: `Crier.manage.prefix`, by default
+     * `Manage`; e.g. "Admin", nested "Admin/Blog". Each segment is
+     * camelized ("admin" becomes "Admin"). Empty: `Manage`.
+     *
+     * @return string
+     */
+    public static function prefix(): string
+    {
+        $prefix = Configure::read('Crier.manage.prefix');
+        $prefix = is_string($prefix) ? trim($prefix, '/ ') : '';
+        if ($prefix === '') {
+            return 'Manage';
+        }
+
+        return implode('/', array_map(
+            fn(string $part): string => Inflector::camelize(Inflector::underscore(trim($part))),
+            explode('/', $prefix),
+        ));
+    }
+
+    /**
+     * URL path of the admin pages: `Crier.manage.path`, by default
+     * /admin/blog; null: /<prefix>/blog (e.g. /admin/blog for the prefix
+     * Admin); false or empty: no routes.
+     *
+     * @return string|null
+     */
+    public static function path(): ?string
+    {
+        $path = Configure::read('Crier.manage.path');
+        if ($path === null) {
+            $path = implode('/', array_map(
+                [Inflector::class, 'dasherize'],
+                explode('/', static::prefix()),
+            )) . '/blog';
+        }
+        if (!is_string($path) || trim($path, '/') === '') {
+            return null;
+        }
+
+        return '/' . trim($path, '/');
+    }
+
+    /**
+     * URL array of an admin page with the configured prefix, for links from
+     * outside the admin pages (inside them prefix and plugin are inherited).
+     *
+     * @param array<array-key, mixed> $url Controller, action, pass …
+     * @return array<array-key, mixed>
+     */
+    public static function url(array $url): array
+    {
+        return ['prefix' => static::prefix(), 'plugin' => 'Crier'] + $url;
+    }
+
+    /**
+     * Autoloader for the admin controllers under another prefix. They exist
+     * once, in `Crier\Controller\Manage`; for the prefix Admin CakePHP looks
+     * for `Crier\Controller\Admin\PostsController`, which this autoloader
+     * answers with an alias of the real class (only for the prefix
+     * configured at that moment).
+     *
+     * @return void
+     */
+    public static function aliasControllers(): void
+    {
+        if (static::$aliasing) {
+            return;
+        }
+        static::$aliasing = true;
+        spl_autoload_register(function (string $class): void {
+            $prefix = static::prefix();
+            if ($prefix === 'Manage') {
+                return;
+            }
+            $namespace = 'Crier\\Controller\\' . str_replace('/', '\\', $prefix) . '\\';
+            if (!str_starts_with($class, $namespace)) {
+                return;
+            }
+            $name = substr($class, strlen($namespace));
+            $isController = $name !== '' && !str_contains($name, '\\') && str_ends_with($name, 'Controller');
+            if ($isController && class_exists('Crier\\Controller\\Manage\\' . $name)) {
+                class_alias('Crier\\Controller\\Manage\\' . $name, $class);
+            }
+        });
+    }
+
+    /**
      * @param \Cake\Core\PluginApplicationInterface $app The host application
      * @return void
      */
     public function bootstrap(PluginApplicationInterface $app): void
     {
         static::loadConfig();
+        static::aliasControllers();
         if (Plugins::uses(Plugins::CROUTE)) {
             CrouteSetup::apply();
         }
@@ -63,10 +160,10 @@ class CrierPlugin extends BasePlugin
     }
 
     /**
-     * The admin area at `Crier.manage.path`, by default /admin/blog. The path
-     * may lie in any area or none; the controllers always use the plugin's
-     * own `Manage` prefix. Set the path to false (or load the plugin with
-     * `['routes' => false]`) to connect your own routes.
+     * The admin area at `Crier.manage.path`, by default /admin/blog, with
+     * the routing prefix `Crier.manage.prefix` (default `Manage`). The path
+     * may lie in any area or none. Set the path to false (or load the plugin
+     * with `['routes' => false]`) to connect your own routes.
      *
      * @param \Cake\Routing\RouteBuilder $routes Route builder
      * @return void
@@ -75,14 +172,15 @@ class CrierPlugin extends BasePlugin
     {
         $this->blogRoutes($routes);
 
-        $path = Configure::read('Crier.manage.path');
-        if (!is_string($path) || trim($path, '/') === '') {
+        $path = static::path();
+        if ($path === null) {
             return;
         }
+        static::aliasControllers();
 
         $routes->scope(
-            '/' . trim($path, '/'),
-            ['plugin' => 'Crier', 'prefix' => 'Manage'],
+            $path,
+            ['plugin' => 'Crier', 'prefix' => static::prefix()],
             function (RouteBuilder $routes): void {
                 $routes->setRouteClass(DashedRoute::class);
                 $routes->connect('/', ['controller' => 'Posts', 'action' => 'index']);
