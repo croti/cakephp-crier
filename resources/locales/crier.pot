@@ -814,3 +814,137 @@ msgstr ""
 
 msgid "Allow comments"
 msgstr ""
+
+msgid "This version does not exist."
+msgstr ""
+
+msgid "The version could not be restored: {0}"
+msgstr ""
+
+msgid "The version of {0} is restored."
+msgstr ""
+
+msgid "Restored from version #{0}"
+msgstr ""
+
+msgid "First saved version"
+msgstr ""
+
+msgid "{0} new"
+msgid_plural "{0} new"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "{0} changed"
+msgid_plural "{0} changed"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "{0} removed"
+msgid_plural "{0} removed"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "{0} moved"
+msgid_plural "{0} moved"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "No changes"
+msgstr ""
+
+msgid "Compare versions"
+msgstr ""
+
+msgid "Versions"
+msgstr ""
+
+msgid "All versions"
+msgstr ""
+
+msgid "Now"
+msgstr ""
+
+msgid "(nothing)"
+msgstr ""
+
+msgid "Version #{0}"
+msgstr ""
+
+msgid "(deleted)"
+msgstr ""
+
+msgid "allowed"
+msgstr ""
+
+msgid "closed"
+msgstr ""
+
+msgid "new"
+msgstr ""
+
+msgid "removed"
+msgstr ""
+
+msgid "changed"
+msgstr ""
+
+msgid "moved"
+msgstr ""
+
+msgid "unchanged"
+msgstr ""
+
+msgid "Compare version #{0} with"
+msgstr ""
+
+msgid "the version before"
+msgstr ""
+
+msgid "the post now"
+msgstr ""
+
+msgid "Compare"
+msgstr ""
+
+msgid "The two versions are the same."
+msgstr ""
+
+msgid "Settings changed, the text is the same."
+msgstr ""
+
+msgid "Restore version #{0}"
+msgstr ""
+
+msgid "Restore the content of version #{0}? The current state stays as a version."
+msgstr ""
+
+msgid "There are no versions yet; the next save keeps one."
+msgstr ""
+
+msgid "Versions of {0}"
+msgstr ""
+
+msgid "Back to the post"
+msgstr ""
+
+msgid "Every save keeps a version; saves within a few minutes count as one. Restoring brings back title, teaser, content, category, tags, cover image and description; address, status, date and author stay."
+msgstr ""
+
+msgid "Version"
+msgstr ""
+
+msgid "Saved"
+msgstr ""
+
+msgid "By"
+msgstr ""
+
+msgid "Changes"
+msgstr ""
+
+msgid "Current"
+msgstr ""
+
+msgid "Restore"
+msgstr ""

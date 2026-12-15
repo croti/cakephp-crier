@@ -3,14 +3,19 @@ declare(strict_types=1);
 
 namespace Crier\Controller\Manage;
 
+use Cake\Http\Exception\NotFoundException;
 use Cake\Http\Response;
 use Crier\Integration\Plugins;
 use Crier\Integration\UserAccounts;
 use Crier\Model\Entity\Author;
 use Crier\Model\Entity\Post;
+use Crier\Model\Entity\Revision;
 use Crier\Model\Entity\Tag;
 use Crier\Model\Enum\PostStatus;
 use Crier\Model\Table\PostsTable;
+use Crier\Model\Table\RevisionsTable;
+use Crier\Revision\Differ;
+use Crier\Revision\Snapshot;
 use Croute\Attribute\Nav;
 use Crowd\Attribute\OwnRecords;
 use Crowd\Controller\Component\OwnerComponent;
@@ -144,6 +149,149 @@ class PostsController extends AppController
     }
 
     /**
+     * The saved versions of a post, newest first.
+     *
+     * @param string $id Post id
+     * @return void
+     */
+    public function revisions(string $id): void
+    {
+        $post = $this->Posts->get($id);
+        $this->owner()?->check($post, 'edit');
+
+        $this->set('post', $post);
+        $this->set('revisions', $this->Posts->Revisions->find()
+            ->where(['post_id' => $post->id])
+            ->orderByDesc('Revisions.id')
+            ->all()
+            ->toList());
+    }
+
+    /**
+     * Compare a version with the one before it, or with `?with=` another
+     * version of the same post (`?with=current` the post as it is now).
+     *
+     * @param string $id Post id
+     * @param string $revisionId Version
+     * @return void
+     */
+    public function compare(string $id, string $revisionId): void
+    {
+        $post = $this->Posts->get($id, contain: ['Tags']);
+        $this->owner()?->check($post, 'edit');
+        $revisions = $this->revisionsTable();
+        $revision = $revisions->get($revisionId);
+        if ($revision->post_id !== $post->id) {
+            throw new NotFoundException(__d('crier', 'This version does not exist.'));
+        }
+
+        $with = $this->request->getQuery('with');
+        $other = null;
+        if (is_string($with) && ctype_digit($with)) {
+            $other = $revisions->find()->where(['id' => (int)$with, 'post_id' => $post->id])->first();
+        }
+        if ($with === 'current') {
+            [$older, $newer] = [$revision->data, Snapshot::of($post)];
+            $labels = [$revision, null];
+        } elseif ($other instanceof Revision) {
+            [$first, $second] = $other->id < $revision->id ? [$other, $revision] : [$revision, $other];
+            [$older, $newer] = [$first->data, $second->data];
+            $labels = [$first, $second];
+        } else {
+            $previous = $revisions->previous($revision);
+            [$older, $newer] = [$previous !== null ? $previous->data : [], $revision->data];
+            $labels = [$previous, $revision];
+        }
+
+        $differ = new Differ();
+        $this->set('post', $post);
+        $this->set('revision', $revision);
+        $this->set('labels', $labels);
+        $this->set('older', $older);
+        $this->set('newer', $newer);
+        $this->set('fields', $older === [] ? Snapshot::FIELDS : $differ->changedFields($older, $newer));
+        $this->set('blocks', $differ->blocks((array)($older['blocks'] ?? []), (array)($newer['blocks'] ?? [])));
+        $this->set('lines', fn(string $a, string $b): array => $differ->lines($a, $b));
+        $this->set('names', [
+            'categories' => $this->Posts->Categories->find('list')->toArray(),
+            'authors' => $this->Posts->Authors->find('list')->toArray(),
+        ]);
+        $this->set('versions', $revisions->find()
+            ->where(['post_id' => $post->id])
+            ->orderByDesc('id')
+            ->all()
+            ->toList());
+    }
+
+    /**
+     * Bring back the content of a version: title, teaser, blocks, category,
+     * tags, cover image and description. Address, status, date and author
+     * stay. The restore is a version of its own.
+     *
+     * @param string $id Post id
+     * @param string $revisionId Version
+     * @return \Cake\Http\Response|null
+     */
+    public function restore(string $id, string $revisionId): ?Response
+    {
+        $this->request->allowMethod(['post']);
+        $post = $this->Posts->get($id, contain: ['Tags']);
+        $this->owner()?->check($post, 'edit');
+        $revision = $this->revisionsTable()->get($revisionId);
+        if ($revision->post_id !== $post->id) {
+            throw new NotFoundException(__d('crier', 'This version does not exist.'));
+        }
+
+        $data = Snapshot::restoreData($revision->data);
+        // A category deleted since then: the post keeps none.
+        if ($data['category_id'] !== null && !$this->Posts->Categories->exists(['id' => $data['category_id']])) {
+            $data['category_id'] = null;
+        }
+        $this->Posts->patchEntity($post, $data, ['associated' => ['Tags']]);
+        if (
+            !$this->Posts->save($post, [
+            'revisionUser' => $this->revisionUser(),
+            'revisionMerge' => false,
+            'revisionRestored' => $revision->id,
+            ])
+        ) {
+            $this->Flash->error(__d('crier', 'The version could not be restored: {0}', implode(' ', array_map(
+                fn(array $messages): string => implode(' ', array_map('strval', $messages)),
+                $post->getErrors(),
+            ))));
+
+            return $this->redirect(['action' => 'revisions', $post->id]);
+        }
+        $saved = $revision->modified ?? $revision->created;
+        $this->Flash->success(__d('crier', 'The version of {0} is restored.', $saved?->i18nFormat() ?? ''));
+
+        return $this->redirect(['action' => 'edit', $post->id]);
+    }
+
+    /**
+     * The versions table.
+     *
+     * @return \Crier\Model\Table\RevisionsTable
+     */
+    protected function revisionsTable(): RevisionsTable
+    {
+        /** @var \Crier\Model\Table\RevisionsTable $revisions */
+        $revisions = $this->fetchTable('Crier.Revisions');
+
+        return $revisions;
+    }
+
+    /**
+     * Who saves, for the versions.
+     *
+     * @return array{id: int|null, name: string|null}
+     */
+    protected function revisionUser(): array
+    {
+        return ['id' => $this->userId(), 'name' => UserAccounts::name($this->request)];
+    }
+
+    /**
      * Save the form, then stay on the post.
      *
      * @param \Crier\Model\Entity\Post $post Post
@@ -156,7 +304,7 @@ class PostsController extends AppController
                 'associated' => ['Tags'],
             ]);
             $this->assignAuthor($post);
-            if ($this->Posts->save($post)) {
+            if ($this->Posts->save($post, ['revisionUser' => $this->revisionUser()])) {
                 $this->Flash->success($this->savedMessage($post));
 
                 return $this->redirect(['action' => 'edit', $post->id]);
@@ -171,6 +319,11 @@ class PostsController extends AppController
         $this->set('commentCount', $post->isNew()
             ? null
             : $this->Posts->Comments->find()->where(['post_id' => $post->id])->count());
+        $this->set('revisions', $post->isNew() || !RevisionsTable::enabled() ? null : [
+            'latest' => $this->Posts->Revisions->find()->where(['post_id' => $post->id])
+                ->orderByDesc('Revisions.id')->limit(5)->all()->toList(),
+            'count' => $this->Posts->Revisions->find()->where(['post_id' => $post->id])->count(),
+        ]);
         $this->render('form');
 
         return null;

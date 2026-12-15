@@ -28,6 +28,7 @@ class CrouteTest extends TestCase
         'plugin.Crier.Categories',
         'plugin.Crier.Tags',
         'plugin.Crier.Posts',
+        'plugin.Crier.Revisions',
         'plugin.Crier.PostsTags',
     ];
 

@@ -5,9 +5,11 @@
  * @var array<int, string> $categories
  * @var array<int, string> $authors
  * @var string|false|null $authorEmpty
+ * @var array{latest: list<\Crier\Model\Entity\Revision>, count: int}|null $revisions
  */
 use Crier\Comment\CommentConfig;
 use Crier\Model\Enum\PostStatus;
+use function Cake\Core\h;
 use function Cake\I18n\__d;
 use function Cake\I18n\__dn;
 
@@ -72,6 +74,36 @@ $field = fn(string $name, array $options): string => $this->element('Crier.crier
                 <?php endif; ?>
             </div>
         </div>
+        <?php if (($revisions ?? null) !== null) : ?>
+            <div class="card mb-4">
+                <div class="card-header fw-semibold d-flex justify-content-between align-items-center">
+                    <span><?= __d('crier', 'Versions') ?></span>
+                    <span class="badge text-bg-light"><?= (int)$revisions['count'] ?></span>
+                </div>
+                <?php if ($revisions['latest'] === []) : ?>
+                    <div class="card-body small text-body-secondary"><?= __d('crier', 'There are no versions yet; the next save keeps one.') ?></div>
+                <?php else : ?>
+                    <ul class="list-group list-group-flush small">
+                        <?php foreach ($revisions['latest'] as $revision) : ?>
+                            <li class="list-group-item">
+                                <?= $this->Html->link(
+                                    h($revision->modified?->i18nFormat() ?? '#' . $revision->id),
+                                    ['action' => 'compare', $post->id, $revision->id],
+                                    ['escape' => false],
+                                ) ?>
+                                <?php if ($revision->user_name) : ?>
+                                    <span class="text-body-secondary">· <?= h($revision->user_name) ?></span>
+                                <?php endif; ?>
+                                <div class="text-body-secondary"><?= h($this->Crier->revisionSummary($revision)) ?></div>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
+                    <div class="card-body py-2">
+                        <?= $this->Html->link(__d('crier', 'All versions'), ['action' => 'revisions', $post->id], ['class' => 'small']) ?>
+                    </div>
+                <?php endif; ?>
+            </div>
+        <?php endif; ?>
         <?php if (CommentConfig::enabled()) : ?>
             <div class="card mb-4">
                 <div class="card-header fw-semibold"><?= __d('crier', 'Comments') ?></div>

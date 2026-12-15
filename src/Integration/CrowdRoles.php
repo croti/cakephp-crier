@@ -33,7 +33,7 @@ class CrowdRoles
     {
         return [
             'author' => [
-                'Crier.Manage/Posts' => ['index', 'add', 'edit', 'delete'],
+                'Crier.Manage/Posts' => ['index', 'add', 'edit', 'delete', 'revisions', 'compare', 'restore'],
                 'Crier.Manage/Preview' => ['*'],
                 'Crier.Manage/Media' => ['index', 'add', 'upload', 'browse'],
             ],

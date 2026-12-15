@@ -9,6 +9,7 @@ use Cake\Core\Configure;
 use Cake\Core\PluginApplicationInterface;
 use Cake\Routing\Route\DashedRoute;
 use Cake\Routing\RouteBuilder;
+use Crier\Command\RevisionsPruneCommand;
 use Crier\Command\RolesCommand;
 use Crier\Integration\CrouteSetup;
 use Crier\Integration\Plugins;
@@ -56,7 +57,9 @@ class CrierPlugin extends BasePlugin
      */
     public function console(CommandCollection $commands): CommandCollection
     {
-        return $commands->add('crier roles', RolesCommand::class);
+        return $commands
+            ->add('crier roles', RolesCommand::class)
+            ->add('crier revisions prune', RevisionsPruneCommand::class);
     }
 
     /**

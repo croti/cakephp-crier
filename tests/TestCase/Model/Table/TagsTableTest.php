@@ -18,6 +18,7 @@ class TagsTableTest extends TestCase
         'plugin.Crier.Tags',
         'plugin.Crier.PostsTags',
         'plugin.Crier.Posts',
+        'plugin.Crier.Revisions',
         'plugin.Crier.Categories',
         'plugin.Crier.Authors',
     ];

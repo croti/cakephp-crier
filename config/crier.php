@@ -192,6 +192,17 @@ return [
         'minSeconds' => 3,
     ],
 
+    // Versions of posts: every save keeps the post as it was saved; the
+    // post form lists them, compares two and restores the content of one.
+    'revisions' => [
+        'enabled' => true,
+        // Versions kept per post (the oldest go first); null: all.
+        'keep' => 25,
+        // Saves of the same person within this many minutes become one
+        // version; 0: every save its own.
+        'mergeMinutes' => 10,
+    ],
+
     // Preview of unsaved blocks (POST to the `Manage/Preview` route).
     'preview' => [
         // Layout of the preview page; null: the app's default layout.

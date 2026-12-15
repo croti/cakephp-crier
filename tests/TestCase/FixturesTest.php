@@ -11,6 +11,7 @@ use Crier\Test\Fixture\CommentsFixture;
 use Crier\Test\Fixture\MediaFixture;
 use Crier\Test\Fixture\PostsFixture;
 use Crier\Test\Fixture\PostsTagsFixture;
+use Crier\Test\Fixture\RevisionsFixture;
 use Crier\Test\Fixture\TagsFixture;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -33,6 +34,7 @@ class FixturesTest extends TestCase
             'Media' => [MediaFixture::class, 'crier_media'],
             'Posts' => [PostsFixture::class, 'crier_posts'],
             'PostsTags' => [PostsTagsFixture::class, 'crier_posts_tags'],
+            'Revisions' => [RevisionsFixture::class, 'crier_revisions'],
             'Tags' => [TagsFixture::class, 'crier_tags'],
         ];
     }

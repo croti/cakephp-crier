@@ -816,3 +816,137 @@ msgstr "Alle als Spam markierten Kommentare löschen?"
 
 msgid "Allow comments"
 msgstr "Kommentare erlauben"
+
+msgid "This version does not exist."
+msgstr "Diese Version gibt es nicht."
+
+msgid "The version could not be restored: {0}"
+msgstr "Die Version konnte nicht wiederhergestellt werden: {0}"
+
+msgid "The version of {0} is restored."
+msgstr "Die Version vom {0} ist wiederhergestellt."
+
+msgid "Restored from version #{0}"
+msgstr "Wiederhergestellt aus Version #{0}"
+
+msgid "First saved version"
+msgstr "Erste gespeicherte Version"
+
+msgid "{0} new"
+msgid_plural "{0} new"
+msgstr[0] "{0} neu"
+msgstr[1] "{0} neu"
+
+msgid "{0} changed"
+msgid_plural "{0} changed"
+msgstr[0] "{0} geändert"
+msgstr[1] "{0} geändert"
+
+msgid "{0} removed"
+msgid_plural "{0} removed"
+msgstr[0] "{0} entfernt"
+msgstr[1] "{0} entfernt"
+
+msgid "{0} moved"
+msgid_plural "{0} moved"
+msgstr[0] "{0} verschoben"
+msgstr[1] "{0} verschoben"
+
+msgid "No changes"
+msgstr "Keine Änderungen"
+
+msgid "Compare versions"
+msgstr "Versionen vergleichen"
+
+msgid "Versions"
+msgstr "Versionen"
+
+msgid "All versions"
+msgstr "Alle Versionen"
+
+msgid "Now"
+msgstr "Jetzt"
+
+msgid "(nothing)"
+msgstr "(nichts)"
+
+msgid "Version #{0}"
+msgstr "Version #{0}"
+
+msgid "(deleted)"
+msgstr "(gelöscht)"
+
+msgid "allowed"
+msgstr "erlaubt"
+
+msgid "closed"
+msgstr "geschlossen"
+
+msgid "new"
+msgstr "neu"
+
+msgid "removed"
+msgstr "entfernt"
+
+msgid "changed"
+msgstr "geändert"
+
+msgid "moved"
+msgstr "verschoben"
+
+msgid "unchanged"
+msgstr "unverändert"
+
+msgid "Compare version #{0} with"
+msgstr "Version #{0} vergleichen mit"
+
+msgid "the version before"
+msgstr "der Version davor"
+
+msgid "the post now"
+msgstr "dem aktuellen Beitrag"
+
+msgid "Compare"
+msgstr "Vergleichen"
+
+msgid "The two versions are the same."
+msgstr "Die beiden Versionen sind gleich."
+
+msgid "Settings changed, the text is the same."
+msgstr "Einstellungen geändert, der Text ist gleich."
+
+msgid "Restore version #{0}"
+msgstr "Version #{0} wiederherstellen"
+
+msgid "Restore the content of version #{0}? The current state stays as a version."
+msgstr "Den Inhalt von Version #{0} wiederherstellen? Der aktuelle Stand bleibt als Version erhalten."
+
+msgid "There are no versions yet; the next save keeps one."
+msgstr "Es gibt noch keine Versionen; das nächste Speichern legt eine an."
+
+msgid "Versions of {0}"
+msgstr "Versionen von {0}"
+
+msgid "Back to the post"
+msgstr "Zurück zum Beitrag"
+
+msgid "Every save keeps a version; saves within a few minutes count as one. Restoring brings back title, teaser, content, category, tags, cover image and description; address, status, date and author stay."
+msgstr "Jedes Speichern legt eine Version an; Speichervorgänge innerhalb weniger Minuten zählen als eine. Beim Wiederherstellen kommen Titel, Anriss, Inhalt, Kategorie, Schlagwörter, Titelbild und Beschreibung zurück; Adresse, Status, Datum und Autor bleiben."
+
+msgid "Version"
+msgstr "Version"
+
+msgid "Saved"
+msgstr "Gespeichert"
+
+msgid "By"
+msgstr "Von"
+
+msgid "Changes"
+msgstr "Änderungen"
+
+msgid "Current"
+msgstr "Aktuell"
+
+msgid "Restore"
+msgstr "Wiederherstellen"

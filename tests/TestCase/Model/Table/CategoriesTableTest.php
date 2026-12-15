@@ -18,6 +18,7 @@ class CategoriesTableTest extends TestCase
     protected array $fixtures = [
         'plugin.Crier.Categories',
         'plugin.Crier.Posts',
+        'plugin.Crier.Revisions',
         'plugin.Crier.Authors',
         'plugin.Crier.Tags',
         'plugin.Crier.PostsTags',

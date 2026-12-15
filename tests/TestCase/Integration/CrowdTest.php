@@ -34,6 +34,7 @@ class CrowdTest extends TestCase
         'plugin.Crier.Categories',
         'plugin.Crier.Tags',
         'plugin.Crier.Posts',
+        'plugin.Crier.Revisions',
         'plugin.Crier.PostsTags',
         'plugin.Crier.Media',
         'plugin.Crier.Comments',
@@ -202,6 +203,50 @@ class CrowdTest extends TestCase
         $post = $this->Posts->find()->where(['title' => 'Von Eve'])->contain(['Authors'])->firstOrFail();
         $this->assertSame('Eve Editor', $post->author?->name);
         $this->assertSame($eve->id, $post->user_id);
+    }
+
+    /**
+     * Versions: authors see and restore those of their own posts; the name
+     * of whoever saved is kept.
+     *
+     * @return void
+     */
+    public function testRevisions(): void
+    {
+        $ann = $this->user('ann@example.com', 'Ann Author', 'author');
+        $bob = $this->user('bob@example.com', 'Bob Author', 'author');
+        $eve = $this->user('eve@example.com', 'Eve Editor', 'editor');
+        $own = $this->makePost('Anns Beitrag', $ann);
+        $other = $this->makePost('Bobs Beitrag', $bob);
+        $first = $this->Posts->Revisions->find()->where(['post_id' => $own->id])->firstOrFail();
+
+        $this->session(['Auth' => $ann->id]);
+        $this->enableCsrfToken();
+        $this->post('/admin/blog/posts/edit/' . $own->id, ['title' => 'Anns neuer Titel']);
+        $latest = $this->Posts->Revisions->find()->where(['post_id' => $own->id])->orderByDesc('id')->firstOrFail();
+        $this->assertSame($ann->id, $latest->user_id);
+        $this->assertSame('Ann Author', $latest->user_name);
+
+        $this->get('/admin/blog/posts/revisions/' . $own->id);
+        $this->assertResponseOk();
+        $this->assertResponseContains('Ann Author');
+        $this->get('/admin/blog/posts/compare/' . $own->id . '/' . $latest->id);
+        $this->assertResponseOk();
+        $this->post('/admin/blog/posts/restore/' . $own->id . '/' . $first->id);
+        $this->assertRedirect();
+        $this->assertSame('Anns Beitrag', $this->Posts->get($own->id)->title);
+
+        $bobs = $this->Posts->Revisions->find()->where(['post_id' => $other->id])->firstOrFail();
+        $this->get('/admin/blog/posts/revisions/' . $other->id);
+        $this->assertResponseCode(403);
+        $this->get('/admin/blog/posts/compare/' . $other->id . '/' . $bobs->id);
+        $this->assertResponseCode(403);
+        $this->post('/admin/blog/posts/restore/' . $other->id . '/' . $bobs->id);
+        $this->assertResponseCode(403);
+
+        $this->session(['Auth' => $eve->id]);
+        $this->get('/admin/blog/posts/revisions/' . $other->id);
+        $this->assertResponseOk();
     }
 
     /**

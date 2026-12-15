@@ -12,7 +12,9 @@ use Crier\Integration\Plugins;
 use Crier\Model\Entity\Author;
 use Crier\Model\Entity\Category;
 use Crier\Model\Entity\Post;
+use Crier\Model\Entity\Revision;
 use Crier\Model\Entity\Tag;
+use Crier\Revision\Snapshot;
 use Crier\Routing\AppPath;
 use Crier\Routing\BlogUrl;
 use Crowd\View\Helper\UserHelper;
@@ -325,6 +327,47 @@ class CrierHelper extends Helper
         $attributes = array_filter($attributes, fn($value): bool => $value !== false && $value !== null);
 
         return $this->Html->tag('a', h($title), ['href' => $url] + $attributes);
+    }
+
+    /**
+     * What changed in a version, in a few words.
+     *
+     * @param \Crier\Model\Entity\Revision $revision Version
+     * @return string
+     */
+    public function revisionSummary(Revision $revision): string
+    {
+        $changes = (array)$revision->changes;
+        $parts = [];
+        if (!empty($changes['restored'])) {
+            $parts[] = __d('crier', 'Restored from version #{0}', (int)$changes['restored']);
+        }
+        if (!empty($changes['created'])) {
+            return __d('crier', 'First saved version');
+        }
+        $labels = Snapshot::labels();
+        foreach ((array)($changes['fields'] ?? []) as $field) {
+            if ($field === 'blocks' && is_array($changes['blocks'] ?? null)) {
+                $blocks = $changes['blocks'];
+                $counts = [];
+                foreach (['added', 'changed', 'removed', 'moved'] as $kind) {
+                    $n = (int)$blocks[$kind];
+                    if ($n > 0) {
+                        $counts[] = match ($kind) {
+                            'added' => __dn('crier', '{0} new', '{0} new', $n, $n),
+                            'changed' => __dn('crier', '{0} changed', '{0} changed', $n, $n),
+                            'removed' => __dn('crier', '{0} removed', '{0} removed', $n, $n),
+                            default => __dn('crier', '{0} moved', '{0} moved', $n, $n),
+                        };
+                    }
+                }
+                $parts[] = $labels['blocks'] . ($counts !== [] ? ' (' . implode(', ', $counts) . ')' : '');
+                continue;
+            }
+            $parts[] = $labels[$field] ?? (string)$field;
+        }
+
+        return $parts === [] ? __d('crier', 'No changes') : implode(', ', $parts);
     }
 
     /**

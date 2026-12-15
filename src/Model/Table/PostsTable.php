@@ -30,6 +30,7 @@ use function Cake\I18n\__d;
  * @property \Cake\ORM\Association\BelongsTo<\Crier\Model\Table\AuthorsTable> $Authors
  * @property \Cake\ORM\Association\BelongsToMany<\Crier\Model\Table\TagsTable> $Tags
  * @property \Cake\ORM\Association\HasMany<\Crier\Model\Table\CommentsTable> $Comments
+ * @property \Cake\ORM\Association\HasMany<\Crier\Model\Table\RevisionsTable> $Revisions
  * @mixin \Crier\Model\Behavior\BlocksBehavior
  * @mixin \Crier\Model\Behavior\SlugBehavior
  * @extends \Cake\ORM\Table<array{Blocks: \Crier\Model\Behavior\BlocksBehavior, Slug: \Crier\Model\Behavior\SlugBehavior, Timestamp: \Cake\ORM\Behavior\TimestampBehavior}, \Crier\Model\Entity\Post>
@@ -71,6 +72,12 @@ class PostsTable extends Table
             'className' => 'Crier.Comments',
             'foreignKey' => 'post_id',
             'dependent' => true,
+        ]);
+        $this->hasMany('Revisions', [
+            'className' => 'Crier.Revisions',
+            'foreignKey' => 'post_id',
+            'dependent' => true,
+            'sort' => ['Revisions.id' => 'DESC'],
         ]);
     }
 
@@ -156,6 +163,39 @@ class PostsTable extends Table
         if ($entity->get('status') === PostStatus::Published && $entity->get('published') === null) {
             $entity->set('published', DateTime::now());
         }
+    }
+
+    /**
+     * Keep a version of the saved post (`Crier.revisions`). Save options:
+     * `revision` false to skip it; `revisionUser` (`['id' => …, 'name' => …]`)
+     * who saved; `revisionMerge` false for a version of its own;
+     * `revisionRestored` the id of a restored version.
+     *
+     * @param \Cake\Event\EventInterface<\Cake\ORM\Table> $event Event
+     * @param \Cake\Datasource\EntityInterface $entity Post
+     * @param \ArrayObject<string, mixed> $options Options
+     * @return void
+     */
+    public function afterSave(EventInterface $event, EntityInterface $entity, ArrayObject $options): void
+    {
+        $revisions = $this->Revisions->getTarget();
+        if (
+            ($options['revision'] ?? true) === false
+            || !RevisionsTable::enabled()
+            || !$revisions instanceof RevisionsTable
+        ) {
+            return;
+        }
+        // As stored, with all its tags (also when the save did not touch them).
+        $post = $this->get($entity->get('id'), contain: ['Tags']);
+        $user = $options['revisionUser'] ?? null;
+        $restored = $options['revisionRestored'] ?? null;
+        $revisions->record(
+            $post,
+            is_array($user) ? $user : null,
+            ($options['revisionMerge'] ?? true) !== false,
+            is_int($restored) ? $restored : null,
+        );
     }
 
     /**

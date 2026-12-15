@@ -19,7 +19,7 @@ bin/cake plugin load Crier
 bin/cake migrations migrate -p Crier
 ```
 
-The migrations create `crier_posts` (with `user_id`, the account a post belongs to, and `comments_open`), `crier_comments`, `crier_categories`, `crier_tags`, `crier_posts_tags`, `crier_authors` and `crier_media`. The block editor and the `Blocks` behavior work without them, on your own tables.
+The migrations create `crier_posts` (with `user_id`, the account a post belongs to, and `comments_open`), `crier_comments`, `crier_revisions`, `crier_categories`, `crier_tags`, `crier_posts_tags`, `crier_authors` and `crier_media`. The block editor and the `Blocks` behavior work without them, on your own tables.
 
 ## The blog
 
@@ -137,12 +137,28 @@ $comments->pendingCount();      // waiting for approval, e.g. for a dashboard
 
 Deleting a post deletes its comments; deleting a comment deletes its replies.
 
+### Versions
+
+Every save of a post keeps a version: title, address, teaser, blocks, status, date, category, author, tags, cover image, description and whether comments are allowed, with who saved it. Saves of the same person within ten minutes go into one version, so a writing session does not fill the list. The post form shows the latest versions; *All versions* lists them with what changed.
+
+*Compare* shows a version next to the one before it, another version or the post as it is now: changed fields with the old and new value, texts line by line, and the blocks as new, removed, changed or moved. *Restore* brings back title, teaser, content, category, tags, cover image and description; address, status, date and author stay as they are, so a restore never takes a post offline or breaks its links. The restore is a version of its own and can be undone the same way.
+
+```php
+'Crier' => ['revisions' => [
+    'enabled' => true,
+    'keep' => 25,          // versions per post; older ones are deleted; null: all
+    'mergeMinutes' => 10,  // 0: every save is a version
+]],
+```
+
+`bin/cake crier revisions prune` applies `keep` to all posts, for example after lowering it; `--days 90` also deletes versions older than 90 days, keeping the newest of each post. In code, `$posts->save($post, ['revision' => false])` saves without a version, and `['revisionUser' => ['id' => 1, 'name' => 'Ann']]` names who saved.
+
 ### Fixtures
 
 Crier's fixtures are part of the Composer package, for your own tests. Create the tables with the plugin's migrations in `tests/bootstrap.php` (`(new Migrator())->runMany([['plugin' => 'Crier'], …])`), then list the fixtures you need:
 
 ```php
-protected array $fixtures = ['plugin.Crier.Posts', 'plugin.Crier.Categories', 'plugin.Crier.Tags', 'plugin.Crier.PostsTags', 'plugin.Crier.Authors', 'plugin.Crier.Comments'];
+protected array $fixtures = ['plugin.Crier.Posts', 'plugin.Crier.Categories', 'plugin.Crier.Tags', 'plugin.Crier.PostsTags', 'plugin.Crier.Authors', 'plugin.Crier.Comments', 'plugin.Crier.Revisions'];
 ```
 
 They use the plugin's table classes, so they also work in apps that turn off fallback table classes (the CakePHP 5 default).
@@ -341,10 +357,10 @@ Crier uses the other plugins of the family when they are loaded; none of them is
 
 **Crowd.** The admin pages are closed until the permission matrix opens them. A post belongs to the account that wrote it (`user_id`, `#[OwnRecords]`):
 
-- A role with `Crier.Manage/Posts::index`, `edit` and `delete` sees and changes only its own posts. It always writes as its own author: the author linked to the account, made from the account's name on the first post.
+- A role with `Crier.Manage/Posts::index`, `edit` and `delete` sees and changes only its own posts; with `revisions`, `compare` and `restore` it also sees and restores their versions. It always writes as its own author: the author linked to the account, made from the account's name on the first post.
 - `Posts::edit@all` (or the whole controller) opens all posts and the choice of any author. A new post with the author left empty gets the user's own author.
 - `bin/cake crier roles` creates two roles:
-  - **author**: own posts, the preview, the media library and uploads;
+  - **author**: own posts and their versions, the preview, the media library and uploads;
   - **editor**: all posts, comments, categories, tags, authors and media.
 
   Existing roles keep their other permissions; missing ones are added. Then assign them: `bin/cake crowd role assign author ann@example.com`.

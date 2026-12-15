@@ -19,6 +19,7 @@ class PostsTableTest extends TestCase
      */
     protected array $fixtures = [
         'plugin.Crier.Posts',
+        'plugin.Crier.Revisions',
         'plugin.Crier.Categories',
         'plugin.Crier.Tags',
         'plugin.Crier.PostsTags',
