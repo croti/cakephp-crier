@@ -16,6 +16,7 @@ use Crier\Model\Entity\Category;
 use Crier\Model\Entity\Post;
 use Crier\Model\Entity\Revision;
 use Crier\Model\Entity\Tag;
+use Crier\Model\Table\AutosavesTable;
 use Crier\Revision\Snapshot;
 use Crier\Routing\AppPath;
 use Crier\Routing\BlogUrl;
@@ -65,6 +66,13 @@ class CrierHelper extends Helper
      * Whether the tag input's assets were added.
      */
     protected bool $tagAssetsAdded = false;
+
+    /**
+     * Whether the autosave script was added.
+     *
+     * @var bool
+     */
+    protected bool $autosaveAssetsAdded = false;
 
     /**
      * @var array<string, mixed>
@@ -602,5 +610,62 @@ class CrierHelper extends Helper
         $this->tagAssetsAdded = true;
         $this->Html->css('Crier.crier-tags', ['block' => true]);
         $this->Html->script('Crier.crier-tags', ['block' => true, 'defer' => true]);
+    }
+
+    /**
+     * Options for `Form->create()` of a post form with automatic saves
+     * (`Crier.autosave`): the attribute `data-crier-autosave` and the script.
+     * The form's own address must answer them (see the post form of the
+     * admin pages). Unchanged options when automatic saving is off.
+     *
+     * @param array<string, mixed> $options Form options
+     * @return array<string, mixed>
+     */
+    public function autosaveOptions(array $options = []): array
+    {
+        if (!AutosavesTable::enabled()) {
+            return $options;
+        }
+        $this->autosaveAssets();
+
+        return $options + ['data-crier-autosave' => (string)json_encode([
+            'interval' => max(5, (int)Configure::read('Crier.autosave.interval', 30)),
+            'warn' => (bool)Configure::read('Crier.autosave.warn', true),
+            'texts' => [
+                'saving' => __d('crier', 'Saving automatically …'),
+                'failed' => __d('crier', 'The automatic save failed; your changes are not kept yet.'),
+            ],
+        ])];
+    }
+
+    /**
+     * Where the form shows the state of the automatic saves; empty when
+     * they are off.
+     *
+     * @return string
+     */
+    public function autosaveStatus(): string
+    {
+        if (!AutosavesTable::enabled()) {
+            return '';
+        }
+
+        return '<span class="crier-autosave-status d-block small mt-2 text-body-secondary" data-crier-autosave-status'
+            . ' role="status" aria-live="polite"></span>';
+    }
+
+    /**
+     * Add the autosave script to the `script` view block, once, if
+     * `Crier.autosave.assets`.
+     *
+     * @return void
+     */
+    public function autosaveAssets(): void
+    {
+        if ($this->autosaveAssetsAdded || !Configure::read('Crier.autosave.assets')) {
+            return;
+        }
+        $this->autosaveAssetsAdded = true;
+        $this->Html->script('Crier.crier-autosave', ['block' => true, 'defer' => true]);
     }
 }

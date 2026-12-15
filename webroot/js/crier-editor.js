@@ -167,10 +167,13 @@
         });
         var form = root.closest('form');
         if (form) {
-            form.addEventListener('submit', function () {
+            var collect = function () {
                 syncAll(root);
                 self.names();
-            });
+            };
+            form.addEventListener('submit', collect);
+            // Automatic saves read the form without sending it.
+            form.addEventListener('crier:collect', collect);
         }
     }
 

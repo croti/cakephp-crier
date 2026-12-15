@@ -995,3 +995,33 @@ msgid "{0} post"
 msgid_plural "{0} posts"
 msgstr[0] ""
 msgstr[1] ""
+
+msgid "The automatic save is discarded."
+msgstr ""
+
+msgid "The automatic save of {0} is in the form. Save to keep it."
+msgstr ""
+
+msgid "Automatic saving is off."
+msgstr ""
+
+msgid "Saved automatically at {0}."
+msgstr ""
+
+msgid "Saving automatically …"
+msgstr ""
+
+msgid "The automatic save failed; your changes are not kept yet."
+msgstr ""
+
+msgid "There is an automatic save of {0} with changes that are not saved."
+msgstr ""
+
+msgid "The post was saved after it."
+msgstr ""
+
+msgid "Discard"
+msgstr ""
+
+msgid "Discard the automatic save?"
+msgstr ""

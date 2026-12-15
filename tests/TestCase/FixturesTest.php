@@ -6,6 +6,7 @@ namespace Crier\Test\TestCase;
 use Cake\TestSuite\Fixture\TestFixture;
 use Cake\TestSuite\TestCase;
 use Crier\Test\Fixture\AuthorsFixture;
+use Crier\Test\Fixture\AutosavesFixture;
 use Crier\Test\Fixture\CategoriesFixture;
 use Crier\Test\Fixture\CommentsFixture;
 use Crier\Test\Fixture\MediaFixture;
@@ -35,6 +36,7 @@ class FixturesTest extends TestCase
             'Posts' => [PostsFixture::class, 'crier_posts'],
             'PostsTags' => [PostsTagsFixture::class, 'crier_posts_tags'],
             'Revisions' => [RevisionsFixture::class, 'crier_revisions'],
+            'Autosaves' => [AutosavesFixture::class, 'crier_autosaves'],
             'Tags' => [TagsFixture::class, 'crier_tags'],
         ];
     }

@@ -31,6 +31,7 @@ use function Cake\I18n\__d;
  * @property \Cake\ORM\Association\BelongsToMany<\Crier\Model\Table\TagsTable> $Tags
  * @property \Cake\ORM\Association\HasMany<\Crier\Model\Table\CommentsTable> $Comments
  * @property \Cake\ORM\Association\HasMany<\Crier\Model\Table\RevisionsTable> $Revisions
+ * @property \Cake\ORM\Association\HasMany<\Crier\Model\Table\AutosavesTable> $Autosaves
  * @mixin \Crier\Model\Behavior\BlocksBehavior
  * @mixin \Crier\Model\Behavior\SlugBehavior
  * @extends \Cake\ORM\Table<array{Blocks: \Crier\Model\Behavior\BlocksBehavior, Slug: \Crier\Model\Behavior\SlugBehavior, Timestamp: \Cake\ORM\Behavior\TimestampBehavior}, \Crier\Model\Entity\Post>
@@ -78,6 +79,11 @@ class PostsTable extends Table
             'foreignKey' => 'post_id',
             'dependent' => true,
             'sort' => ['Revisions.id' => 'DESC'],
+        ]);
+        $this->hasMany('Autosaves', [
+            'className' => 'Crier.Autosaves',
+            'foreignKey' => 'post_id',
+            'dependent' => true,
         ]);
     }
 

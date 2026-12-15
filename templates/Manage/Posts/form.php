@@ -6,6 +6,7 @@
  * @var array<int, string> $authors
  * @var string|false|null $authorEmpty
  * @var array{latest: list<\Crier\Model\Entity\Revision>, count: int}|null $revisions
+ * @var \Crier\Model\Entity\Autosave|null $autosave Automatic save to offer
  */
 use Crier\Comment\CommentConfig;
 use Crier\Model\Enum\PostStatus;
@@ -20,7 +21,36 @@ echo $this->element('Crier.crier/manage/header', [
 ]);
 $field = fn(string $name, array $options): string => $this->element('Crier.crier/manage/field', ['field' => $name, 'options' => $options]);
 ?>
-<?= $this->Form->create($post, ['class' => 'crier-post-form', 'novalidate' => true]) ?>
+<?php if (($autosave ?? null) !== null) : ?>
+    <?php
+    $here = $post->isNew() ? ['action' => 'add'] : ['action' => 'edit', $post->id];
+    $later = !$post->isNew() && $post->modified !== null && $autosave->modified !== null
+        && $post->modified->greaterThan($autosave->modified);
+    ?>
+    <div class="alert alert-info d-flex flex-wrap align-items-center gap-2 crier-autosave-notice">
+        <span class="me-auto">
+            <?= h(__d(
+                'crier',
+                'There is an automatic save of {0} with changes that are not saved.',
+                $autosave->modified?->i18nFormat() ?? '',
+            )) ?>
+            <?php if ($later) : ?>
+                <?= h(__d('crier', 'The post was saved after it.')) ?>
+            <?php endif; ?>
+        </span>
+        <?= $this->Html->link(
+            __d('crier', 'Restore'),
+            $here + ['?' => ['autosave' => 'restore']],
+            ['class' => 'btn btn-sm btn-primary'],
+        ) ?>
+        <?= $this->Form->postLink(
+            __d('crier', 'Discard'),
+            $here + ['?' => ['autosave' => 'discard']],
+            ['class' => 'btn btn-sm btn-outline-secondary', 'confirm' => __d('crier', 'Discard the automatic save?')],
+        ) ?>
+    </div>
+<?php endif; ?>
+<?= $this->Form->create($post, $this->Crier->autosaveOptions(['class' => 'crier-post-form', 'novalidate' => true])) ?>
 <div class="row g-4">
     <div class="col-lg-8">
         <?= $field('title', [
@@ -66,6 +96,7 @@ $field = fn(string $name, array $options): string => $this->element('Crier.crier
                     <?= $this->Form->button(__d('crier', 'Save'), ['class' => 'btn btn-primary']) ?>
                     <?= $this->Html->link(__d('crier', 'Back to the list'), ['action' => 'index'], ['class' => 'btn btn-link']) ?>
                 </div>
+                <?= $this->Crier->autosaveStatus() ?>
                 <?php $public = !$post->isNew() && !$post->isDirty() && $post->isVisible() ? $this->Crier->postUrl($post) : null; ?>
                 <?php if ($public !== null) : ?>
                     <p class="small mt-3 mb-0">

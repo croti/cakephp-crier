@@ -38,6 +38,7 @@ class CrowdTest extends TestCase
         'plugin.Crier.Tags',
         'plugin.Crier.Posts',
         'plugin.Crier.Revisions',
+        'plugin.Crier.Autosaves',
         'plugin.Crier.PostsTags',
         'plugin.Crier.Media',
         'plugin.Crier.Comments',
@@ -326,6 +327,46 @@ class CrowdTest extends TestCase
         $this->session(['Auth' => $eve->id]);
         $this->get('/admin/blog/posts/revisions/' . $other->id);
         $this->assertResponseOk();
+    }
+
+    /**
+     * Automatic saves belong to the person who typed; they need the right
+     * to edit the post, like saving.
+     *
+     * @return void
+     */
+    public function testAutosaves(): void
+    {
+        $ann = $this->user('ann@example.com', 'Ann Author', 'author');
+        $bob = $this->user('bob@example.com', 'Bob Author', 'author');
+        $eve = $this->user('eve@example.com', 'Eve Editor', 'editor');
+        $own = $this->makePost('Anns Beitrag', $ann);
+        $other = $this->makePost('Bobs Beitrag', $bob);
+        $autosaves = $this->getTableLocator()->get('Crier.Autosaves');
+        $this->enableCsrfToken();
+        $this->configRequest(['headers' => ['X-Crier-Autosave' => '1', 'Accept' => 'application/json']]);
+
+        $this->session(['Auth' => $ann->id]);
+        $this->post('/admin/blog/posts/edit/' . $own->id, ['title' => 'Anns Entwurf']);
+        $this->assertResponseOk();
+        $this->post('/admin/blog/posts/edit/' . $other->id, ['title' => 'Übernommen']);
+        $this->assertResponseCode(403);
+        $this->assertSame(
+            [[$own->id, $ann->id]],
+            $autosaves->find()->all()->map(fn($a) => [$a->post_id, $a->user_id])->toList(),
+        );
+
+        $this->configRequest(['headers' => []]);
+        $this->get('/admin/blog/posts/edit/' . $own->id);
+        $this->assertResponseContains('crier-autosave-notice');
+
+        // The editor sees the post, not Ann's automatic save.
+        $this->session(['Auth' => $eve->id]);
+        $this->get('/admin/blog/posts/edit/' . $own->id);
+        $this->assertResponseOk();
+        $this->assertResponseNotContains('crier-autosave-notice');
+        $this->post('/admin/blog/posts/edit/' . $own->id . '?autosave=discard');
+        $this->assertSame(1, $autosaves->find()->count(), 'only one\'s own');
     }
 
     /**

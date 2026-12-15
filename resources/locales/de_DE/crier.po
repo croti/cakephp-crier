@@ -997,3 +997,33 @@ msgid "{0} post"
 msgid_plural "{0} posts"
 msgstr[0] "{0} Beitrag"
 msgstr[1] "{0} Beiträge"
+
+msgid "The automatic save is discarded."
+msgstr "Die automatische Sicherung ist verworfen."
+
+msgid "The automatic save of {0} is in the form. Save to keep it."
+msgstr "Die automatische Sicherung vom {0} steht im Formular. Speichern Sie, um sie zu übernehmen."
+
+msgid "Automatic saving is off."
+msgstr "Das automatische Sichern ist ausgeschaltet."
+
+msgid "Saved automatically at {0}."
+msgstr "Automatisch gesichert um {0}."
+
+msgid "Saving automatically …"
+msgstr "Wird automatisch gesichert …"
+
+msgid "The automatic save failed; your changes are not kept yet."
+msgstr "Das automatische Sichern ist fehlgeschlagen; Ihre Änderungen sind noch nicht gesichert."
+
+msgid "There is an automatic save of {0} with changes that are not saved."
+msgstr "Es gibt eine automatische Sicherung vom {0} mit Änderungen, die nicht gespeichert sind."
+
+msgid "The post was saved after it."
+msgstr "Der Beitrag wurde danach gespeichert."
+
+msgid "Discard"
+msgstr "Verwerfen"
+
+msgid "Discard the automatic save?"
+msgstr "Die automatische Sicherung verwerfen?"

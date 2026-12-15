@@ -26,6 +26,7 @@ abstract class ManageTestCase extends TestCase
         'plugin.Crier.Tags',
         'plugin.Crier.Posts',
         'plugin.Crier.Revisions',
+        'plugin.Crier.Autosaves',
         'plugin.Crier.PostsTags',
         'plugin.Crier.Comments',
     ];

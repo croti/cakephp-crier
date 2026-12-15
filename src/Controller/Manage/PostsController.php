@@ -5,13 +5,16 @@ namespace Crier\Controller\Manage;
 
 use Cake\Http\Exception\NotFoundException;
 use Cake\Http\Response;
+use Cake\I18n\DateTime;
 use Crier\Integration\Plugins;
 use Crier\Integration\UserAccounts;
 use Crier\Model\Entity\Author;
+use Crier\Model\Entity\Autosave;
 use Crier\Model\Entity\Post;
 use Crier\Model\Entity\Revision;
 use Crier\Model\Entity\Tag;
 use Crier\Model\Enum\PostStatus;
+use Crier\Model\Table\AutosavesTable;
 use Crier\Model\Table\PostsTable;
 use Crier\Model\Table\RevisionsTable;
 use Crier\Revision\Differ;
@@ -19,6 +22,7 @@ use Crier\Revision\Snapshot;
 use Croute\Attribute\Nav;
 use Crowd\Attribute\OwnRecords;
 use Crowd\Controller\Component\OwnerComponent;
+use IntlDateFormatter;
 use function Cake\I18n\__d;
 
 /**
@@ -294,25 +298,60 @@ class PostsController extends AppController
     /**
      * Save the form, then stay on the post.
      *
+     * The same address answers the automatic saves of the open form (a POST
+     * with the header `X-Crier-Autosave`, see `autosave()`), so they need
+     * the same rights as saving. `?autosave=restore` loads the automatic
+     * save into the form, a POST with `?autosave=discard` removes it.
+     *
      * @param \Crier\Model\Entity\Post $post Post
      * @return \Cake\Http\Response|null
      */
     protected function form(Post $post): ?Response
     {
+        $postId = $post->isNew() ? null : $post->id;
+        $autosaves = $this->autosavesTable();
+        $restored = false;
         if ($this->request->is(['post', 'put', 'patch'])) {
+            if ($this->request->getHeaderLine('X-Crier-Autosave') !== '') {
+                return $this->autosave($post);
+            }
+            if ($this->request->getQuery('autosave') === 'discard') {
+                $autosaves?->discard($postId, $this->userId());
+                $this->Flash->success(__d('crier', 'The automatic save is discarded.'));
+
+                return $this->redirect($postId === null ? ['action' => 'add'] : ['action' => 'edit', $postId]);
+            }
             $post = $this->Posts->patchEntity($post, (array)$this->request->getData(), [
                 'associated' => ['Tags'],
             ]);
             $this->assignAuthor($post);
             if ($this->Posts->save($post, ['revisionUser' => $this->revisionUser()])) {
+                $autosaves?->discard($postId, $this->userId());
                 $this->Flash->success($this->savedMessage($post));
 
                 return $this->redirect(['action' => 'edit', $post->id]);
             }
             $this->Flash->error(__d('crier', 'Please check your entries.'));
+        } elseif ($autosaves !== null && $this->request->getQuery('autosave') === 'restore') {
+            $autosave = $autosaves->findFor($postId, $this->userId());
+            if ($autosave !== null) {
+                $this->Posts->patchEntity($post, Snapshot::formData($autosave->data), [
+                    'associated' => ['Tags'],
+                    'validate' => false,
+                ]);
+                $restored = true;
+                $this->Flash->success(__d(
+                    'crier',
+                    'The automatic save of {0} is in the form. Save to keep it.',
+                    $autosave->modified?->i18nFormat() ?? '',
+                ));
+            }
         }
 
         $this->set('post', $post);
+        // Offered when the form is opened, not after a failed save.
+        $offer = $autosaves !== null && !$restored && $this->request->is('get');
+        $this->set('autosave', $offer ? $this->pendingAutosave($post) : null);
         $this->set('categories', $this->Posts->Categories->options());
         $this->set('authors', $this->authorOptions($post->author_id));
         $this->set('authorEmpty', $this->authorEmpty());
@@ -327,6 +366,88 @@ class PostsController extends AppController
         $this->render('form');
 
         return null;
+    }
+
+    /**
+     * Keep the form as typed, without saving the post: answers the
+     * automatic saves of the post form with JSON. A form that is the same
+     * as the saved post removes the automatic save.
+     *
+     * @param \Crier\Model\Entity\Post $post Post as stored (or new)
+     * @return \Cake\Http\Response
+     */
+    protected function autosave(Post $post): Response
+    {
+        $autosaves = $this->autosavesTable();
+        if ($autosaves === null) {
+            throw new NotFoundException(__d('crier', 'Automatic saving is off.'));
+        }
+        $postId = $post->isNew() ? null : $post->id;
+        $saved = Snapshot::of($post);
+        $form = (array)$this->request->getData();
+        // An unknown status keeps the stored one (older CakePHP versions
+        // throw when marshalling it).
+        if (isset($form['status']) && PostStatus::tryFrom((string)$form['status']) === null) {
+            unset($form['status']);
+        }
+        $draft = $this->Posts->patchEntity($post, $form, [
+            'associated' => ['Tags'],
+            'validate' => false,
+        ]);
+        $data = Snapshot::of($draft);
+        if (Snapshot::same($data, $saved)) {
+            $autosaves->discard($postId, $this->userId());
+        } else {
+            $autosaves->store($postId, $this->userId(), $data);
+        }
+        $time = DateTime::now()->i18nFormat([IntlDateFormatter::NONE, IntlDateFormatter::SHORT]);
+
+        return $this->response
+            ->withType('json')
+            ->withStringBody((string)json_encode([
+                'saved' => true,
+                'message' => __d('crier', 'Saved automatically at {0}.', $time),
+            ]));
+    }
+
+    /**
+     * The automatic save to offer in the form: one that differs from the
+     * post as stored. One without differences is removed.
+     *
+     * @param \Crier\Model\Entity\Post $post Post as stored (or new)
+     * @return \Crier\Model\Entity\Autosave|null
+     */
+    protected function pendingAutosave(Post $post): ?Autosave
+    {
+        $autosaves = $this->autosavesTable();
+        $postId = $post->isNew() ? null : $post->id;
+        $autosave = $autosaves?->findFor($postId, $this->userId());
+        if ($autosaves === null || $autosave === null) {
+            return null;
+        }
+        if (Snapshot::same($autosave->data, Snapshot::of($post))) {
+            $autosaves->discard($postId, $this->userId());
+
+            return null;
+        }
+
+        return $autosave;
+    }
+
+    /**
+     * The automatic saves, or null when they are off.
+     *
+     * @return \Crier\Model\Table\AutosavesTable|null
+     */
+    protected function autosavesTable(): ?AutosavesTable
+    {
+        if (!AutosavesTable::enabled()) {
+            return null;
+        }
+        /** @var \Crier\Model\Table\AutosavesTable $autosaves */
+        $autosaves = $this->fetchTable('Crier.Autosaves');
+
+        return $autosaves;
     }
 
     /**

@@ -6,6 +6,7 @@ namespace Crier\Revision;
 use Cake\I18n\DateTime;
 use Crier\Model\Entity\Post;
 use Crier\Model\Entity\Tag;
+use Crier\Model\Enum\PostStatus;
 use function Cake\I18n\__d;
 
 /**
@@ -73,6 +74,45 @@ final class Snapshot
             'cover_image' => (string)$post->cover_image,
             'meta_description' => (string)$post->meta_description,
             'comments_open' => $post->comments_open !== false,
+        ];
+    }
+
+    /**
+     * Whether two snapshots hold the same post. The publication date counts
+     * to the minute: the form has no seconds.
+     *
+     * @param array<string, mixed> $a Snapshot
+     * @param array<string, mixed> $b Snapshot
+     * @return bool
+     */
+    public static function same(array $a, array $b): bool
+    {
+        $minutes = function (array $snapshot): array {
+            if (is_string($snapshot['published'] ?? null)) {
+                $snapshot['published'] = substr($snapshot['published'], 0, 16);
+            }
+
+            return $snapshot;
+        };
+
+        return $minutes($a) == $minutes($b);
+    }
+
+    /**
+     * Form data with every field of a snapshot, to put an automatic save
+     * back into the form (the person checks it and saves).
+     *
+     * @param array<string, mixed> $data Stored snapshot
+     * @return array<string, mixed>
+     */
+    public static function formData(array $data): array
+    {
+        return static::restoreData($data) + [
+            'slug' => (string)($data['slug'] ?? ''),
+            'status' => is_string($data['status'] ?? null) ? $data['status'] : PostStatus::Draft->value,
+            'published' => is_string($data['published'] ?? null) ? $data['published'] : null,
+            'author_id' => $data['author_id'] ?? null,
+            'comments_open' => ($data['comments_open'] ?? true) !== false,
         ];
     }
 

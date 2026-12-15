@@ -23,7 +23,7 @@ bin/cake crier install
 
 With Crowd, run `bin/cake crowd install` first.
 
-The migrations create `crier_posts` (with `user_id`, the account a post belongs to, and `comments_open`), `crier_comments`, `crier_revisions`, `crier_categories`, `crier_tags`, `crier_posts_tags`, `crier_authors` and `crier_media`. The block editor and the `Blocks` behavior work without them, on your own tables.
+The migrations create `crier_posts` (with `user_id`, the account a post belongs to, and `comments_open`), `crier_comments`, `crier_revisions`, `crier_autosaves`, `crier_categories`, `crier_tags`, `crier_posts_tags`, `crier_authors` and `crier_media`. The block editor and the `Blocks` behavior work without them, on your own tables.
 
 ## The blog
 
@@ -200,12 +200,30 @@ Every save of a post keeps a version: title, address, teaser, blocks, status, da
 
 `bin/cake crier revisions prune` applies `keep` to all posts, for example after lowering it; `--days 90` also deletes versions older than 90 days, keeping the newest of each post. In code, `$posts->save($post, ['revision' => false])` saves without a version, and `['revisionUser' => ['id' => 1, 'name' => 'Ann']]` names who saved.
 
+### Automatic saves
+
+While someone writes, the post form keeps itself in the background: every 30 seconds, if anything changed since the last time, and when the page is hidden (another tab, closing the window). This does not save the post and makes no version; the form shows when it was last kept. Opened again, the form offers the automatic save: *Restore* puts it into the form to check and save, *Discard* removes it. Saving the post removes it too. Each person has their own, also for a new post that was never saved. Leaving the page with changes asks first.
+
+The automatic saves are sent to the form's own address (with the header `X-Crier-Autosave`), so they need the same rights as saving and pass the form protection of the form. They are kept in `crier_autosaves`, one per post and person, and removed after 30 days without a change.
+
+```php
+'Crier' => ['autosave' => [
+    'enabled' => true,
+    'interval' => 30,   // seconds between the checks for changes
+    'warn' => true,     // ask before leaving the page with changes
+    'keepDays' => 30,   // 0: keep them
+    'assets' => true,   // add crier-autosave.js to the `script` block
+]],
+```
+
+Your own post form gets it with `$this->Form->create($post, $this->Crier->autosaveOptions([...]))` and `$this->Crier->autosaveStatus()` where the time should show.
+
 ### Fixtures
 
 Crier's fixtures are part of the Composer package, for your own tests. Create the tables with the plugin's migrations in `tests/bootstrap.php` (`(new Migrator())->runMany([['plugin' => 'Crier'], …])`), then list the fixtures you need:
 
 ```php
-protected array $fixtures = ['plugin.Crier.Posts', 'plugin.Crier.Categories', 'plugin.Crier.Tags', 'plugin.Crier.PostsTags', 'plugin.Crier.Authors', 'plugin.Crier.Comments', 'plugin.Crier.Revisions'];
+protected array $fixtures = ['plugin.Crier.Posts', 'plugin.Crier.Categories', 'plugin.Crier.Tags', 'plugin.Crier.PostsTags', 'plugin.Crier.Authors', 'plugin.Crier.Comments', 'plugin.Crier.Revisions', 'plugin.Crier.Autosaves'];
 ```
 
 They use the plugin's table classes, so they also work in apps that turn off fallback table classes (the CakePHP 5 default).

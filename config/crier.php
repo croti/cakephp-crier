@@ -129,7 +129,6 @@ return [
         'limit' => 25,
     ],
 
-    // Block editor (`$this->BlockEditor->control('blocks')`).
     // Tags.
     'tags' => [
         // Tag input (`$this->Crier->tagInput()`, the post form): tags as
@@ -154,6 +153,7 @@ return [
         ],
     ],
 
+    // Block editor (`$this->BlockEditor->control('blocks')`).
     'editor' => [
         // Add the editor's CSS and JS to the `css` and `script` view blocks.
         'assets' => true,
@@ -236,6 +236,21 @@ return [
         // Saves of the same person within this many minutes become one
         // version; 0: every save its own.
         'mergeMinutes' => 10,
+    ],
+
+    // Automatic saves of the post form: while someone writes, the form is
+    // kept in the background (without saving the post) whenever it changed;
+    // opened again, the form offers to restore it. Saving the post removes it.
+    'autosave' => [
+        'enabled' => true,
+        // Seconds between the checks for changes (at least 5).
+        'interval' => 30,
+        // Ask before leaving the page with changes that are not saved.
+        'warn' => true,
+        // Automatic saves untouched for this many days are removed; 0: kept.
+        'keepDays' => 30,
+        // Add the JS to the `script` view block.
+        'assets' => true,
     ],
 
     // Preview of unsaved blocks (POST to the `Preview` route of the admin pages).
