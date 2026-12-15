@@ -109,3 +109,65 @@ msgstr "Zitat"
 
 msgid "Source"
 msgstr "Quelle"
+
+msgid "Content"
+msgstr "Inhalt"
+
+msgid "https://… or /…"
+msgstr "https://… oder /…"
+
+msgid "Move up"
+msgstr "Nach oben"
+
+msgid "Move down"
+msgstr "Nach unten"
+
+msgid "Add block below"
+msgstr "Block darunter einfügen"
+
+msgid "Duplicate"
+msgstr "Duplizieren"
+
+msgid "Collapse"
+msgstr "Einklappen"
+
+msgid "Remove"
+msgstr "Entfernen"
+
+msgid "Drag to move"
+msgstr "Ziehen zum Verschieben"
+
+msgid "This block has no settings."
+msgstr "Dieser Block hat keine Einstellungen."
+
+msgid "Remove this block?"
+msgstr "Diesen Block entfernen?"
+
+msgid "Unknown block type \"{0}\""
+msgstr "Unbekannter Blocktyp „{0}“"
+
+msgid "This type is not available here. The block will be dropped when you save."
+msgstr "Dieser Typ ist hier nicht verfügbar. Der Block wird beim Speichern entfernt."
+
+msgid "No blocks yet. Add the first one."
+msgstr "Noch keine Blöcke. Fügen Sie den ersten hinzu."
+
+msgid "Add block"
+msgstr "Block hinzufügen"
+
+msgid "Block types"
+msgstr "Blocktypen"
+
+msgid "Preview"
+msgstr "Vorschau"
+
+msgid "Preview: {0}"
+msgstr "Vorschau: {0}"
+
+msgid "Preview – not saved. Close this tab to go back to the editor."
+msgstr "Vorschau – nicht gespeichert. Schließen Sie diesen Tab, um zum Editor zurückzukehren."
+
+msgid "{0} block has errors; it may look incomplete."
+msgid_plural "{0} blocks have errors; they may look incomplete."
+msgstr[0] "{0} Block hat Fehler und wirkt eventuell unvollständig."
+msgstr[1] "{0} Blöcke haben Fehler und wirken eventuell unvollständig."

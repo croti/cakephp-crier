@@ -8,9 +8,11 @@ use Crier\Block\BlockList;
 use Crier\Block\BlockRegistry;
 
 /**
- * Renders stored blocks.
+ * Blog output; for now: renders stored blocks.
  *
- *     echo $this->Blocks->render($post->blocks);
+ *     echo $this->Crier->blocks($post->blocks);
+ *
+ * (Not called `Blocks`: a view's `$this->Blocks` holds its view blocks.)
  *
  * A block uses the element `crier/blocks/<type>` when one exists, so an
  * app or theme can shape each type (`templates/plugin/Crier/element/crier/blocks/image.php`
@@ -21,7 +23,7 @@ use Crier\Block\BlockRegistry;
  *
  * @extends \Cake\View\Helper<\Cake\View\View>
  */
-class BlocksHelper extends Helper
+class CrierHelper extends Helper
 {
     /**
      * @var array<string, mixed>
@@ -39,7 +41,7 @@ class BlocksHelper extends Helper
      * @param mixed $blocks Stored blocks (list or JSON)
      * @return string
      */
-    public function render(mixed $blocks): string
+    public function blocks(mixed $blocks): string
     {
         if (is_string($blocks)) {
             $blocks = json_decode($blocks, true);
@@ -80,7 +82,7 @@ class BlocksHelper extends Helper
      * @param mixed $blocks Stored blocks (list or JSON)
      * @return string
      */
-    public function text(mixed $blocks): string
+    public function blocksText(mixed $blocks): string
     {
         $list = new BlockList($this->registry());
 

@@ -210,6 +210,19 @@ class BlocksTest extends TestCase
     }
 
     /**
+     * Paragraphs from the editor become line breaks in one-line fields.
+     *
+     * @return void
+     */
+    public function testInlineParagraphsBecomeBreaks(): void
+    {
+        $block = new QuoteBlock();
+        $data = $block->normalize(['text' => '<p>Erste Zeile</p><p class="x">Zweite <b>Zeile</b></p><p><br></p>']);
+
+        $this->assertSame('Erste Zeile<br>Zweite <b>Zeile</b>', $data['text']);
+    }
+
+    /**
      * @return void
      */
     public function testNotice(): void

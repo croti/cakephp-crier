@@ -2,7 +2,7 @@
 
 A blog for CakePHP 5. Posts are built from blocks (text, heading, image, quote, notice, code, button, divider) that are chained one after another, as in a block editor.
 
-> **Status: in development.** This version holds the block foundation: block types, the HTML filter, a behavior that gives any table block content, and a helper that renders it. The block editor, the admin, the public blog pages and media follow.
+> **Status: in development.** This version holds the block foundation (block types, the HTML filter, a behavior that gives any table block content, a helper that renders it) and the block editor with a preview. The admin, the public blog pages and media follow.
 
 Crier works on its own. With [Cronyx](https://github.com/croti/cakephp-cronyx), [Croute](https://github.com/croti/cakephp-croute) or [Crowd](https://github.com/croti/cakephp-crowd) loaded it will use them (theme, menus, users and rights).
 
@@ -54,10 +54,10 @@ Blocks are stored as a list:
 
 ```php
 // src/View/AppView.php
-$this->addHelper('Crier.Blocks');
+$this->addHelper('Crier.Crier');
 
 // template
-echo $this->Blocks->render($page->blocks);
+echo $this->Crier->blocks($page->blocks);
 ```
 
 Each block uses the element `crier/blocks/<type>` when one exists, so your app or theme can shape any type, e.g. `templates/plugin/Crier/element/crier/blocks/notice.php`:
@@ -67,6 +67,57 @@ Each block uses the element `crier/blocks/<type>` when one exists, so your app o
 ```
 
 The element gets `$data` (the cleaned block data), `$id`, `$type` and `$block` (the block type object). Without an element the block's own, theme-neutral HTML is used; it carries `crier-*` classes. Blocks are rendered as stored: their HTML was filtered when they were saved.
+
+## Block editor
+
+```php
+// src/View/AppView.php
+$this->addHelper('Crier.BlockEditor');
+
+// template of an add or edit form
+echo $this->Form->create($page);
+echo $this->Form->control('title');
+echo $this->BlockEditor->control('blocks');
+echo $this->Form->button(__('Save'));
+echo $this->Form->end();
+```
+
+Each block is a card with its fields. The cards are rendered by the server as normal form controls (`blocks[0][data][html]`), so validation errors show at the block and the existing blocks stay editable without script. The script adds blocks (at the end or below a card), moves them with the arrows or by dragging, duplicates, collapses and removes them; text fields get the [Quill](https://quilljs.com) editor with only the formats the HTML filter keeps. The order of the cards is the order that is saved.
+
+Options of `control()`:
+
+- `label`: heading above the editor (default “Content”), false for none
+- `blocks`: the block types offered: null for all of `Crier.blocks`, or a list such as `['text', 'heading', 'image']`
+- `preview`: URL of the preview, null for Crier's own, false for no preview button
+
+The editor adds its CSS and JS to the `css` and `script` view blocks, so your layout needs `$this->fetch('css')` and `$this->fetch('script')`. Quill 2 and SortableJS are bundled. The styles follow Bootstrap 5's CSS variables when Bootstrap is loaded, light or dark, and look tidy without it. Settings in `Crier.editor`:
+
+```php
+'Crier' => ['editor' => [
+    'assets' => true,     // false: add crier-editor.css/.js yourself
+    'quill' => true,      // false: your layout loads Quill already
+    'sortable' => true,   // false: your layout loads SortableJS already
+]],
+```
+
+The editor's parts are elements under `crier/editor/` (`editor`, `card`, `icon`); override them like any plugin element. Cards added by the script are copied from a `<template>` per block type; `window.CrierEditor.init(element)` starts an editor that was put into the page later.
+
+With FormProtection the editor unlocks its field, because the script adds and removes inputs; the blocks are checked by the behavior instead.
+
+## Preview
+
+The Preview button sends the form, unsaved, to `POST /admin/blog/preview` and opens the result in a new tab. The blocks are cleaned and rendered with `$this->Crier->blocks()` exactly as they would be after saving; blocks with errors are counted in a note. The page sends `X-Robots-Tag: noindex`.
+
+```php
+'Crier' => [
+    // URL prefix of Crier's admin pages
+    'manage' => ['path' => '/admin/blog', 'layout' => null],
+    // layout of the preview, e.g. your site's layout to see the post as visitors will
+    'preview' => ['layout' => null],
+],
+```
+
+The admin controllers extend your `App\Controller\AppController`, so your authentication applies to them. Protect the `/admin/blog` path there: the preview only shows what is sent to it and reads nothing from the database, but it is meant for editors.
 
 ## Block types
 
@@ -102,7 +153,7 @@ class VideoBlock extends AbstractBlock
 'Crier' => ['blocks' => ['video' => \App\Block\VideoBlock::class, 'code' => false]],
 ```
 
-Field types: `text`, `textarea`, `richtext`, `inline`, `url`, `select` (with `options`), `checkbox`. Field options: `label`, `required`, `default`, `maxLength`.
+Field types: `text`, `textarea`, `richtext`, `inline`, `url`, `select` (with `options`), `checkbox`. Field options: `label`, `required`, `default`, `maxLength`, and for the editor `help`, `placeholder` and `rows`. In `inline` fields paragraphs become line breaks.
 
 ## HTML filter
 

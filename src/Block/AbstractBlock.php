@@ -20,7 +20,8 @@ use function Cake\I18n\__d;
  * - `select`: one of `options` (value => label)
  * - `checkbox`: true or false
  *
- * Field options: `label`, `required`, `default`, `maxLength`, `options`.
+ * Field options: `label`, `required`, `default`, `maxLength`, `options`;
+ * for the editor also `help`, `placeholder` and `rows` (textarea, richtext).
  */
 abstract class AbstractBlock implements BlockInterface
 {
@@ -108,7 +109,14 @@ abstract class AbstractBlock implements BlockInterface
 
         return match ($type) {
             'textarea' => trim(str_replace(["\r\n", "\r", "\0"], ["\n", "\n", ''], $value), "\n"),
-            'richtext', 'inline' => $this->filter($type === 'richtext' ? 'rich' : 'inline')->filter($value),
+            'richtext' => $this->filter('rich')->filter($value),
+            // Paragraphs become line breaks: editors write paragraphs even
+            // into one-line fields.
+            'inline' => (string)preg_replace(
+                '/^(<br>)+|(<br>)+$/',
+                '',
+                $this->filter('inline')->filter((string)preg_replace('/<\/p>\s*<p(\s[^>]*)?>/i', '<br>', $value)),
+            ),
             default => trim((string)preg_replace('/[\x00-\x1F\x7F]+/u', ' ', $value)),
         };
     }

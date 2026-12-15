@@ -77,6 +77,30 @@ return [
         'schemes' => ['http', 'https', 'mailto', 'tel'],
     ],
 
+    // Admin area: path of its routes (any area or none, e.g. '/blog-admin');
+    // false: no routes. The controllers use the plugin's own `Manage`
+    // prefix and extend your App\Controller\AppController: protect the path.
+    'manage' => [
+        'path' => '/admin/blog',
+        'layout' => null,
+    ],
+
+    // Block editor (`$this->BlockEditor->control('blocks')`).
+    'editor' => [
+        // Add the editor's CSS and JS to the `css` and `script` view blocks.
+        'assets' => true,
+        // Load the bundled Quill and SortableJS; false if your layout
+        // already loads them (window.Quill, window.Sortable).
+        'quill' => true,
+        'sortable' => true,
+    ],
+
+    // Preview of unsaved blocks (POST to the `Manage/Preview` route).
+    'preview' => [
+        // Layout of the preview page; null: the app's default layout.
+        'layout' => null,
+    ],
+
     // Languages of the code block: CSS class suffix => label.
     'code' => [
         'languages' => [

@@ -107,3 +107,65 @@ msgstr ""
 
 msgid "Source"
 msgstr ""
+
+msgid "Content"
+msgstr ""
+
+msgid "https://… or /…"
+msgstr ""
+
+msgid "Move up"
+msgstr ""
+
+msgid "Move down"
+msgstr ""
+
+msgid "Add block below"
+msgstr ""
+
+msgid "Duplicate"
+msgstr ""
+
+msgid "Collapse"
+msgstr ""
+
+msgid "Remove"
+msgstr ""
+
+msgid "Drag to move"
+msgstr ""
+
+msgid "This block has no settings."
+msgstr ""
+
+msgid "Remove this block?"
+msgstr ""
+
+msgid "Unknown block type \"{0}\""
+msgstr ""
+
+msgid "This type is not available here. The block will be dropped when you save."
+msgstr ""
+
+msgid "No blocks yet. Add the first one."
+msgstr ""
+
+msgid "Add block"
+msgstr ""
+
+msgid "Block types"
+msgstr ""
+
+msgid "Preview"
+msgstr ""
+
+msgid "Preview: {0}"
+msgstr ""
+
+msgid "Preview – not saved. Close this tab to go back to the editor."
+msgstr ""
+
+msgid "{0} block has errors; it may look incomplete."
+msgid_plural "{0} blocks have errors; they may look incomplete."
+msgstr[0] ""
+msgstr[1] ""

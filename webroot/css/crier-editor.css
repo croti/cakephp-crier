@@ -1,0 +1,366 @@
+/*!
+ * Crier block editor. Uses Bootstrap's CSS variables when present (light
+ * and dark), with plain fallbacks otherwise.
+ */
+.crier-editor {
+    --crier-border: var(--bs-border-color, #d6d9de);
+    --crier-bg: var(--bs-body-bg, #fff);
+    --crier-muted-bg: var(--bs-tertiary-bg, #f6f7f9);
+    --crier-muted: var(--bs-secondary-color, #6b7280);
+    --crier-accent: var(--bs-primary, #2f6fed);
+    --crier-danger: var(--bs-danger, #dc3545);
+    --crier-radius: var(--bs-border-radius, .5rem);
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
+}
+
+.crier-editor-label {
+    font-weight: 600;
+}
+
+.crier-editor-blocks {
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
+}
+
+.crier-editor-blocks:empty {
+    display: none;
+}
+
+.crier-editor-empty {
+    margin: 0;
+    padding: 1.25rem;
+    border: 1px dashed var(--crier-border);
+    border-radius: var(--crier-radius);
+    color: var(--crier-muted);
+    text-align: center;
+}
+
+/* Card */
+.crier-card {
+    border: 1px solid var(--crier-border);
+    border-radius: var(--crier-radius);
+    background: var(--crier-bg);
+}
+
+.crier-card.sortable-ghost {
+    opacity: .4;
+}
+
+.crier-card-invalid {
+    border-color: var(--crier-danger);
+}
+
+.crier-card-header {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .375rem .5rem .375rem .75rem;
+    border-bottom: 1px solid var(--crier-border);
+    background: var(--crier-muted-bg);
+    border-radius: var(--crier-radius) var(--crier-radius) 0 0;
+    min-height: 2.5rem;
+}
+
+.crier-card-handle {
+    cursor: grab;
+    color: var(--crier-muted);
+    user-select: none;
+    padding: 0 .25rem;
+}
+
+.crier-card-title {
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.crier-card-title .bi {
+    margin-right: .25rem;
+    color: var(--crier-muted);
+}
+
+.crier-card-summary {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--crier-muted);
+}
+
+.crier-card-tools {
+    display: flex;
+    gap: .125rem;
+    margin-left: auto;
+}
+
+.crier-tool {
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: 0;
+    border-radius: calc(var(--crier-radius) - .125rem);
+    background: transparent;
+    color: var(--crier-muted);
+    line-height: 1;
+    cursor: pointer;
+}
+
+.crier-tool:hover,
+.crier-tool:focus-visible {
+    background: var(--crier-border);
+    color: inherit;
+}
+
+.crier-tool-remove:hover,
+.crier-tool-remove:focus-visible {
+    color: var(--crier-danger);
+}
+
+.crier-tool-collapse svg {
+    transition: transform .15s;
+}
+
+.crier-card-collapsed .crier-tool-collapse svg {
+    transform: rotate(-90deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .crier-tool-collapse svg {
+        transition: none;
+    }
+}
+
+.crier-card-body {
+    padding: .75rem;
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
+}
+
+.crier-card-body > .crier-field > :last-child,
+.crier-card-body .mb-3:last-child {
+    margin-bottom: 0;
+}
+
+.crier-card-collapsed .crier-card-body {
+    display: none;
+}
+
+.crier-card-collapsed .crier-card-header {
+    border-bottom: 0;
+    border-radius: var(--crier-radius);
+}
+
+.crier-card-note {
+    margin: 0;
+    color: var(--crier-muted);
+}
+
+.crier-card-unknown {
+    border-style: dashed;
+}
+
+.crier-help {
+    color: var(--crier-muted);
+    font-size: .875em;
+}
+
+.crier-code-input {
+    font-family: var(--bs-font-monospace, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+    font-size: .875em;
+    tab-size: 4;
+}
+
+/* Quill */
+.crier-richtext .ql-toolbar.ql-snow,
+.crier-richtext .ql-container.ql-snow {
+    border-color: var(--crier-border);
+}
+
+.crier-richtext .ql-toolbar.ql-snow {
+    border-radius: var(--crier-radius) var(--crier-radius) 0 0;
+    background: var(--crier-muted-bg);
+}
+
+.crier-richtext .ql-container.ql-snow {
+    border-radius: 0 0 var(--crier-radius) var(--crier-radius);
+    font: inherit;
+    background: var(--crier-bg);
+}
+
+.crier-richtext-rich .ql-editor {
+    min-height: 8rem;
+}
+
+.crier-richtext-inline .ql-editor {
+    min-height: 3rem;
+}
+
+.crier-richtext .ql-snow .ql-stroke {
+    stroke: currentColor;
+}
+
+.crier-richtext .ql-snow .ql-fill {
+    fill: currentColor;
+}
+
+.crier-richtext .ql-snow .ql-picker,
+.crier-richtext .ql-snow.ql-toolbar button {
+    color: var(--crier-muted);
+}
+
+.crier-richtext .ql-snow.ql-toolbar button:hover,
+.crier-richtext .ql-snow.ql-toolbar button.ql-active {
+    color: var(--crier-accent);
+}
+
+.crier-richtext .ql-editor.ql-blank::before {
+    color: var(--crier-muted);
+}
+
+/* Bar: add and preview */
+.crier-editor-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: .5rem;
+}
+
+.crier-picker-wrap {
+    position: relative;
+}
+
+.crier-picker-inline {
+    margin: -.25rem 0;
+}
+
+.crier-add-button,
+.crier-preview-button {
+    padding: .5rem 1rem;
+    border: 1px dashed var(--crier-border);
+    border-radius: var(--crier-radius);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.crier-preview-button {
+    border-style: solid;
+    margin-left: auto;
+}
+
+.crier-add-button:hover,
+.crier-add-button:focus-visible,
+.crier-preview-button:hover,
+.crier-preview-button:focus-visible {
+    border-color: var(--crier-accent);
+    color: var(--crier-accent);
+}
+
+.crier-picker-inline .crier-add-button {
+    display: none;
+}
+
+.crier-picker {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+    gap: .25rem;
+    width: min(36rem, 90vw);
+    margin-top: .5rem;
+    padding: .5rem;
+    border: 1px solid var(--crier-border);
+    border-radius: var(--crier-radius);
+    background: var(--crier-bg);
+    box-shadow: 0 .5rem 1.5rem rgba(0, 0, 0, .12);
+}
+
+.crier-picker[hidden] {
+    display: none;
+}
+
+.crier-picker-inline .crier-picker {
+    margin-top: 0;
+}
+
+.crier-picker-item {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .5rem .625rem;
+    border: 0;
+    border-radius: calc(var(--crier-radius) - .125rem);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.crier-picker-item:hover,
+.crier-picker-item:focus-visible {
+    background: var(--crier-muted-bg);
+    color: var(--crier-accent);
+}
+
+.crier-picker-item .bi {
+    color: var(--crier-muted);
+}
+
+/* Icons */
+.crier-icon {
+    display: inline-block;
+    vertical-align: -.2em;
+}
+
+.crier-tool {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.crier-card-handle {
+    display: inline-flex;
+}
+
+/* Plain forms (no Bootstrap): stacked labels, full-width fields */
+.crier-field .input > label {
+    display: block;
+    margin-bottom: .25rem;
+    font-weight: 500;
+}
+
+.crier-field .input.checkbox > label {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    font-weight: normal;
+}
+
+.crier-field .input > input[type=text],
+.crier-field .input > select,
+.crier-field .input > textarea {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    padding: .375rem .625rem;
+    border: 1px solid var(--crier-border);
+    border-radius: calc(var(--crier-radius) - .125rem);
+    background: var(--crier-bg);
+    color: inherit;
+    font: inherit;
+}
+
+.crier-field .input > select {
+    width: auto;
+    min-width: 12rem;
+}
+
+.crier-field .error-message {
+    margin-top: .25rem;
+    color: var(--crier-danger);
+    font-size: .875em;
+}

@@ -29,7 +29,8 @@ interface BlockInterface
     /**
      * Editor fields by name. Each field has a `type` (text, textarea,
      * richtext, inline, url, select, checkbox) and optionally `label`,
-     * `required`, `default`, `maxLength` and `options` (select).
+     * `required`, `default`, `maxLength` and `options` (select); for the
+     * editor `help`, `placeholder` and `rows`.
      *
      * @return array<string, array<string, mixed>>
      */

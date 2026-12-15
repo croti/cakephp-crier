@@ -15,7 +15,9 @@ use Cake\Core\Configure;
 use Cake\Core\Plugin;
 use Cake\Datasource\ConnectionManager;
 use Cake\I18n\I18n;
+use Cake\Utility\Security;
 use Crier\CrierPlugin;
+use TestApp\Controller\AppController;
 
 $findRoot = function (string $root): string {
     do {
@@ -54,6 +56,10 @@ spl_autoload_register(function (string $class) use ($pluginRoot): void {
         }
     }
 });
+
+// Crier's controllers extend the application's AppController; use the
+// test app's, also when the plugin lives inside an application.
+class_alias(AppController::class, 'App\Controller\AppController');
 
 $tmp = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'crier-tests' . DIRECTORY_SEPARATOR;
 
@@ -105,6 +111,9 @@ Configure::write('App', [
         'locales' => [ROOT . DS . 'resources' . DS . 'locales' . DS],
     ],
 ]);
+
+// Form protection tokens in the editor tests.
+Security::setSalt('crier-tests-salt-crier-tests-salt-crier-tests-salt');
 
 // Independent of the machine's locale.
 I18n::setLocale('en_US');

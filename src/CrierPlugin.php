@@ -6,6 +6,8 @@ namespace Crier;
 use Cake\Core\BasePlugin;
 use Cake\Core\Configure;
 use Cake\Core\PluginApplicationInterface;
+use Cake\Routing\Route\DashedRoute;
+use Cake\Routing\RouteBuilder;
 
 /**
  * Crier blog plugin.
@@ -15,7 +17,7 @@ class CrierPlugin extends BasePlugin
     /**
      * @var bool
      */
-    protected bool $routesEnabled = false;
+    protected bool $routesEnabled = true;
 
     /**
      * @var bool
@@ -39,6 +41,32 @@ class CrierPlugin extends BasePlugin
     public function bootstrap(PluginApplicationInterface $app): void
     {
         static::loadConfig();
+    }
+
+    /**
+     * The admin area at `Crier.manage.path`, by default /admin/blog. The path
+     * may lie in any area or none; the controllers always use the plugin's
+     * own `Manage` prefix. Set the path to false (or load the plugin with
+     * `['routes' => false]`) to connect your own routes.
+     *
+     * @param \Cake\Routing\RouteBuilder $routes Route builder
+     * @return void
+     */
+    public function routes(RouteBuilder $routes): void
+    {
+        $path = Configure::read('Crier.manage.path');
+        if (!is_string($path) || trim($path, '/') === '') {
+            return;
+        }
+
+        $routes->scope(
+            '/' . trim($path, '/'),
+            ['plugin' => 'Crier', 'prefix' => 'Manage'],
+            function (RouteBuilder $routes): void {
+                $routes->setRouteClass(DashedRoute::class);
+                $routes->connect('/preview', ['controller' => 'Preview', 'action' => 'blocks']);
+            },
+        );
     }
 
     /**

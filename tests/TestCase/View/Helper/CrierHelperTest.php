@@ -6,11 +6,11 @@ namespace Crier\Test\TestCase\View\Helper;
 use Cake\TestSuite\TestCase;
 use Cake\View\View;
 use Crier\Block\BlockList;
-use Crier\View\Helper\BlocksHelper;
+use Crier\View\Helper\CrierHelper;
 
-class BlocksHelperTest extends TestCase
+class CrierHelperTest extends TestCase
 {
-    protected BlocksHelper $Blocks;
+    protected CrierHelper $Crier;
 
     /**
      * @return void
@@ -18,23 +18,23 @@ class BlocksHelperTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->Blocks = new BlocksHelper(new View());
+        $this->Crier = new CrierHelper(new View());
     }
 
     /**
      * @return void
      */
-    public function testRenderUsesBlockHtml(): void
+    public function testBlocksUsesBlockHtml(): void
     {
         $blocks = (new BlockList())->normalize([
             ['type' => 'heading', 'data' => ['text' => 'Titel']],
             ['type' => 'divider'],
         ]);
 
-        $this->assertSame("<h2 id=\"titel\">Titel</h2>\n<hr class=\"crier-divider\">", $this->Blocks->render($blocks));
+        $this->assertSame("<h2 id=\"titel\">Titel</h2>\n<hr class=\"crier-divider\">", $this->Crier->blocks($blocks));
         $this->assertSame(
-            $this->Blocks->render($blocks),
-            $this->Blocks->render((string)json_encode($blocks)),
+            $this->Crier->blocks($blocks),
+            $this->Crier->blocks((string)json_encode($blocks)),
             'Accepts JSON as stored.',
         );
     }
@@ -44,7 +44,7 @@ class BlocksHelperTest extends TestCase
      *
      * @return void
      */
-    public function testRenderUsesAppElement(): void
+    public function testBlocksUsesAppElement(): void
     {
         $blocks = (new BlockList())->normalize([
             ['id' => 'n1', 'type' => 'notice', 'data' => ['tone' => 'warning', 'html' => '<p>Vorsicht</p>']],
@@ -52,20 +52,20 @@ class BlocksHelperTest extends TestCase
 
         $this->assertSame(
             '<div class="alert alert-warning" id="n1"><p>Vorsicht</p></div>',
-            trim($this->Blocks->render($blocks)),
+            trim($this->Crier->blocks($blocks)),
         );
     }
 
     /**
      * @return void
      */
-    public function testRenderSkipsUnknownAndJunk(): void
+    public function testBlocksSkipsUnknownAndJunk(): void
     {
-        $this->assertSame('', $this->Blocks->render(null));
-        $this->assertSame('', $this->Blocks->render('kein json'));
+        $this->assertSame('', $this->Crier->blocks(null));
+        $this->assertSame('', $this->Crier->blocks('kein json'));
         $this->assertSame(
             '<hr class="crier-divider">',
-            $this->Blocks->render([['type' => 'video'], 'x', ['type' => 'divider']]),
+            $this->Crier->blocks([['type' => 'video'], 'x', ['type' => 'divider']]),
         );
     }
 
@@ -76,7 +76,7 @@ class BlocksHelperTest extends TestCase
     {
         $this->assertSame(
             "Titel\n\nAbsatz",
-            $this->Blocks->text([
+            $this->Crier->blocksText([
                 ['type' => 'heading', 'data' => ['text' => 'Titel']],
                 ['type' => 'text', 'data' => ['html' => '<p>Absatz</p>']],
             ]),
