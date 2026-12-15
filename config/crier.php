@@ -128,6 +128,39 @@ return [
         'sortable' => true,
     ],
 
+    // Media library: uploaded images for image blocks and cover images.
+    'media' => [
+        // Folder of the files and its web address. null: webroot/files/crier
+        // and /files/crier. The folder must be writable by the web server.
+        'path' => null,
+        'url' => null,
+        // Largest upload in bytes (PHP's upload_max_filesize and
+        // post_max_size must allow it too).
+        'maxSize' => 10_000_000,
+        // Largest image in pixels (width × height); larger ones would need
+        // too much memory for the smaller copies.
+        'maxPixels' => 25_000_000,
+        // Accepted types (checked on the content): MIME type => extension.
+        'types' => [
+            'image/jpeg' => 'jpg',
+            'image/png' => 'png',
+            'image/gif' => 'gif',
+            'image/webp' => 'webp',
+        ],
+        // Smaller copies by name => width in pixels, made with PHP's GD
+        // extension (without GD only the original is kept). Image blocks
+        // offer them to the browser (srcset). Animated GIFs stay as they are.
+        'sizes' => [
+            'small' => 480,
+            'medium' => 1024,
+            'large' => 1920,
+        ],
+        // JPEG and WebP quality of the copies, 1–100.
+        'quality' => 82,
+        // Images per page in the library.
+        'limit' => 24,
+    ],
+
     // Preview of unsaved blocks (POST to the `Manage/Preview` route).
     'preview' => [
         // Layout of the preview page; null: the app's default layout.

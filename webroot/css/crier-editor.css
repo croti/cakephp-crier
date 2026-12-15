@@ -364,3 +364,215 @@
     color: var(--crier-danger);
     font-size: .875em;
 }
+
+/* Media: picker, dialog and library. */
+.crier-media,
+.crier-media-dialog,
+.crier-library {
+    --crier-border: var(--bs-border-color, #d6d9de);
+    --crier-bg: var(--bs-body-bg, #fff);
+    --crier-muted-bg: var(--bs-tertiary-bg, #f6f7f9);
+    --crier-muted: var(--bs-secondary-color, #6b7280);
+    --crier-accent: var(--bs-primary, #2f6fed);
+    --crier-danger: var(--bs-danger, #dc3545);
+    --crier-radius: var(--bs-border-radius, .5rem);
+}
+
+.crier-media {
+    margin-bottom: 1rem;
+}
+
+.crier-media-label {
+    margin-bottom: .5rem;
+}
+
+.crier-media-body {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .75rem;
+}
+
+.crier-media-preview {
+    display: block;
+    width: 8rem;
+    height: 5.5rem;
+    object-fit: cover;
+    border: 1px solid var(--crier-border);
+    border-radius: var(--crier-radius);
+    background: var(--crier-muted-bg);
+}
+
+.crier-media-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+.crier-media-button {
+    display: inline-flex;
+    align-items: center;
+    padding: .375rem .75rem;
+    border: 1px solid var(--crier-border);
+    border-radius: var(--crier-radius);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: .875rem;
+    cursor: pointer;
+}
+
+.crier-media-button:hover,
+.crier-media-button:focus-visible,
+.crier-media-button:focus-within {
+    border-color: var(--crier-accent);
+    color: var(--crier-accent);
+}
+
+.crier-media-clear:hover,
+.crier-media-clear:focus-visible {
+    border-color: var(--crier-danger);
+    color: var(--crier-danger);
+}
+
+.crier-media-status,
+.crier-media-dialog-status {
+    font-size: .875rem;
+    color: var(--crier-muted);
+}
+
+.crier-media-status:not(:empty) {
+    margin-top: .5rem;
+}
+
+.crier-media-error {
+    color: var(--crier-danger);
+}
+
+.crier-media-dialog {
+    width: min(56rem, calc(100vw - 2rem));
+    max-height: calc(100vh - 2rem);
+    padding: 1rem 1.25rem 1.25rem;
+    border: 1px solid var(--crier-border);
+    border-radius: var(--crier-radius);
+    background: var(--crier-bg);
+    color: var(--bs-body-color, inherit);
+    box-shadow: 0 1rem 3rem rgba(0, 0, 0, .25);
+}
+
+.crier-media-dialog::backdrop {
+    background: rgba(0, 0, 0, .45);
+}
+
+.crier-media-dialog-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: .75rem;
+}
+
+.crier-media-dialog-title {
+    margin: 0;
+    font-size: 1.25rem;
+}
+
+.crier-media-dialog-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .75rem;
+    margin-bottom: .75rem;
+}
+
+.crier-media-search {
+    flex: 1 1 14rem;
+    padding: .375rem .75rem;
+    border: 1px solid var(--crier-border);
+    border-radius: var(--crier-radius);
+    background: var(--crier-bg);
+    color: inherit;
+    font: inherit;
+}
+
+.crier-media-manage {
+    font-size: .875rem;
+}
+
+.crier-media-dialog-status:not(:empty) {
+    margin-bottom: .75rem;
+}
+
+.crier-media-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+    gap: .75rem;
+}
+
+.crier-media-item {
+    display: flex;
+    flex-direction: column;
+    gap: .25rem;
+    min-width: 0;
+    padding: .375rem;
+    border: 1px solid var(--crier-border);
+    border-radius: var(--crier-radius);
+    background: var(--crier-bg);
+    color: inherit;
+    font: inherit;
+    font-size: .8125rem;
+    text-align: left;
+    cursor: pointer;
+}
+
+.crier-media-item:hover,
+.crier-media-item:focus-visible {
+    border-color: var(--crier-accent);
+    outline: 2px solid var(--crier-accent);
+    outline-offset: 0;
+}
+
+.crier-media-item img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: calc(var(--crier-radius) - .125rem);
+    background: var(--crier-muted-bg);
+}
+
+.crier-media-item span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.crier-media-dialog-foot {
+    margin-top: .75rem;
+    text-align: center;
+}
+
+.crier-library {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.crier-library-thumb img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-top-left-radius: inherit;
+    border-top-right-radius: inherit;
+    background: var(--crier-muted-bg);
+}
+
+.crier-facts dt {
+    font-weight: 600;
+}
+
+.crier-facts dd {
+    margin-bottom: .5rem;
+}

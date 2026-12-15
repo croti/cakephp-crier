@@ -19,6 +19,9 @@ use function Cake\I18n\__d;
  * - `url`: an address (relative or with an allowed scheme)
  * - `select`: one of `options` (value => label)
  * - `checkbox`: true or false
+ * - `media`: id of an image in the media library, or null
+ * - `hidden`: plain text the block sets itself in `normalize()`; not
+ *   shown in the editor
  *
  * Field options: `label`, `required`, `default`, `maxLength`, `options`;
  * for the editor also `help`, `placeholder` and `rows` (textarea, richtext).
@@ -54,7 +57,7 @@ abstract class AbstractBlock implements BlockInterface
         foreach ($this->fields() as $name => $field) {
             $type = (string)($field['type'] ?? 'text');
             $value = $data[$name] ?? null;
-            if ($type === 'checkbox') {
+            if (in_array($type, ['checkbox', 'media', 'hidden'], true)) {
                 continue;
             }
             $value = is_scalar($value) ? (string)$value : '';
@@ -104,6 +107,11 @@ abstract class AbstractBlock implements BlockInterface
     {
         if ($type === 'checkbox') {
             return filter_var($value, FILTER_VALIDATE_BOOLEAN);
+        }
+        if ($type === 'media') {
+            $id = filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+
+            return is_int($id) ? $id : null;
         }
         $value = is_scalar($value) ? (string)$value : '';
 

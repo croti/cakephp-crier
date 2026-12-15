@@ -95,9 +95,11 @@ $field = fn(string $name, array $options): string => $this->element('Crier.crier
                 <?= $field('cover_image', [
                     'type' => 'text',
                     'inputmode' => 'url',
+                    'id' => 'crier-cover-image',
                     'label' => __d('crier', 'Cover image'),
                     'placeholder' => __d('crier', 'https://… or /…'),
                 ]) ?>
+                <?= $this->BlockEditor->mediaPicker(['target' => 'crier-cover-image']) ?>
                 <?= $field('meta_description', [
                     'type' => 'textarea',
                     'rows' => 3,

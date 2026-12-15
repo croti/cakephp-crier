@@ -218,6 +218,7 @@
      */
     Editor.prototype.ready = function (card) {
         card.querySelectorAll('textarea[data-crier-richtext]').forEach(mountRichtext);
+        Media.refresh(card);
         this.update();
         card.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
         var rich = card.querySelector('textarea[data-crier-mounted]');
@@ -277,8 +278,9 @@
             if (!target) {
                 return;
             }
-            var from = field.querySelectorAll('input:not([type=hidden]), select, textarea');
-            var to = target.querySelectorAll('input:not([type=hidden]), select, textarea');
+            var controls = 'input:not([type=hidden]):not([type=file]), input[data-crier-media-id], select, textarea';
+            var from = field.querySelectorAll(controls);
+            var to = target.querySelectorAll(controls);
             from.forEach(function (control, i) {
                 if (!to[i]) {
                     return;
@@ -292,6 +294,7 @@
         });
         card.insertAdjacentElement('afterend', copy);
         this.ready(copy);
+        Media.refresh(copy);
     };
 
     Editor.prototype.collapse = function (card, button) {
@@ -301,7 +304,317 @@
         button.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
     };
 
+    /**
+     * Media library: the pickers (upload, choose, remove) and one dialog
+     * per page. Pickers in a block card fill the card's url and alt
+     * fields; others fill the text field named by data-crier-media-target.
+     */
+    var Media = {
+        dialog: null,
+        picker: null,
+        page: 1,
+        loaded: false,
+        timer: null,
+
+        init: function () {
+            this.dialog = document.querySelector('[data-crier-media-dialog]');
+            if (!this.dialog || !window.fetch || !window.FormData) {
+                return;
+            }
+            var self = this;
+            document.querySelectorAll('[data-crier-media]').forEach(function (picker) {
+                if (!picker.closest('template')) {
+                    self.setup(picker);
+                }
+            });
+            document.addEventListener('click', function (event) {
+                var picker = event.target.closest('[data-crier-media]');
+                if (picker) {
+                    if (event.target.closest('[data-crier-media-choose]')) {
+                        self.open(picker);
+                    } else if (event.target.closest('[data-crier-media-upload]')) {
+                        picker.querySelector('[data-crier-media-file]').click();
+                    } else if (event.target.closest('[data-crier-media-clear]')) {
+                        self.apply(picker, null);
+                    }
+                    return;
+                }
+                var item = event.target.closest('[data-crier-media-item]');
+                if (item && self.dialog.contains(item) && self.picker) {
+                    self.apply(self.picker, item.crierItem);
+                    self.dialog.close();
+                } else if (event.target.closest('[data-crier-media-close]')) {
+                    self.dialog.close();
+                } else if (event.target.closest('[data-crier-media-more]')) {
+                    self.load(self.page + 1);
+                }
+            });
+            document.addEventListener('change', function (event) {
+                var input = event.target;
+                if (input.matches('[data-crier-media-file]')) {
+                    self.uploadFor(input.closest('[data-crier-media]'), input);
+                } else if (input.matches('[data-crier-media-dialog-file]')) {
+                    self.uploadAll(input);
+                }
+            });
+            // Typing an address of its own unlinks the library image.
+            document.addEventListener('input', function (event) {
+                if (!event.isTrusted) {
+                    return;
+                }
+                var picker = self.pickerOf(event.target);
+                if (picker) {
+                    var id = picker.querySelector('[data-crier-media-id]');
+                    if (id) {
+                        id.value = '';
+                    }
+                    self.preview(picker, event.target.value.trim());
+                }
+            });
+            var search = this.dialog.querySelector('[data-crier-media-search]');
+            search.addEventListener('input', function () {
+                window.clearTimeout(self.timer);
+                self.timer = window.setTimeout(function () {
+                    self.load(1);
+                }, 300);
+            });
+            search.addEventListener('keydown', function (event) {
+                // The dialog sits in the post form: Enter must not send it.
+                if (event.key === 'Enter') {
+                    event.preventDefault();
+                    window.clearTimeout(self.timer);
+                    self.load(1);
+                }
+            });
+        },
+
+        /**
+         * Shows a picker and its current image.
+         */
+        setup: function (picker) {
+            picker.hidden = false;
+            var url = this.urlInput(picker);
+            this.preview(picker, url ? url.value.trim() : '');
+        },
+
+        refresh: function (root) {
+            if (!this.dialog) {
+                return;
+            }
+            var self = this;
+            root.querySelectorAll('[data-crier-media]').forEach(function (picker) {
+                self.setup(picker);
+            });
+        },
+
+        urlInput: function (picker) {
+            var target = picker.getAttribute('data-crier-media-target');
+            if (target) {
+                return document.getElementById(target);
+            }
+            var card = picker.closest('[data-crier-card]');
+            return card ? card.querySelector('[data-crier-field="url"] input') : null;
+        },
+
+        /**
+         * The picker that fills this field, if any.
+         */
+        pickerOf: function (input) {
+            if (!input.matches || !input.matches('input[type=text]')) {
+                return null;
+            }
+            if (input.id) {
+                var linked = document.querySelector('[data-crier-media-target="' + input.id + '"]');
+                if (linked) {
+                    return linked;
+                }
+            }
+            var field = input.closest('[data-crier-field="url"]');
+            var card = field ? field.closest('[data-crier-card]') : null;
+            return card ? card.querySelector('[data-crier-media]') : null;
+        },
+
+        preview: function (picker, url) {
+            var img = picker.querySelector('[data-crier-media-preview]');
+            img.hidden = url === '';
+            if (url === '') {
+                img.removeAttribute('src');
+            } else if (img.getAttribute('src') !== url) {
+                img.setAttribute('src', url);
+            }
+            picker.querySelector('[data-crier-media-clear]').hidden = url === '';
+        },
+
+        /**
+         * Puts an image (or none) into the picker's fields.
+         */
+        apply: function (picker, item) {
+            var id = picker.querySelector('[data-crier-media-id]');
+            if (id) {
+                id.value = item ? item.id : '';
+            }
+            var url = this.urlInput(picker);
+            if (url) {
+                url.value = item ? item.url : '';
+            }
+            var card = picker.closest('[data-crier-card]');
+            var alt = card ? card.querySelector('[data-crier-field="alt"] input') : null;
+            if (item && alt && alt.value.trim() === '' && item.alt) {
+                alt.value = item.alt;
+            }
+            this.preview(picker, item ? item.url : '');
+            this.status(picker, '');
+        },
+
+        status: function (picker, text, error) {
+            var box = picker.querySelector('[data-crier-media-status]');
+            box.textContent = text;
+            box.classList.toggle('crier-media-error', !!error);
+        },
+
+        text: function (key, value) {
+            return (this.dialog.getAttribute('data-text-' + key) || '').replace('{0}', value || '');
+        },
+
+        open: function (picker) {
+            this.picker = picker;
+            if (!this.loaded) {
+                this.load(1);
+            }
+            this.dialog.showModal();
+            this.dialog.querySelector('[data-crier-media-search]').focus();
+        },
+
+        load: function (page) {
+            var self = this;
+            var grid = this.dialog.querySelector('[data-crier-media-grid]');
+            var more = this.dialog.querySelector('[data-crier-media-more]');
+            var query = this.dialog.querySelector('[data-crier-media-search]').value.trim();
+            var url = this.dialog.getAttribute('data-browse');
+            url += (url.indexOf('?') === -1 ? '?' : '&') + 'page=' + page + (query ? '&q=' + encodeURIComponent(query) : '');
+            this.dialogStatus(this.text('loading'));
+            more.hidden = true;
+            this.request(url, { method: 'GET' }).then(function (data) {
+                if (page === 1) {
+                    grid.textContent = '';
+                }
+                (data.items || []).forEach(function (item) {
+                    grid.appendChild(self.tile(item));
+                });
+                self.page = page;
+                self.loaded = true;
+                more.hidden = !data.more;
+                var none = grid.children.length === 0;
+                self.dialogStatus(none ? self.text(query ? 'nothing' : 'empty') : '');
+            }).catch(function (error) {
+                self.dialogStatus(error.message || self.text('failed'), true);
+            });
+        },
+
+        tile: function (item) {
+            var button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'crier-media-item';
+            button.setAttribute('data-crier-media-item', '');
+            button.title = item.name;
+            button.crierItem = item;
+            var img = document.createElement('img');
+            img.src = item.thumb;
+            img.alt = '';
+            img.loading = 'lazy';
+            var name = document.createElement('span');
+            name.textContent = item.name;
+            button.appendChild(img);
+            button.appendChild(name);
+            return button;
+        },
+
+        dialogStatus: function (text, error) {
+            var box = this.dialog.querySelector('[data-crier-media-dialog-status]');
+            box.textContent = text;
+            box.classList.toggle('crier-media-error', !!error);
+        },
+
+        /**
+         * Upload from a picker: the image is chosen right away.
+         */
+        uploadFor: function (picker, input) {
+            var self = this;
+            var file = input.files[0];
+            if (!file) {
+                return;
+            }
+            this.status(picker, this.text('uploading', file.name));
+            this.send(file).then(function (item) {
+                self.apply(picker, item);
+                self.loaded = false;
+            }).catch(function (error) {
+                self.status(picker, error.message || self.text('failed'), true);
+            }).then(function () {
+                input.value = '';
+            });
+        },
+
+        /**
+         * Uploads in the dialog, one after the other, shown first in the grid.
+         */
+        uploadAll: function (input) {
+            var self = this;
+            var files = Array.prototype.slice.call(input.files);
+            var grid = this.dialog.querySelector('[data-crier-media-grid]');
+            var chain = Promise.resolve();
+            files.forEach(function (file) {
+                chain = chain.then(function () {
+                    self.dialogStatus(self.text('uploading', file.name));
+                    return self.send(file).then(function (item) {
+                        grid.insertBefore(self.tile(item), grid.firstChild);
+                        self.dialogStatus(self.text('uploaded', file.name));
+                    }).catch(function (error) {
+                        self.dialogStatus(file.name + ': ' + (error.message || self.text('failed')), true);
+                        throw error;
+                    });
+                });
+            });
+            chain.catch(function () {}).then(function () {
+                input.value = '';
+            });
+        },
+
+        send: function (file) {
+            var body = new FormData();
+            body.append('file', file);
+            return this.request(this.dialog.getAttribute('data-upload'), { method: 'POST', body: body })
+                .then(function (data) {
+                    return data.item;
+                });
+        },
+
+        request: function (url, options) {
+            var self = this;
+            options.credentials = 'same-origin';
+            options.headers = { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' };
+            var token = this.dialog.getAttribute('data-csrf');
+            if (token) {
+                options.headers['X-CSRF-Token'] = token;
+            }
+            return window.fetch(url, options).then(function (response) {
+                return response.json().catch(function () {
+                    return {};
+                }).then(function (data) {
+                    if (!response.ok) {
+                        throw new Error(data.message || self.text('failed'));
+                    }
+                    return data;
+                });
+            });
+        }
+    };
+
     function init() {
+        if (!Media.started) {
+            Media.started = true;
+            Media.init();
+        }
         document.querySelectorAll('[data-crier-editor]').forEach(function (root) {
             if (!root.crierEditor) {
                 root.crierEditor = new Editor(root);

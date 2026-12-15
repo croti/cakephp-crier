@@ -7,6 +7,7 @@ use Cake\TestSuite\Fixture\TestFixture;
 use Cake\TestSuite\TestCase;
 use Crier\Test\Fixture\AuthorsFixture;
 use Crier\Test\Fixture\CategoriesFixture;
+use Crier\Test\Fixture\MediaFixture;
 use Crier\Test\Fixture\PostsFixture;
 use Crier\Test\Fixture\PostsTagsFixture;
 use Crier\Test\Fixture\TagsFixture;
@@ -27,6 +28,7 @@ class FixturesTest extends TestCase
         return [
             'Authors' => [AuthorsFixture::class, 'crier_authors'],
             'Categories' => [CategoriesFixture::class, 'crier_categories'],
+            'Media' => [MediaFixture::class, 'crier_media'],
             'Posts' => [PostsFixture::class, 'crier_posts'],
             'PostsTags' => [PostsTagsFixture::class, 'crier_posts_tags'],
             'Tags' => [TagsFixture::class, 'crier_tags'],

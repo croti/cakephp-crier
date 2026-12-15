@@ -47,7 +47,7 @@ class BlocksTest extends TestCase
         $this->assertInstanceOf(BlockInterface::class, $block);
         $this->assertNotSame('', $block->label());
         $this->assertMatchesRegularExpression('/^[a-z0-9-]+$/', $block->icon());
-        $known = ['text', 'textarea', 'richtext', 'inline', 'url', 'select', 'checkbox'];
+        $known = ['text', 'textarea', 'richtext', 'inline', 'url', 'select', 'checkbox', 'media', 'hidden'];
         foreach ($block->fields() as $name => $field) {
             $this->assertContains($field['type'], $known, $name);
             $this->assertNotSame('', (string)($field['label'] ?? ''), $name);

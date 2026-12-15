@@ -49,7 +49,10 @@ $tools = [
         <?php if ($fields === []) : ?>
             <p class="crier-card-note"><?= h(__d('crier', 'This block has no settings.')) ?></p>
         <?php endif; ?>
-        <?php foreach ($fields as $name => $definition) : ?>
+        <?php foreach ($fields as $name => $definition) :
+            if (($definition['type'] ?? null) === 'hidden') {
+                continue;
+            } ?>
             <div class="crier-field crier-field-<?= h((string)($definition['type'] ?? 'text')) ?>" data-crier-field="<?= h($name) ?>">
                 <?= $this->BlockEditor->fieldControl($field, $index, $name, $definition, $data[$name] ?? null) ?>
             </div>

@@ -20,6 +20,15 @@ $types = $registry->all();
     <?php if ($label !== false) : ?>
         <div class="crier-editor-label"><?= h($label) ?></div>
     <?php endif; ?>
+    <?php
+    // The media dialog goes outside the card templates, which would copy it.
+    foreach ($types as $block) {
+        if (in_array('media', array_column($block->fields(), 'type'), true)) {
+            echo $this->BlockEditor->mediaDialog();
+            break;
+        }
+    }
+    ?>
     <?php // Sent even when every card was removed, so an empty list is saved too. ?>
     <?= $this->Form->hidden($field, ['value' => '', 'id' => false]) ?>
 

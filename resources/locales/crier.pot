@@ -487,3 +487,129 @@ msgstr ""
 
 msgid "View"
 msgstr ""
+
+msgid "Image from the media library"
+msgstr ""
+
+msgid "Filled in when you choose an image; or the address of an image elsewhere."
+msgstr ""
+
+msgid "Width in pixels"
+msgstr ""
+
+msgid "Height in pixels"
+msgstr ""
+
+msgid "Smaller copies"
+msgstr ""
+
+msgid "Choose an image or enter its address."
+msgstr ""
+
+msgid "Choose a file."
+msgstr ""
+
+msgid "{0,plural,=1{One image is uploaded.} other{# images are uploaded.}}"
+msgstr ""
+
+msgid "The image \"{0}\" is saved."
+msgstr ""
+
+msgid "The image \"{0}\" is deleted."
+msgstr ""
+
+msgid "The upload failed. Please try again."
+msgstr ""
+
+msgid "The media folder cannot be written. Please tell the administrator."
+msgstr ""
+
+msgid "This file type is not accepted. Allowed: {0}."
+msgstr ""
+
+msgid "The image cannot be read."
+msgstr ""
+
+msgid "The image is too large: at most {0} megapixels."
+msgstr ""
+
+msgid "The file is too large: at most {0}."
+msgstr ""
+
+msgid "Loading…"
+msgstr ""
+
+msgid "No images yet. Upload the first one."
+msgstr ""
+
+msgid "No images match."
+msgstr ""
+
+msgid "Something went wrong. Please try again."
+msgstr ""
+
+msgid "Uploading {0}…"
+msgstr ""
+
+msgid "{0} is uploaded."
+msgstr ""
+
+msgid "Media library"
+msgstr ""
+
+msgid "Close"
+msgstr ""
+
+msgid "Search by name or text"
+msgstr ""
+
+msgid "Upload"
+msgstr ""
+
+msgid "Manage the library"
+msgstr ""
+
+msgid "Show more"
+msgstr ""
+
+msgid "Choose from the library"
+msgstr ""
+
+msgid "Remove image"
+msgstr ""
+
+msgid "Media"
+msgstr ""
+
+msgid "Describes the image for people who cannot see it. Filled into image blocks that leave it empty."
+msgstr ""
+
+msgid "Back to the library"
+msgstr ""
+
+msgid "Type"
+msgstr ""
+
+msgid "Size"
+msgstr ""
+
+msgid "none"
+msgstr ""
+
+msgid "Uploaded"
+msgstr ""
+
+msgid "Delete image"
+msgstr ""
+
+msgid "Delete the image \"{0}\"? Posts that show it lose the image."
+msgstr ""
+
+msgid "Upload images"
+msgstr ""
+
+msgid "JPG, PNG, GIF or WebP, at most {0} each."
+msgstr ""
+
+msgid "Name or text contains"
+msgstr ""

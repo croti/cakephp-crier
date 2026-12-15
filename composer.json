@@ -12,6 +12,7 @@
     "require": {
         "php": ">=8.2",
         "ext-dom": "*",
+        "ext-fileinfo": "*",
         "ext-libxml": "*",
         "ext-mbstring": "*",
         "cakephp/cakephp": "^5.2"
@@ -26,7 +27,9 @@
         "cakephp/migrations": "Creates Crier's tables: bin/cake migrations migrate -p Crier",
         "croti/cakephp-cronyx": "Bootstrap 5 theme: layouts and components for the blog and its admin",
         "croti/cakephp-croute": "Navigation: blog categories and latest posts as menu data sources",
-        "croti/cakephp-crowd": "User management: authors as users, rights for writing and publishing"
+        "croti/cakephp-crowd": "User management: authors as users, rights for writing and publishing",
+        "ext-exif": "Turns phone photos upright in the smaller copies",
+        "ext-gd": "Smaller copies of uploaded images for responsive pages"
     },
     "autoload": {
         "psr-4": {

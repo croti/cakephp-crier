@@ -160,6 +160,66 @@ class BlockEditorHelperTest extends TestCase
     }
 
     /**
+     * Image cards get the library buttons with a hidden id field; the
+     * dialog comes once, outside the card templates. Fields of type
+     * `hidden` are not shown.
+     *
+     * @return void
+     */
+    public function testMediaPicker(): void
+    {
+        $html = $this->render(new Entity(['blocks' => [
+            ['id' => 'i1', 'type' => 'image', 'data' => ['media' => 7, 'url' => '/files/crier/a.jpg', 'srcset' => 'x 1w']],
+        ]]));
+
+        $this->assertMatchesRegularExpression('/<input type="hidden" name="blocks\[0\]\[data\]\[media\]"[^>]*value="7"[^>]*>/', $html);
+        $this->assertMatchesRegularExpression('/<input type="hidden" name="blocks\[0\]\[data\]\[media\]"[^>]*data-crier-media-id/', $html);
+        $this->assertStringContainsString('data-crier-media-choose', $html);
+        $this->assertStringContainsString('name="blocks[crierindex][data][media]"', $html);
+        $this->assertStringNotContainsString('[srcset]', $html);
+        $this->assertStringNotContainsString('[width]', $html);
+        $this->assertSame(1, substr_count($html, 'data-crier-media-dialog '));
+        $this->assertStringContainsString('data-browse="/admin/blog/media/browse" data-upload="/admin/blog/media/upload"', $html);
+        $this->assertLessThan(strpos($html, '<template'), strpos($html, 'data-crier-media-dialog '));
+        $this->assertStringContainsString('accept="image/jpeg,image/png,image/gif,image/webp"', $html);
+
+        // A picker for a field of its own reuses the dialog.
+        $picker = $this->View->BlockEditor->mediaPicker(['target' => 'cover']);
+        $this->assertStringContainsString('data-crier-media data-crier-media-target="cover" hidden', $picker);
+        $this->assertStringNotContainsString('data-crier-media-dialog', $picker);
+    }
+
+    /**
+     * Without the admin routes there is nothing to upload to.
+     *
+     * @return void
+     */
+    public function testMediaPickerWithoutRoutes(): void
+    {
+        Router::reload();
+        $builder = Router::createRouteBuilder('/');
+        $builder->connect('/articles/edit', ['controller' => 'Articles', 'action' => 'edit']);
+
+        $html = $this->render(new Entity(['blocks' => [['id' => 'i1', 'type' => 'image', 'data' => ['media' => 7]]]]), ['preview' => false]);
+        $this->assertMatchesRegularExpression('/<input type="hidden" name="blocks\[0\]\[data\]\[media\]"[^>]*value="7"[^>]*>/', $html);
+        $this->assertStringNotContainsString('data-crier-media ', $html);
+        $this->assertStringNotContainsString('data-crier-media-dialog', $html);
+        $this->assertSame('', $this->View->BlockEditor->mediaPicker(['target' => 'cover']));
+    }
+
+    /**
+     * Editors without image blocks need no dialog.
+     *
+     * @return void
+     */
+    public function testNoDialogWithoutImages(): void
+    {
+        $html = $this->render(null, ['blocks' => ['text', 'heading']]);
+
+        $this->assertStringNotContainsString('data-crier-media', $html);
+    }
+
+    /**
      * @return void
      */
     public function testTypeSubsetAndPreview(): void

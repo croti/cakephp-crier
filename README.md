@@ -2,13 +2,13 @@
 
 A blog for CakePHP 5. Posts are built from blocks (text, heading, image, quote, notice, code, button, divider) that are chained one after another, as in a block editor.
 
-> **Status: in development.** This version holds the block foundation (block types, the HTML filter, a behavior that gives any table block content, a helper that renders it), the block editor with a preview, the admin for posts, categories, tags and authors, and the public blog with RSS feed and sitemap. Media uploads follow.
+> **Status: in development.** This version holds the block foundation (block types, the HTML filter, a behavior that gives any table block content, a helper that renders it), the block editor with a preview, the admin for posts, categories, tags, authors and a media library, and the public blog with RSS feed and sitemap.
 
 Crier works on its own. With [Cronyx](https://github.com/croti/cakephp-cronyx), [Croute](https://github.com/croti/cakephp-croute) or [Crowd](https://github.com/croti/cakephp-crowd) loaded it will use them (theme, menus, users and rights).
 
 ## Requirements
 
-- PHP 8.2 or newer with `dom`, `libxml` and `mbstring`
+- PHP 8.2 or newer with `dom`, `fileinfo`, `libxml` and `mbstring`; `gd` for smaller copies of uploaded images, `exif` to turn phone photos upright
 - CakePHP 5.2 or newer
 
 ## Installation
@@ -19,7 +19,7 @@ bin/cake plugin load Crier
 bin/cake migrations migrate -p Crier
 ```
 
-The migration creates `crier_posts`, `crier_categories`, `crier_tags`, `crier_posts_tags` and `crier_authors`. The block editor and the `Blocks` behavior work without them, on your own tables.
+The migrations create `crier_posts`, `crier_categories`, `crier_tags`, `crier_posts_tags`, `crier_authors` and `crier_media`. The block editor and the `Blocks` behavior work without them, on your own tables.
 
 ## The blog
 
@@ -74,6 +74,7 @@ The admin pages are at `/admin/blog` (`Crier.manage.path`):
 - **Categories**: a tree. Move categories up and down among their siblings, or to another parent. A category with subcategories cannot be deleted; deleting one keeps its posts, without category.
 - **Tags**: with the number of posts. Tags are also created by typing them into a post, separated by commas; a name that differs only in case or accents is the same tag.
 - **Authors**: name, short bio and picture. Inactive authors are no longer offered for new posts. Authors are kept apart from user accounts, so the blog runs without a user plugin; `user_id` links an author to an account.
+- **Media**: the uploaded images with search, several uploads at once, name and alternative text; deleting an image removes its files. See [Media](#media).
 
 Crier checks no rights of its own. The controllers extend your `App\Controller\AppController`, so protect the path with your app's authentication.
 
@@ -213,13 +214,37 @@ The Preview button sends the form, unsaved, to `POST /admin/blog/preview` and op
 
 The preview belongs to the admin: protect its path with the rest. It only shows what is sent to it and reads nothing from the database.
 
+## Media
+
+Images are uploaded in the media library or right from an image block (*Upload*, *Choose from the library*); the cover image of a post has the same buttons. They are stored below `webroot/files/crier/YYYY/MM/` under a random name:
+
+- Only JPEG, PNG, GIF and WebP are accepted. The type is read from the content, not from the name, so a script named `.jpg` or an SVG is refused. Uploads are checked in the temporary folder and reach the web folder only when accepted.
+- With PHP's GD extension each image gets smaller copies (by default 480, 1024 and 1920 pixels wide, only those narrower than the original). An image block with a library image gives them to the browser as `srcset`, with `width` and `height` against layout shifts. Without GD only the original is kept. Animated GIFs stay untouched.
+- The image block stores the image's id and takes its address, size and copies when the post is saved; the library's alternative text fills an empty one. An image block may still point to any address instead.
+- Copies are left out for an image GD could not open within PHP's `memory_limit` (about 10 bytes a pixel); the original is kept.
+- On the first upload Crier writes a `.htaccess` into the media folder that keeps Apache from running scripts there; an existing one is left alone. On nginx, give the folder a rule of its own, for example `location ^~ /files/crier/ { location ~ \.php$ { return 403; } }`.
+
+```php
+'Crier' => ['media' => [
+    'path' => null,          // folder of the files; null: webroot/files/crier (must be writable)
+    'url' => null,           // its address; null: /files/crier (a CDN address works too)
+    'maxSize' => 10_000_000,
+    'maxPixels' => 25_000_000,
+    'sizes' => ['small' => 480, 'medium' => 1024, 'large' => 1920],
+    'quality' => 82,         // JPEG and WebP copies
+    'limit' => 24,           // images per page in the library
+]],
+```
+
+PHP's `upload_max_filesize` and `post_max_size` must allow the size as well. The editor's dialog talks to `/admin/blog/media/browse` and `/admin/blog/media/upload` (JSON); with the admin routes off the buttons are not shown.
+
 ## Block types
 
 | Type | Fields |
 |---|---|
 | `text` | `html` (paragraphs, lists, links, emphasis) |
 | `heading` | `text`, `level` (2–4), `anchor` (from the text when empty) |
-| `image` | `url`, `alt`, `caption`, `size` (normal, wide, full) |
+| `image` | `media` (library image), `url`, `alt`, `caption`, `size` (normal, wide, full) |
 | `quote` | `text`, `source` |
 | `notice` | `tone` (info, tip, warning), `title`, `html` |
 | `code` | `code`, `language` (from `Crier.code.languages`) |
@@ -247,7 +272,7 @@ class VideoBlock extends AbstractBlock
 'Crier' => ['blocks' => ['video' => \App\Block\VideoBlock::class, 'code' => false]],
 ```
 
-Field types: `text`, `textarea`, `richtext`, `inline`, `url`, `select` (with `options`), `checkbox`. Field options: `label`, `required`, `default`, `maxLength`, and for the editor `help`, `placeholder` and `rows`. In `inline` fields paragraphs become line breaks.
+Field types: `text`, `textarea`, `richtext`, `inline`, `url`, `select` (with `options`), `checkbox`, `media` (an image of the library, with the editor's buttons) and `hidden` (set by the block itself in `normalize()`, not shown). Field options: `label`, `required`, `default`, `maxLength`, and for the editor `help`, `placeholder` and `rows`. In `inline` fields paragraphs become line breaks.
 
 ## HTML filter
 

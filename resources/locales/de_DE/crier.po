@@ -489,3 +489,129 @@ msgstr "Im Blog ansehen"
 
 msgid "View"
 msgstr "Ansehen"
+
+msgid "Image from the media library"
+msgstr "Bild aus der Mediathek"
+
+msgid "Filled in when you choose an image; or the address of an image elsewhere."
+msgstr "Wird beim Auswählen eines Bildes ausgefüllt; oder die Adresse eines Bildes anderswo."
+
+msgid "Width in pixels"
+msgstr "Breite in Pixeln"
+
+msgid "Height in pixels"
+msgstr "Höhe in Pixeln"
+
+msgid "Smaller copies"
+msgstr "Verkleinerte Fassungen"
+
+msgid "Choose an image or enter its address."
+msgstr "Wählen Sie ein Bild aus oder geben Sie seine Adresse ein."
+
+msgid "Choose a file."
+msgstr "Bitte wählen Sie eine Datei aus."
+
+msgid "{0,plural,=1{One image is uploaded.} other{# images are uploaded.}}"
+msgstr "{0,plural,=1{Ein Bild wurde hochgeladen.} other{# Bilder wurden hochgeladen.}}"
+
+msgid "The image \"{0}\" is saved."
+msgstr "Das Bild „{0}“ wurde gespeichert."
+
+msgid "The image \"{0}\" is deleted."
+msgstr "Das Bild „{0}“ wurde gelöscht."
+
+msgid "The upload failed. Please try again."
+msgstr "Das Hochladen ist fehlgeschlagen. Bitte versuchen Sie es noch einmal."
+
+msgid "The media folder cannot be written. Please tell the administrator."
+msgstr "Der Medienordner ist nicht beschreibbar. Bitte wenden Sie sich an die Administration."
+
+msgid "This file type is not accepted. Allowed: {0}."
+msgstr "Dieser Dateityp wird nicht angenommen. Erlaubt: {0}."
+
+msgid "The image cannot be read."
+msgstr "Das Bild kann nicht gelesen werden."
+
+msgid "The image is too large: at most {0} megapixels."
+msgstr "Das Bild ist zu groß: höchstens {0} Megapixel."
+
+msgid "The file is too large: at most {0}."
+msgstr "Die Datei ist zu groß: höchstens {0}."
+
+msgid "Loading…"
+msgstr "Wird geladen …"
+
+msgid "No images yet. Upload the first one."
+msgstr "Noch keine Bilder. Laden Sie das erste hoch."
+
+msgid "No images match."
+msgstr "Keine passenden Bilder."
+
+msgid "Something went wrong. Please try again."
+msgstr "Etwas ist schiefgegangen. Bitte versuchen Sie es noch einmal."
+
+msgid "Uploading {0}…"
+msgstr "{0} wird hochgeladen …"
+
+msgid "{0} is uploaded."
+msgstr "{0} wurde hochgeladen."
+
+msgid "Media library"
+msgstr "Mediathek"
+
+msgid "Close"
+msgstr "Schließen"
+
+msgid "Search by name or text"
+msgstr "Nach Name oder Text suchen"
+
+msgid "Upload"
+msgstr "Hochladen"
+
+msgid "Manage the library"
+msgstr "Mediathek verwalten"
+
+msgid "Show more"
+msgstr "Mehr anzeigen"
+
+msgid "Choose from the library"
+msgstr "Aus der Mediathek wählen"
+
+msgid "Remove image"
+msgstr "Bild entfernen"
+
+msgid "Media"
+msgstr "Medien"
+
+msgid "Describes the image for people who cannot see it. Filled into image blocks that leave it empty."
+msgstr "Beschreibt das Bild für Menschen, die es nicht sehen können. Wird in Bild-Blöcke übernommen, die keinen eigenen Text haben."
+
+msgid "Back to the library"
+msgstr "Zurück zur Mediathek"
+
+msgid "Type"
+msgstr "Typ"
+
+msgid "Size"
+msgstr "Größe"
+
+msgid "none"
+msgstr "keine"
+
+msgid "Uploaded"
+msgstr "Hochgeladen"
+
+msgid "Delete image"
+msgstr "Bild löschen"
+
+msgid "Delete the image \"{0}\"? Posts that show it lose the image."
+msgstr "Das Bild „{0}“ löschen? Beiträge, die es zeigen, verlieren das Bild."
+
+msgid "Upload images"
+msgstr "Bilder hochladen"
+
+msgid "JPG, PNG, GIF or WebP, at most {0} each."
+msgstr "JPG, PNG, GIF oder WebP, jeweils höchstens {0}."
+
+msgid "Name or text contains"
+msgstr "Name oder Text enthält"

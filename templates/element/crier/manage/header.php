@@ -22,6 +22,7 @@ $tabs = [
     'Categories' => __d('crier', 'Categories'),
     'Tags' => __d('crier', 'Tags'),
     'Authors' => __d('crier', 'Authors'),
+    'Media' => __d('crier', 'Media'),
 ];
 $current = $this->getRequest()->getParam('controller');
 
