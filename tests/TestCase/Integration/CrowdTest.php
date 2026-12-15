@@ -8,6 +8,7 @@ use Cake\Core\Configure;
 use Cake\TestSuite\IntegrationTestTrait;
 use Cake\TestSuite\TestCase;
 use Crier\Comment\SpamGuard;
+use Crier\CrierPlugin;
 use Crier\Integration\CrowdRoles;
 use Crier\Model\Entity\Post;
 use Crier\Model\Enum\CommentStatus;
@@ -15,6 +16,7 @@ use Crier\Model\Table\PostsTable;
 use Crier\Test\TestCase\IntegrationsTrait;
 use Crowd\Model\Entity\User;
 use Crowd\Model\Table\UsersTable;
+use Crowd\Permission\ActionScanner;
 
 /**
  * Crier with Crowd: own posts, the roles author and editor, authors as
@@ -184,6 +186,12 @@ class CrowdTest extends TestCase
     {
         Configure::write('Crier.manage.prefix', 'Admin');
         Configure::write('Crier.manage.path', null);
+        CrierPlugin::announcePrefix();
+        $this->assertSame('Admin', Configure::read('Crowd.discovery.prefixes.Crier.Manage'));
+        // The matrix lists the actions under the prefix.
+        $actions = (new ActionScanner())->scan();
+        $this->assertArrayHasKey('Crier.Admin/Posts::edit', $actions);
+        $this->assertArrayNotHasKey('Crier.Manage/Posts::edit', $actions);
         (new CrowdRoles())->apply();
         $this->resetFamily();
         $ann = $this->user('ann@example.com', 'Ann Author', 'author');

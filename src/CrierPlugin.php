@@ -6,6 +6,7 @@ namespace Crier;
 use Cake\Console\CommandCollection;
 use Cake\Core\BasePlugin;
 use Cake\Core\Configure;
+use Cake\Core\Plugin;
 use Cake\Core\PluginApplicationInterface;
 use Cake\Routing\Route\DashedRoute;
 use Cake\Routing\RouteBuilder;
@@ -143,8 +144,32 @@ class CrierPlugin extends BasePlugin
     {
         static::loadConfig();
         static::aliasControllers();
+        static::announcePrefix();
         if (Plugins::uses(Plugins::CROUTE)) {
             CrouteSetup::apply();
+        }
+    }
+
+    /**
+     * Tell the controller scanners of Crowd (permission matrix) and Croute
+     * (route picker, automatic menus) that the controllers in Manage answer
+     * to the configured prefix: `<Plugin>.discovery.prefixes`.
+     *
+     * @return void
+     */
+    public static function announcePrefix(): void
+    {
+        $prefix = static::prefix();
+        foreach (['Crowd', 'Croute'] as $scanner) {
+            if (!Plugin::isLoaded($scanner)) {
+                continue;
+            }
+            $key = $scanner . '.discovery.prefixes.Crier.Manage';
+            if ($prefix === 'Manage') {
+                Configure::delete($key);
+            } else {
+                Configure::write($key, $prefix);
+            }
         }
     }
 

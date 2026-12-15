@@ -103,7 +103,7 @@ use Crier\CrierPlugin;
 $this->Html->link(__('Blog'), CrierPlugin::url(['controller' => 'Posts', 'action' => 'index']));
 ```
 
-With Crowd the permissions carry the prefix (`Crier.Admin/Posts::edit`); `bin/cake crier roles` grants those of the configured prefix. Choose the prefix before you hand out rights: permissions given under another prefix stay in the database but no longer apply.
+With Crowd the permissions carry the prefix (`Crier.Admin/Posts::edit`); `bin/cake crier roles` grants those of the configured prefix. Crier tells the permission matrix of Crowd and the automatic menus of Croute about the prefix (`discovery.prefixes`), so they list the pages under it. Choose the prefix before you hand out rights: permissions given under another prefix stay in the database but no longer apply.
 
 ### Status and date
 
