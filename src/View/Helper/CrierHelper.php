@@ -5,6 +5,7 @@ namespace Crier\View\Helper;
 
 use Cake\Core\Configure;
 use Cake\I18n\DateTime;
+use Cake\ORM\Locator\LocatorAwareTrait;
 use Cake\View\Helper;
 use Crier\Block\BlockList;
 use Crier\Block\BlockRegistry;
@@ -21,6 +22,8 @@ use Crier\Routing\BlogUrl;
 use Crowd\View\Helper\UserHelper;
 use IntlDateFormatter;
 use function Cake\Core\h;
+use function Cake\I18n\__d;
+use function Cake\I18n\__dn;
 
 /**
  * Blog output: stored blocks, links to the blog pages, short texts and the
@@ -46,6 +49,8 @@ use function Cake\Core\h;
  */
 class CrierHelper extends Helper
 {
+    use LocatorAwareTrait;
+
     /**
      * @var array<string>
      */
@@ -55,6 +60,11 @@ class CrierHelper extends Helper
      * Whether the stylesheet was added.
      */
     protected bool $assetsAdded = false;
+
+    /**
+     * Whether the tag input's assets were added.
+     */
+    protected bool $tagAssetsAdded = false;
 
     /**
      * @var array<string, mixed>
@@ -424,5 +434,173 @@ class CrierHelper extends Helper
         }
 
         return $this->registry;
+    }
+
+    /**
+     * A tag cloud (or list) of the tags with visible posts, linked to their
+     * pages. Options, by default from `Crier.tags.cloud`:
+     *
+     * - `limit`: most used tags shown; `min`: at least this many posts;
+     * - `order`: 'name' or 'count'; `style`: 'cloud' or 'list';
+     * - `steps`: font sizes of the cloud (1 to 5);
+     * - `category`: only posts in this category (id or entity) and below it;
+     * - `title`: heading; false: none. `class`: more CSS classes;
+     * - `tags`: the tags to show, as `TagsTable::popular()` returns them;
+     * - `element`: the element that renders it (`Crier.crier/tags/cloud`).
+     *
+     * Empty without tags.
+     *
+     *     echo $this->Crier->tagCloud(['limit' => 20, 'title' => 'Topics']);
+     *
+     * @param array<string, mixed> $options Options
+     * @return string
+     */
+    public function tagCloud(array $options = []): string
+    {
+        $options += (array)Configure::read('Crier.tags.cloud', []) + [
+            'limit' => 30, 'min' => 1, 'order' => 'name', 'style' => 'cloud', 'steps' => 5,
+            'category' => null, 'title' => __d('crier', 'Tags'), 'class' => null, 'tags' => null,
+            'element' => 'Crier.crier/tags/cloud',
+        ];
+        $tags = $options['tags'];
+        if (!is_array($tags)) {
+            /** @var \Crier\Model\Table\TagsTable $table */
+            $table = $this->fetchTable('Crier.Tags');
+            $tags = $table->popular(
+                max(1, (int)$options['limit']),
+                null,
+                max(1, (int)$options['min']),
+                $this->categoryIds($options['category']),
+            );
+        }
+        if ($tags === []) {
+            return '';
+        }
+        if ($options['order'] !== 'count') {
+            usort($tags, fn(array $a, array $b): int => strcasecmp($a['tag']->name, $b['tag']->name));
+        }
+        $counts = array_column($tags, 'count');
+        $low = log(max(1, min($counts)));
+        $high = log(max(1, max($counts)));
+        $steps = min(5, max(1, (int)$options['steps']));
+        $items = [];
+        foreach ($tags as ['tag' => $tag, 'count' => $count]) {
+            $step = $high > $low
+                ? 1 + (int)round((log(max(1, $count)) - $low) / ($high - $low) * ($steps - 1))
+                : (int)ceil($steps / 2);
+            $items[] = [
+                'tag' => $tag,
+                'count' => $count,
+                'step' => $step,
+                'url' => $this->tagUrl($tag),
+                'label' => __dn('crier', '{0} post', '{0} posts', $count, $count),
+            ];
+        }
+        $this->assets();
+
+        return $this->getView()->element((string)$options['element'], [
+            'items' => $items,
+            'style' => $options['style'] === 'list' ? 'list' : 'cloud',
+            'title' => is_string($options['title']) && $options['title'] !== '' ? $options['title'] : null,
+            'class' => is_string($options['class']) ? $options['class'] : null,
+        ]);
+    }
+
+    /**
+     * Ids of a category and the categories below it.
+     *
+     * @param mixed $category Id, entity or null
+     * @return list<int>|null Null: all
+     */
+    protected function categoryIds(mixed $category): ?array
+    {
+        $id = $category instanceof Category ? $category->id : (is_numeric($category) ? (int)$category : null);
+        if ($id === null) {
+            return null;
+        }
+        $categories = $this->fetchTable('Crier.Categories');
+        if (!$categories->exists(['id' => $id])) {
+            return [];
+        }
+        $ids = [$id];
+        foreach ($categories->find('children', for: $id)->select(['id'])->all() as $child) {
+            $ids[] = (int)$child->get('id');
+        }
+
+        return $ids;
+    }
+
+    /**
+     * Options for a tag field (FormHelper::control()): with the script the
+     * comma-separated names become chips, with suggestions from the
+     * existing tags (`Crier.tags.suggest`). Without script the field stays
+     * a plain text field.
+     *
+     *     echo $this->Form->control('tag_string', $this->Crier->tagInputOptions(['label' => 'Tags']));
+     *
+     * @param array<string, mixed> $options More options
+     * @return array<string, mixed>
+     */
+    public function tagInputOptions(array $options = []): array
+    {
+        $this->tagAssets();
+        $limit = (int)Configure::read('Crier.tags.suggest', 1000);
+        $names = [];
+        if ($limit > 0) {
+            /** @var \Crier\Model\Table\TagsTable $table */
+            $table = $this->fetchTable('Crier.Tags');
+            $names = $table->names($limit);
+        }
+
+        return $options + [
+            'type' => 'text',
+            'autocomplete' => 'off',
+            'data-crier-tags' => (string)json_encode([
+                'tags' => $names,
+                'texts' => [
+                    'remove' => __d('crier', 'Remove the tag {0}'),
+                    'create' => __d('crier', 'New tag: {0}'),
+                    'suggestions' => __d('crier', 'Suggested tags'),
+                    'placeholder' => __d('crier', 'Add a tag …'),
+                ],
+            ], JSON_UNESCAPED_UNICODE),
+        ];
+    }
+
+    /**
+     * A tag field in Bootstrap markup (the element `crier/manage/field`)
+     * with the tag input.
+     *
+     * @param string $field Field name
+     * @param array<string, mixed> $options FormHelper::control() options
+     * @return string
+     */
+    public function tagInput(string $field = 'tag_string', array $options = []): string
+    {
+        $options += [
+            'label' => __d('crier', 'Tags'),
+            'help' => __d('crier', 'Separated by commas. New tags are created.'),
+        ];
+
+        return $this->getView()->element('Crier.crier/manage/field', [
+            'field' => $field,
+            'options' => $this->tagInputOptions($options),
+        ]);
+    }
+
+    /**
+     * Adds the tag input's CSS and JS to the `css` and `script` view blocks
+     * (`Crier.tags.assets`).
+     *
+     * @return void
+     */
+    public function tagAssets(): void
+    {
+        if ($this->tagAssetsAdded || !Configure::read('Crier.tags.assets')) {
+            return;
+        }
+        $this->tagAssetsAdded = true;
+        $this->Html->css('Crier.crier-tags', ['block' => true]);
+        $this->Html->script('Crier.crier-tags', ['block' => true, 'defer' => true]);
     }
 }

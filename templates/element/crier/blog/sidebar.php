@@ -7,6 +7,7 @@
  * @var list<array{year: int, month: int, count: int}> $archive
  * @var list<array{tag: \Crier\Model\Entity\Tag, count: int}> $tags
  */
+use Cake\Core\Configure;
 use Cake\I18n\DateTime;
 use function Cake\Core\h;
 use function Cake\I18n\__d;
@@ -61,11 +62,11 @@ foreach ($archive as $month) {
     <?php if ($tags) : ?>
         <section class="crier-sidebar-section">
             <h2 class="crier-sidebar-title"><?= __d('crier', 'Tags') ?></h2>
-            <ul class="crier-tags">
-                <?php foreach ($tags as ['tag' => $tag, 'count' => $count]) : ?>
-                    <li><?= $link('#' . $tag->name, $this->Crier->tagUrl($tag), ' <span class="crier-count">' . $count . '</span>') ?></li>
-                <?php endforeach; ?>
-            </ul>
+            <?= $this->Crier->tagCloud([
+                'tags' => $tags,
+                'title' => false,
+                'style' => Configure::read('Crier.blog.sidebarTags') === 'list' ? 'list' : 'cloud',
+            ]) ?>
         </section>
     <?php endif; ?>
 </aside>

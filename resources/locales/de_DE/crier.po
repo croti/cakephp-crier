@@ -980,3 +980,20 @@ msgstr "Vier gleich breite Spalten"
 
 msgid "Column {0}"
 msgstr "Spalte {0}"
+
+msgid "Remove the tag {0}"
+msgstr "Schlagwort {0} entfernen"
+
+msgid "New tag: {0}"
+msgstr "Neues Schlagwort: {0}"
+
+msgid "Suggested tags"
+msgstr "Vorgeschlagene Schlagwörter"
+
+msgid "Add a tag …"
+msgstr "Schlagwort hinzufügen …"
+
+msgid "{0} post"
+msgid_plural "{0} posts"
+msgstr[0] "{0} Beitrag"
+msgstr[1] "{0} Beiträge"

@@ -95,6 +95,9 @@ return [
         'limit' => 10,
         // Show categories, archive and tags beside the lists.
         'sidebar' => true,
+        // The tags beside the lists: 'cloud' (size by number of posts) or
+        // 'list' (with the number); see `tags.cloud`.
+        'sidebarTags' => 'cloud',
         // Add Crier's stylesheet for posts and blocks to the `css` view block.
         'assets' => true,
         // RSS feed: number of posts; whether items carry the whole post or
@@ -127,6 +130,30 @@ return [
     ],
 
     // Block editor (`$this->BlockEditor->control('blocks')`).
+    // Tags.
+    'tags' => [
+        // Tag input (`$this->Crier->tagInput()`, the post form): tags as
+        // chips with suggestions from the existing tags, most used first.
+        // Number of suggestions sent with the page; 0: none.
+        'suggest' => 1000,
+        // Add the tag input's CSS and JS to the `css` and `script` view blocks.
+        'assets' => true,
+        // Tag cloud (`$this->Crier->tagCloud()`, the blog's sidebar): defaults
+        // of its options.
+        'cloud' => [
+            // Most used tags shown.
+            'limit' => 30,
+            // Only tags with at least this many visible posts.
+            'min' => 1,
+            // 'name' or 'count' (most used first).
+            'order' => 'name',
+            // 'cloud' or 'list'.
+            'style' => 'cloud',
+            // Font sizes of the cloud (1 to 5).
+            'steps' => 5,
+        ],
+    ],
+
     'editor' => [
         // Add the editor's CSS and JS to the `css` and `script` view blocks.
         'assets' => true,

@@ -116,7 +116,13 @@ class InstallCommandTest extends TestCase
         $this->assertExitError();
         $this->assertErrorContains('Not a routing prefix: 1admin');
         $this->assertFileDoesNotExist($this->dir . 'crier.php');
+    }
 
+    /**
+     * A wrong answer is asked again.
+     */
+    public function testInvalidAnswerIsAskedAgain(): void
+    {
         $this->exec('crier install --skip-migrations', ['/blog', '/admin/<x>', '/admin/blog', 'Manage']);
         $this->assertExitSuccess();
         $this->assertErrorContains('Not a URL path: /admin/<x>');

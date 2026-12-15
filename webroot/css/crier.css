@@ -96,6 +96,39 @@
     font-size: .8125rem;
 }
 
+/* Tag cloud ($this->Crier->tagCloud()). */
+.crier-tag-cloud .crier-tags {
+    margin: 0;
+}
+
+.crier-tag-cloud-title {
+    margin: 0 0 .75rem;
+    font-size: 1rem;
+}
+
+.crier-tag-cloud-cloud .crier-tags {
+    align-items: baseline;
+    gap: .25rem .75rem;
+}
+
+.crier-tag-cloud-cloud .crier-tags a {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    line-height: 1.3;
+}
+
+.crier-tag-cloud-cloud a:hover,
+.crier-tag-cloud-cloud a:focus-visible {
+    text-decoration: underline;
+}
+
+.crier-tag-cloud-cloud .crier-tag-step-1 a { font-size: .8125rem; opacity: .8; }
+.crier-tag-cloud-cloud .crier-tag-step-2 a { font-size: .9375rem; }
+.crier-tag-cloud-cloud .crier-tag-step-3 a { font-size: 1.0625rem; }
+.crier-tag-cloud-cloud .crier-tag-step-4 a { font-size: 1.25rem; font-weight: 500; }
+.crier-tag-cloud-cloud .crier-tag-step-5 a { font-size: 1.5rem; font-weight: 600; }
+
 /* Post lists. */
 .crier-posts {
     display: grid;

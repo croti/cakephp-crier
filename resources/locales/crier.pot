@@ -978,3 +978,20 @@ msgstr ""
 
 msgid "Column {0}"
 msgstr ""
+
+msgid "Remove the tag {0}"
+msgstr ""
+
+msgid "New tag: {0}"
+msgstr ""
+
+msgid "Suggested tags"
+msgstr ""
+
+msgid "Add a tag …"
+msgstr ""
+
+msgid "{0} post"
+msgid_plural "{0} posts"
+msgstr[0] ""
+msgstr[1] ""

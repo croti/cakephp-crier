@@ -136,11 +136,10 @@ $field = fn(string $name, array $options): string => $this->element('Crier.crier
                     'options' => $authors,
                     'empty' => $authorEmpty ?? __d('crier', '(none)'),
                 ]) ?>
-                <?= $field('tag_string', [
-                    'type' => 'text',
+                <?= $field('tag_string', $this->Crier->tagInputOptions([
                     'label' => __d('crier', 'Tags'),
                     'help' => __d('crier', 'Separated by commas. New tags are created.'),
-                ]) ?>
+                ])) ?>
             </div>
         </div>
         <div class="card mb-4">

@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace Crier\Model\Table;
 
 use Cake\I18n\DateTime;
+use Cake\ORM\Association\BelongsToMany;
 use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
@@ -78,26 +79,71 @@ class TagsTable extends Table
      *
      * @param int $limit At most this many
      * @param \Cake\I18n\DateTime|null $now Point in time; now by default
+     * @param int $min Only tags with at least this many posts
+     * @param list<int>|null $categoryIds Only posts in these categories; null: all
      * @return list<array{tag: \Crier\Model\Entity\Tag, count: int}>
      */
-    public function popular(int $limit = 30, ?DateTime $now = null): array
+    public function popular(int $limit = 30, ?DateTime $now = null, int $min = 1, ?array $categoryIds = null): array
     {
+        if ($categoryIds === []) {
+            return [];
+        }
         $query = $this->find();
         $count = $query->func()->count('Posts.id');
-        $tags = $query
+        $query
             ->select($this)
             ->select(['post_count' => $count])
-            ->innerJoinWith('Posts', fn($posts) => $posts->find('published', now: $now))
+            ->innerJoinWith('Posts', function ($posts) use ($now, $categoryIds) {
+                $posts = $posts->find('published', now: $now);
+
+                return $categoryIds === null ? $posts : $posts->where(['Posts.category_id IN' => $categoryIds]);
+            })
             ->groupBy(['Tags.id', 'Tags.name', 'Tags.slug', 'Tags.created', 'Tags.modified'])
             ->orderBy(['post_count' => 'DESC', 'Tags.name' => 'ASC'])
-            ->limit($limit)
-            ->all();
+            ->limit($limit);
+        if ($min > 1) {
+            $query->having(fn($exp) => $exp->gte($count, $min, 'integer'));
+        }
         $popular = [];
-        foreach ($tags as $tag) {
+        foreach ($query->all() as $tag) {
             $popular[] = ['tag' => $tag, 'count' => (int)$tag->get('post_count')];
         }
 
         return $popular;
+    }
+
+    /**
+     * Names of all tags for suggestions while typing: the most used first
+     * (posts of every state count), then by name.
+     *
+     * @param int $limit At most this many
+     * @return list<string>
+     */
+    public function names(int $limit = 1000): array
+    {
+        if ($limit < 1) {
+            return [];
+        }
+        $posts = $this->getAssociation('Posts');
+        assert($posts instanceof BelongsToMany);
+        $query = $this->find();
+        $count = $query->func()->count('PostsTags.post_id');
+        $tags = $query
+            ->select(['Tags.name', 'post_count' => $count])
+            ->leftJoin(['PostsTags' => $posts->junction()->getTable()], [
+                'PostsTags.tag_id = Tags.id',
+            ])
+            ->groupBy(['Tags.id', 'Tags.name'])
+            ->orderBy(['post_count' => 'DESC', 'Tags.name' => 'ASC'])
+            ->limit($limit)
+            ->disableHydration()
+            ->all();
+        $names = [];
+        foreach ($tags as $row) {
+            $names[] = (string)$row['name'];
+        }
+
+        return $names;
     }
 
     /**

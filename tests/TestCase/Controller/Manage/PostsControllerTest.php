@@ -92,6 +92,9 @@ class PostsControllerTest extends ManageTestCase
         $this->assertResponseContains('<option value="draft" selected="selected">Draft</option>');
         $this->assertMatchesRegularExpression('/<option value="\d+" selected="selected">Erika<\/option>/', (string)$this->_response->getBody());
         $this->assertResponseContains('type="datetime-local"');
+        // Tags with the tag input.
+        $this->assertResponseRegExp('/name="tag_string"[^>]*data-crier-tags="\{/');
+        $this->assertResponseContains('/crier/js/crier-tags.js');
     }
 
     public function testCreate(): void

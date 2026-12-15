@@ -90,8 +90,14 @@ class BlogControllerTest extends BlogTestCase
         $this->assertResponseNotContains('/blog/category/inside"', 'below a hidden category');
         $this->assertResponseContains('<a href="/blog/archive/2026/12">December</a> <span class="crier-count">(2)</span>');
         $this->assertResponseContains('<a href="/blog/archive/2026">2026</a>');
-        $this->assertResponseContains('<a href="/blog/tag/php">#PHP</a> <span class="crier-count">2</span>');
+        // Tags as a cloud by default, as a list with `blog.sidebarTags`.
+        $this->assertResponseContains('<a href="/blog/tag/php" rel="tag" title="2 posts">#PHP</a>');
+        $this->assertResponseContains('class="crier-tag-cloud crier-tag-cloud-cloud"');
         $this->assertResponseNotContains('#Geheim', 'tag of a draft only');
+
+        Configure::write('Crier.blog.sidebarTags', 'list');
+        $this->get('/blog');
+        $this->assertResponseRegExp('#<a href="/blog/tag/php" rel="tag">\#PHP</a>\s*<span class="crier-count">2</span>#');
 
         Configure::write('Crier.blog.sidebar', false);
         $this->get('/blog');

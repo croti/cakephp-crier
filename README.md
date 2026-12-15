@@ -51,6 +51,7 @@ A post page carries a meta description (the description for search engines, else
     'layout' => null,      // layout of the blog pages; null: the app's default
     'limit' => 10,         // posts per page
     'sidebar' => true,     // categories, archive and tags beside the lists
+    'sidebarTags' => 'cloud', // the tags there: 'cloud' or 'list' (with the number)
     'assets' => true,      // add webroot/css/crier.css to the `css` view block
     'feed' => ['limit' => 20, 'fullText' => true],
 ]],
@@ -77,7 +78,7 @@ The admin pages are at `/admin/blog` (`Crier.manage.path`):
 - **Posts**: list with tabs for drafts, scheduled and published posts, filters for category, author and tag, and a title search; visible posts have a link to their page. The form has the block editor with preview, the teaser and a sidebar for status, date, category, author, tags, cover image and the description for search engines. After saving you stay on the post.
 - **Comments**: starts with the comments waiting for approval; tabs for approved ones and spam, a search in name, e-mail address and text, and the comments of one post (linked from the post form). Approve, take back, mark as spam, edit or delete them one by one or several at once; delete all spam with one click. See [Comments](#comments).
 - **Categories**: a tree. Move categories up and down among their siblings, or to another parent. A category with subcategories cannot be deleted; deleting one keeps its posts, without category.
-- **Tags**: with the number of posts. Tags are also created by typing them into a post, separated by commas; a name that differs only in case or accents is the same tag.
+- **Tags**: with the number of posts. Tags are also created by typing them into a post; a name that differs only in case or accents is the same tag. The post form shows them as chips with suggestions (see [Tags](#tags)).
 - **Authors**: name, short bio and picture. Inactive authors are no longer offered for new posts. Authors are kept apart from user accounts, so the blog runs without a user plugin; with an accounts table (Crowd's, or `Crier.users`) the form links an author to an account.
 - **Media**: the uploaded images with search, several uploads at once, name and alternative text; deleting an image removes its files. See [Media](#media).
 
@@ -94,6 +95,33 @@ Without Crowd, Crier checks no rights of its own. The controllers extend your `A
 ```
 
 The pages use Bootstrap 5 classes and work with CakePHP's helpers or BootstrapUI's. Override any template in `templates/plugin/Crier/Manage/…`; the parts shared by all pages are elements in `crier/manage/`.
+
+### Tags
+
+**Tag input.** The post form's tag field shows the tags as chips: type and pick a suggestion from the existing tags (case and accents do not matter, the most used come first), or press Enter or a comma for a new one; × or Backspace removes one, a pasted list is split at the commas. The field still posts the names separated by commas (`tag_string`), so without JavaScript it is a plain text field. Use it in your own forms:
+
+```php
+echo $this->Crier->tagInput('tag_string');   // Bootstrap markup, label and help included
+echo $this->Form->control('tag_string', $this->Crier->tagInputOptions(['label' => 'Tags']));
+```
+
+**Tag cloud.** The tags of visible posts, linked to their pages, sized by the number of posts; the blog's sidebar shows it (`Crier.blog.sidebarTags`). Put it anywhere, e.g. into a layout or a footer:
+
+```php
+echo $this->Crier->tagCloud();                                // defaults from Crier.tags.cloud
+echo $this->Crier->tagCloud(['limit' => 15, 'order' => 'count', 'title' => 'Topics']);
+echo $this->Crier->tagCloud(['style' => 'list', 'category' => $category]);   // a category and those below it
+```
+
+Options: `limit`, `min` (posts per tag), `order` (`name`, `count`), `style` (`cloud`, `list`), `steps` (font sizes, 1–5), `category` (id or entity), `title` (false: none), `class`, `tags` (your own list as `TagsTable::popular()` returns it). The markup is the element `crier/tags/cloud`; override it like the other elements. The helper needs Crier's stylesheet (`Crier.blog.assets`), the input its own CSS and JS (`Crier.tags.assets`), both added to the `css` and `script` view blocks.
+
+```php
+'Crier' => ['tags' => [
+    'suggest' => 1000,   // suggestions sent with the form; 0: none
+    'assets' => true,
+    'cloud' => ['limit' => 30, 'min' => 1, 'order' => 'name', 'style' => 'cloud', 'steps' => 5],
+]],
+```
 
 ### Routing prefix
 
