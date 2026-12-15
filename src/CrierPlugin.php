@@ -64,7 +64,9 @@ class CrierPlugin extends BasePlugin
             ['plugin' => 'Crier', 'prefix' => 'Manage'],
             function (RouteBuilder $routes): void {
                 $routes->setRouteClass(DashedRoute::class);
+                $routes->connect('/', ['controller' => 'Posts', 'action' => 'index']);
                 $routes->connect('/preview', ['controller' => 'Preview', 'action' => 'blocks']);
+                $routes->fallbacks();
             },
         );
     }

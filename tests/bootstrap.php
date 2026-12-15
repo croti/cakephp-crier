@@ -7,7 +7,7 @@ declare(strict_types=1);
  * Works standalone (vendor/ inside the plugin, as in CI) and when the plugin
  * lives inside an application (vendor/ further up). It never loads the host
  * application's bootstrap, so the tests only see Crier's own setup.
- * The database is SQLite in memory.
+ * The database is SQLite in memory, built from the plugin's migrations.
  */
 
 use Cake\Cache\Cache;
@@ -17,6 +17,7 @@ use Cake\Datasource\ConnectionManager;
 use Cake\I18n\I18n;
 use Cake\Utility\Security;
 use Crier\CrierPlugin;
+use Migrations\TestSuite\Migrator;
 use TestApp\Controller\AppController;
 
 $findRoot = function (string $root): string {
@@ -134,6 +135,8 @@ ConnectionManager::alias('test', 'default');
 
 Plugin::getCollection()->add(new CrierPlugin(['path' => $pluginRoot . DS]));
 CrierPlugin::loadConfig();
+
+(new Migrator())->run(['plugin' => 'Crier']);
 
 // A plain app table with block content for the behavior tests.
 ConnectionManager::get('test')->execute(

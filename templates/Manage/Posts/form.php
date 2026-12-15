@@ -1,0 +1,115 @@
+<?php
+/**
+ * @var \Cake\View\View $this
+ * @var \Crier\Model\Entity\Post $post
+ * @var array<int, string> $categories
+ * @var array<int, string> $authors
+ */
+use Crier\Model\Enum\PostStatus;
+use function Cake\I18n\__d;
+
+$title = $post->isNew() ? __d('crier', 'New post') : (string)$post->getOriginal('title');
+echo $this->element('Crier.crier/manage/header', [
+    'title' => $title,
+    'crumbs' => [[$title]],
+]);
+$field = fn(string $name, array $options): string => $this->element('Crier.crier/manage/field', ['field' => $name, 'options' => $options]);
+?>
+<?= $this->Form->create($post, ['class' => 'crier-post-form', 'novalidate' => true]) ?>
+<div class="row g-4">
+    <div class="col-lg-8">
+        <?= $field('title', [
+            'label' => __d('crier', 'Title'),
+            'class' => 'form-control form-control-lg',
+            'required' => false,
+        ]) ?>
+        <?= $field('slug', [
+            'label' => __d('crier', 'Address'),
+            'help' => __d('crier', 'Lowercase letters, digits and hyphens. Made from the title when empty.'),
+            'required' => false,
+        ]) ?>
+        <?= $field('teaser', [
+            'type' => 'textarea',
+            'rows' => 3,
+            'label' => __d('crier', 'Teaser'),
+            'help' => __d('crier', 'A few sentences for lists and feeds.'),
+        ]) ?>
+        <?= $this->BlockEditor->control('blocks') ?>
+    </div>
+    <div class="col-lg-4">
+        <div class="card mb-4">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <span class="fw-semibold"><?= __d('crier', 'Publishing') ?></span>
+                <?php if (!$post->isNew()) : ?>
+                    <?= $this->element('Crier.crier/manage/state', ['post' => $post]) ?>
+                <?php endif; ?>
+            </div>
+            <div class="card-body">
+                <?= $field('status', [
+                    'type' => 'select',
+                    'label' => __d('crier', 'Status'),
+                    'options' => PostStatus::options(),
+                    'value' => $post->status instanceof PostStatus ? $post->status->value : $post->status,
+                ]) ?>
+                <?= $field('published', [
+                    'type' => 'datetime',
+                    'label' => __d('crier', 'Publication date'),
+                    'help' => __d('crier', 'Empty: the time of publishing. A date ahead: the post appears then.'),
+                    'step' => 60,
+                ]) ?>
+                <div class="d-flex flex-wrap gap-2">
+                    <?= $this->Form->button(__d('crier', 'Save'), ['class' => 'btn btn-primary']) ?>
+                    <?= $this->Html->link(__d('crier', 'Back to the list'), ['action' => 'index'], ['class' => 'btn btn-link']) ?>
+                </div>
+            </div>
+        </div>
+        <div class="card mb-4">
+            <div class="card-header fw-semibold"><?= __d('crier', 'Sorting') ?></div>
+            <div class="card-body">
+                <?= $field('category_id', [
+                    'label' => __d('crier', 'Category'),
+                    'options' => $categories,
+                    'empty' => __d('crier', '(none)'),
+                ]) ?>
+                <?= $field('author_id', [
+                    'label' => __d('crier', 'Author'),
+                    'options' => $authors,
+                    'empty' => __d('crier', '(none)'),
+                ]) ?>
+                <?= $field('tag_string', [
+                    'type' => 'text',
+                    'label' => __d('crier', 'Tags'),
+                    'help' => __d('crier', 'Separated by commas. New tags are created.'),
+                ]) ?>
+            </div>
+        </div>
+        <div class="card mb-4">
+            <div class="card-header fw-semibold"><?= __d('crier', 'Search engines and sharing') ?></div>
+            <div class="card-body">
+                <?= $field('cover_image', [
+                    'type' => 'text',
+                    'inputmode' => 'url',
+                    'label' => __d('crier', 'Cover image'),
+                    'placeholder' => __d('crier', 'https://… or /…'),
+                ]) ?>
+                <?= $field('meta_description', [
+                    'type' => 'textarea',
+                    'rows' => 3,
+                    'maxlength' => 300,
+                    'label' => __d('crier', 'Description for search engines'),
+                    'help' => __d('crier', 'Empty: the teaser.'),
+                ]) ?>
+            </div>
+        </div>
+    </div>
+</div>
+<?= $this->Form->end() ?>
+<?php if (!$post->isNew()) : ?>
+    <div class="mt-2">
+        <?= $this->Form->postLink(
+            __d('crier', 'Delete post'),
+            ['action' => 'delete', $post->id],
+            ['class' => 'btn btn-sm btn-outline-danger', 'confirm' => __d('crier', 'Delete the post "{0}"?', $post->title)],
+        ) ?>
+    </div>
+<?php endif; ?>

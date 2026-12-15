@@ -82,7 +82,14 @@ return [
     // prefix and extend your App\Controller\AppController: protect the path.
     'manage' => [
         'path' => '/admin/blog',
+        // Layout of the admin pages; null keeps the app's default.
         'layout' => null,
+        // true if the layout shows the `title` and `actions` view blocks and
+        // the breadcrumbs (as Cronyx's admin layout does); otherwise the
+        // pages render their own header.
+        'useBlocks' => false,
+        // Rows per page in the lists.
+        'limit' => 25,
     ],
 
     // Block editor (`$this->BlockEditor->control('blocks')`).

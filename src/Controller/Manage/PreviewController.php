@@ -7,7 +7,6 @@ use Cake\Core\Configure;
 use Cake\Event\EventInterface;
 use Cake\Utility\Hash;
 use Crier\Block\BlockList;
-use Crier\Controller\AppController;
 
 /**
  * Preview of unsaved blocks: the editor's preview button posts the whole

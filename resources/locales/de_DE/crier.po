@@ -171,3 +171,264 @@ msgid "{0} block has errors; it may look incomplete."
 msgid_plural "{0} blocks have errors; they may look incomplete."
 msgstr[0] "{0} Block hat Fehler und wirkt eventuell unvollständig."
 msgstr[1] "{0} Blöcke haben Fehler und wirken eventuell unvollständig."
+
+msgid "The author \"{0}\" is deleted."
+msgstr "„{0}“ ist gelöscht."
+
+msgid "The author \"{0}\" is saved."
+msgstr "„{0}“ ist gespeichert."
+
+msgid "Please check your entries."
+msgstr "Bitte prüfen Sie Ihre Eingaben."
+
+msgid "The category \"{0}\" is deleted."
+msgstr "Die Kategorie „{0}“ ist gelöscht."
+
+msgid "Move or delete its subcategories first."
+msgstr "Verschieben oder löschen Sie zuerst ihre Unterkategorien."
+
+msgid "The category \"{0}\" is saved."
+msgstr "Die Kategorie „{0}“ ist gespeichert."
+
+msgid "The post \"{0}\" is deleted."
+msgstr "Der Beitrag „{0}“ ist gelöscht."
+
+msgid "The post is saved and published."
+msgstr "Der Beitrag ist gespeichert und veröffentlicht."
+
+msgid "The post is saved and will appear on {0}."
+msgstr "Der Beitrag ist gespeichert und erscheint am {0}."
+
+msgid "The post is saved as a draft."
+msgstr "Der Beitrag ist als Entwurf gespeichert."
+
+msgid "The tag \"{0}\" is deleted."
+msgstr "Das Schlagwort „{0}“ ist gelöscht."
+
+msgid "The tag \"{0}\" is saved."
+msgstr "Das Schlagwort „{0}“ ist gespeichert."
+
+msgid "Draft"
+msgstr "Entwurf"
+
+msgid "Published"
+msgstr "Veröffentlicht"
+
+msgid "This address is taken already."
+msgstr "Diese Adresse ist schon vergeben."
+
+msgid "A category cannot lie inside itself."
+msgstr "Eine Kategorie kann nicht in sich selbst liegen."
+
+msgid "Enter a date and time."
+msgstr "Geben Sie Datum und Uhrzeit ein."
+
+msgid "This tag exists already."
+msgstr "Dieses Schlagwort gibt es schon."
+
+msgid "Posts"
+msgstr "Beiträge"
+
+msgid "Categories"
+msgstr "Kategorien"
+
+msgid "Tags"
+msgstr "Schlagwörter"
+
+msgid "Authors"
+msgstr "Autoren"
+
+msgid "Blog"
+msgstr "Blog"
+
+msgid "Breadcrumbs"
+msgstr "Brotkrümelnavigation"
+
+msgid "Pages"
+msgstr "Seiten"
+
+msgid "{{start}}–{{end}} of {{count}}"
+msgstr "{{start}}–{{end}} von {{count}}"
+
+msgid "Search"
+msgstr "Suchen"
+
+msgid "Reset"
+msgstr "Zurücksetzen"
+
+msgid "Scheduled"
+msgstr "Geplant"
+
+msgid "New author"
+msgstr "Neuer Autor"
+
+msgid "Name"
+msgstr "Name"
+
+msgid "Lowercase letters, digits and hyphens. Made from the name when empty."
+msgstr "Kleinbuchstaben, Ziffern und Bindestriche. Leer: aus dem Namen gebildet."
+
+msgid "About the author"
+msgstr "Über die Person"
+
+msgid "Picture"
+msgstr "Bild"
+
+msgid "Active: can be chosen for posts"
+msgstr "Aktiv: kann für Beiträge gewählt werden"
+
+msgid "Save"
+msgstr "Speichern"
+
+msgid "Cancel"
+msgstr "Abbrechen"
+
+msgid "Name contains"
+msgstr "Name enthält"
+
+msgid "Actions"
+msgstr "Aktionen"
+
+msgid "Inactive"
+msgstr "Inaktiv"
+
+msgid "Edit"
+msgstr "Bearbeiten"
+
+msgid "Delete"
+msgstr "Löschen"
+
+msgid "Delete the author \"{0}\"? Their posts stay, without author."
+msgstr "„{0}“ löschen? Die Beiträge bleiben, ohne Autor."
+
+msgid "No authors match."
+msgstr "Keine Autoren gefunden."
+
+msgid "There are no authors yet."
+msgstr "Es gibt noch keine Autoren."
+
+msgid "New category"
+msgstr "Neue Kategorie"
+
+msgid "Parent category"
+msgstr "Übergeordnete Kategorie"
+
+msgid "(none: top level)"
+msgstr "(keine: oberste Ebene)"
+
+msgid "Description"
+msgstr "Beschreibung"
+
+msgid "Visible on the blog"
+msgstr "Im Blog sichtbar"
+
+msgid "Hidden"
+msgstr "Ausgeblendet"
+
+msgid "Subcategory"
+msgstr "Unterkategorie"
+
+msgid "Delete the category \"{0}\"? Its posts stay, without category."
+msgstr "Die Kategorie „{0}“ löschen? Ihre Beiträge bleiben, ohne Kategorie."
+
+msgid "There are no categories yet."
+msgstr "Es gibt noch keine Kategorien."
+
+msgid "New post"
+msgstr "Neuer Beitrag"
+
+msgid "Lowercase letters, digits and hyphens. Made from the title when empty."
+msgstr "Kleinbuchstaben, Ziffern und Bindestriche. Leer: aus dem Titel gebildet."
+
+msgid "Teaser"
+msgstr "Anriss"
+
+msgid "A few sentences for lists and feeds."
+msgstr "Ein paar Sätze für Übersichten und Feeds."
+
+msgid "Publishing"
+msgstr "Veröffentlichung"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Publication date"
+msgstr "Veröffentlichungsdatum"
+
+msgid "Empty: the time of publishing. A date ahead: the post appears then."
+msgstr "Leer: der Zeitpunkt des Veröffentlichens. Ein Datum in der Zukunft: Der Beitrag erscheint dann."
+
+msgid "Back to the list"
+msgstr "Zurück zur Liste"
+
+msgid "Sorting"
+msgstr "Einordnung"
+
+msgid "Category"
+msgstr "Kategorie"
+
+msgid "(none)"
+msgstr "(keine)"
+
+msgid "Author"
+msgstr "Autor"
+
+msgid "Separated by commas. New tags are created."
+msgstr "Durch Kommas getrennt. Neue Schlagwörter werden angelegt."
+
+msgid "Search engines and sharing"
+msgstr "Suchmaschinen und Teilen"
+
+msgid "Cover image"
+msgstr "Titelbild"
+
+msgid "Description for search engines"
+msgstr "Beschreibung für Suchmaschinen"
+
+msgid "Empty: the teaser."
+msgstr "Leer: der Anriss."
+
+msgid "Delete post"
+msgstr "Beitrag löschen"
+
+msgid "Delete the post \"{0}\"?"
+msgstr "Den Beitrag „{0}“ löschen?"
+
+msgid "All"
+msgstr "Alle"
+
+msgid "Drafts"
+msgstr "Entwürfe"
+
+msgid "Title contains"
+msgstr "Titel enthält"
+
+msgid "Filter"
+msgstr "Filtern"
+
+msgid "Tag"
+msgstr "Schlagwort"
+
+msgid "Show all tags"
+msgstr "Alle Schlagwörter zeigen"
+
+msgid "Date"
+msgstr "Datum"
+
+msgid "No posts match."
+msgstr "Keine Beiträge gefunden."
+
+msgid "There are no posts yet."
+msgstr "Es gibt noch keine Beiträge."
+
+msgid "New tag"
+msgstr "Neues Schlagwort"
+
+msgid "Delete the tag \"{0}\"? Its posts stay."
+msgstr "Das Schlagwort „{0}“ löschen? Die Beiträge bleiben."
+
+msgid "No tags match."
+msgstr "Keine Schlagwörter gefunden."
+
+msgid "There are no tags yet."
+msgstr "Es gibt noch keine Schlagwörter."

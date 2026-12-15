@@ -2,7 +2,7 @@
 
 A blog for CakePHP 5. Posts are built from blocks (text, heading, image, quote, notice, code, button, divider) that are chained one after another, as in a block editor.
 
-> **Status: in development.** This version holds the block foundation (block types, the HTML filter, a behavior that gives any table block content, a helper that renders it) and the block editor with a preview. The admin, the public blog pages and media follow.
+> **Status: in development.** This version holds the block foundation (block types, the HTML filter, a behavior that gives any table block content, a helper that renders it), the block editor with a preview and the admin for posts, categories, tags and authors. The public blog pages, feeds and media follow.
 
 Crier works on its own. With [Cronyx](https://github.com/croti/cakephp-cronyx), [Croute](https://github.com/croti/cakephp-croute) or [Crowd](https://github.com/croti/cakephp-crowd) loaded it will use them (theme, menus, users and rights).
 
@@ -16,7 +16,56 @@ Crier works on its own. With [Cronyx](https://github.com/croti/cakephp-cronyx), 
 ```bash
 composer require croti/cakephp-crier
 bin/cake plugin load Crier
+bin/cake migrations migrate -p Crier
 ```
+
+The migration creates `crier_posts`, `crier_categories`, `crier_tags`, `crier_posts_tags` and `crier_authors`. The block editor and the `Blocks` behavior work without them, on your own tables.
+
+## Admin
+
+The admin pages are at `/admin/blog` (`Crier.manage.path`):
+
+- **Posts**: list with tabs for drafts, scheduled and published posts, filters for category, author and tag, and a title search. The form has the block editor with preview, the teaser and a sidebar for status, date, category, author, tags, cover image and the description for search engines. After saving you stay on the post.
+- **Categories**: a tree. Move categories up and down among their siblings, or to another parent. A category with subcategories cannot be deleted; deleting one keeps its posts, without category.
+- **Tags**: with the number of posts. Tags are also created by typing them into a post, separated by commas; a name that differs only in case or accents is the same tag.
+- **Authors**: name, short bio and picture. Inactive authors are no longer offered for new posts. Authors are kept apart from user accounts, so the blog runs without a user plugin; `user_id` links an author to an account.
+
+Crier checks no rights of its own. The controllers extend your `App\Controller\AppController`, so protect the path with your app's authentication.
+
+```php
+'Crier' => ['manage' => [
+    'path' => '/admin/blog',  // any area or none; false: connect your own routes
+    'layout' => null,         // e.g. 'admin'; null: the app's default layout
+    'useBlocks' => false,     // true if the layout shows the `title` and `actions` blocks and the breadcrumbs
+    'limit' => 25,            // rows per page
+]],
+```
+
+The pages use Bootstrap 5 classes and work with CakePHP's helpers or BootstrapUI's. Override any template in `templates/plugin/Crier/Manage/…`; the parts shared by all pages are elements in `crier/manage/`.
+
+### Status and date
+
+A post is a draft or published (`Crier\Model\Enum\PostStatus`). A published post whose date lies ahead is *scheduled*: it appears by itself when the date is reached, without a cron job. Publishing without a date takes the current time.
+
+```php
+$posts = $this->fetchTable('Crier.Posts');
+$posts->find('published');                    // visible now
+$posts->find('inState', state: 'scheduled');  // draft, scheduled or published
+$post->state();                               // the same for one post
+$post->isVisible();
+```
+
+Addresses (slugs) are made from the title or name when left empty, with a number added while they are taken (`news-2`). An address typed in is cleaned up (`Mein Beitrag!` becomes `mein-beitrag`) and must be free.
+
+### Fixtures
+
+Crier's fixtures are part of the Composer package, for your own tests. Create the tables with the plugin's migrations in `tests/bootstrap.php` (`(new Migrator())->runMany([['plugin' => 'Crier'], …])`), then list the fixtures you need:
+
+```php
+protected array $fixtures = ['plugin.Crier.Posts', 'plugin.Crier.Categories', 'plugin.Crier.Tags', 'plugin.Crier.PostsTags', 'plugin.Crier.Authors'];
+```
+
+They use the plugin's table classes, so they also work in apps that turn off fallback table classes (the CakePHP 5 default).
 
 ## Blocks for any table
 
@@ -110,14 +159,14 @@ The Preview button sends the form, unsaved, to `POST /admin/blog/preview` and op
 
 ```php
 'Crier' => [
-    // URL prefix of Crier's admin pages
-    'manage' => ['path' => '/admin/blog', 'layout' => null],
+    // URL prefix of Crier's admin pages (see Admin)
+    'manage' => ['path' => '/admin/blog'],
     // layout of the preview, e.g. your site's layout to see the post as visitors will
     'preview' => ['layout' => null],
 ],
 ```
 
-The admin controllers extend your `App\Controller\AppController`, so your authentication applies to them. Protect the `/admin/blog` path there: the preview only shows what is sent to it and reads nothing from the database, but it is meant for editors.
+The preview belongs to the admin: protect its path with the rest. It only shows what is sent to it and reads nothing from the database.
 
 ## Block types
 

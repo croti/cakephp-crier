@@ -169,3 +169,264 @@ msgid "{0} block has errors; it may look incomplete."
 msgid_plural "{0} blocks have errors; they may look incomplete."
 msgstr[0] ""
 msgstr[1] ""
+
+msgid "The author \"{0}\" is deleted."
+msgstr ""
+
+msgid "The author \"{0}\" is saved."
+msgstr ""
+
+msgid "Please check your entries."
+msgstr ""
+
+msgid "The category \"{0}\" is deleted."
+msgstr ""
+
+msgid "Move or delete its subcategories first."
+msgstr ""
+
+msgid "The category \"{0}\" is saved."
+msgstr ""
+
+msgid "The post \"{0}\" is deleted."
+msgstr ""
+
+msgid "The post is saved and published."
+msgstr ""
+
+msgid "The post is saved and will appear on {0}."
+msgstr ""
+
+msgid "The post is saved as a draft."
+msgstr ""
+
+msgid "The tag \"{0}\" is deleted."
+msgstr ""
+
+msgid "The tag \"{0}\" is saved."
+msgstr ""
+
+msgid "Draft"
+msgstr ""
+
+msgid "Published"
+msgstr ""
+
+msgid "This address is taken already."
+msgstr ""
+
+msgid "A category cannot lie inside itself."
+msgstr ""
+
+msgid "Enter a date and time."
+msgstr ""
+
+msgid "This tag exists already."
+msgstr ""
+
+msgid "Posts"
+msgstr ""
+
+msgid "Categories"
+msgstr ""
+
+msgid "Tags"
+msgstr ""
+
+msgid "Authors"
+msgstr ""
+
+msgid "Blog"
+msgstr ""
+
+msgid "Breadcrumbs"
+msgstr ""
+
+msgid "Pages"
+msgstr ""
+
+msgid "{{start}}–{{end}} of {{count}}"
+msgstr ""
+
+msgid "Search"
+msgstr ""
+
+msgid "Reset"
+msgstr ""
+
+msgid "Scheduled"
+msgstr ""
+
+msgid "New author"
+msgstr ""
+
+msgid "Name"
+msgstr ""
+
+msgid "Lowercase letters, digits and hyphens. Made from the name when empty."
+msgstr ""
+
+msgid "About the author"
+msgstr ""
+
+msgid "Picture"
+msgstr ""
+
+msgid "Active: can be chosen for posts"
+msgstr ""
+
+msgid "Save"
+msgstr ""
+
+msgid "Cancel"
+msgstr ""
+
+msgid "Name contains"
+msgstr ""
+
+msgid "Actions"
+msgstr ""
+
+msgid "Inactive"
+msgstr ""
+
+msgid "Edit"
+msgstr ""
+
+msgid "Delete"
+msgstr ""
+
+msgid "Delete the author \"{0}\"? Their posts stay, without author."
+msgstr ""
+
+msgid "No authors match."
+msgstr ""
+
+msgid "There are no authors yet."
+msgstr ""
+
+msgid "New category"
+msgstr ""
+
+msgid "Parent category"
+msgstr ""
+
+msgid "(none: top level)"
+msgstr ""
+
+msgid "Description"
+msgstr ""
+
+msgid "Visible on the blog"
+msgstr ""
+
+msgid "Hidden"
+msgstr ""
+
+msgid "Subcategory"
+msgstr ""
+
+msgid "Delete the category \"{0}\"? Its posts stay, without category."
+msgstr ""
+
+msgid "There are no categories yet."
+msgstr ""
+
+msgid "New post"
+msgstr ""
+
+msgid "Lowercase letters, digits and hyphens. Made from the title when empty."
+msgstr ""
+
+msgid "Teaser"
+msgstr ""
+
+msgid "A few sentences for lists and feeds."
+msgstr ""
+
+msgid "Publishing"
+msgstr ""
+
+msgid "Status"
+msgstr ""
+
+msgid "Publication date"
+msgstr ""
+
+msgid "Empty: the time of publishing. A date ahead: the post appears then."
+msgstr ""
+
+msgid "Back to the list"
+msgstr ""
+
+msgid "Sorting"
+msgstr ""
+
+msgid "Category"
+msgstr ""
+
+msgid "(none)"
+msgstr ""
+
+msgid "Author"
+msgstr ""
+
+msgid "Separated by commas. New tags are created."
+msgstr ""
+
+msgid "Search engines and sharing"
+msgstr ""
+
+msgid "Cover image"
+msgstr ""
+
+msgid "Description for search engines"
+msgstr ""
+
+msgid "Empty: the teaser."
+msgstr ""
+
+msgid "Delete post"
+msgstr ""
+
+msgid "Delete the post \"{0}\"?"
+msgstr ""
+
+msgid "All"
+msgstr ""
+
+msgid "Drafts"
+msgstr ""
+
+msgid "Title contains"
+msgstr ""
+
+msgid "Filter"
+msgstr ""
+
+msgid "Tag"
+msgstr ""
+
+msgid "Show all tags"
+msgstr ""
+
+msgid "Date"
+msgstr ""
+
+msgid "No posts match."
+msgstr ""
+
+msgid "There are no posts yet."
+msgstr ""
+
+msgid "New tag"
+msgstr ""
+
+msgid "Delete the tag \"{0}\"? Its posts stay."
+msgstr ""
+
+msgid "No tags match."
+msgstr ""
+
+msgid "There are no tags yet."
+msgstr ""
