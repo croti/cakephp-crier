@@ -136,7 +136,7 @@ $filtered = $query !== [];
                         <td class="text-end text-nowrap">
                             <?php $public = $post->isVisible() ? $this->Crier->postUrl($post) : null; ?>
                             <?php if ($public !== null) : ?>
-                                <?= $this->Html->link(__d('crier', 'View'), $public, [
+                                <?= $this->Crier->link(__d('crier', 'View'), $public, [
                                     'class' => 'btn btn-sm btn-outline-secondary',
                                     'target' => '_blank',
                                 ]) ?>

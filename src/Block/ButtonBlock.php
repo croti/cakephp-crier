@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace Crier\Block;
 
+use Crier\Routing\AppPath;
 use function Cake\Core\h;
 use function Cake\I18n\__d;
 
@@ -52,6 +53,17 @@ class ButtonBlock extends AbstractBlock
     /**
      * @inheritDoc
      */
+    public function normalize(array $data): array
+    {
+        $clean = parent::normalize($data);
+        $clean['url'] = AppPath::strip($this->string($clean, 'url'));
+
+        return $clean;
+    }
+
+    /**
+     * @inheritDoc
+     */
     public function html(array $data): string
     {
         $style = $this->string($data, 'style') === 'secondary' ? 'secondary' : 'primary';
@@ -60,7 +72,7 @@ class ButtonBlock extends AbstractBlock
         return sprintf(
             '<p class="crier-button"><a class="crier-button-%s" href="%s"%s>%s</a></p>',
             $style,
-            h($this->string($data, 'url')),
+            h(AppPath::url($this->string($data, 'url'))),
             $target,
             h($this->string($data, 'label')),
         );

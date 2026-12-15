@@ -14,20 +14,20 @@ $summary = $post->teaser ?: $this->Crier->summary($post, 220);
 <article class="crier-teaser">
     <?php if ($post->cover_image) : ?>
         <a class="crier-teaser-image" href="<?= h($url) ?>" tabindex="-1" aria-hidden="true">
-            <img src="<?= h($post->cover_image) ?>" alt="" loading="lazy">
+            <img src="<?= h($this->Crier->appUrl($post->cover_image)) ?>" alt="" loading="lazy">
         </a>
     <?php endif; ?>
     <div class="crier-teaser-body">
-        <h2 class="crier-teaser-title"><?= $this->Html->link($post->title, $url) ?></h2>
+        <h2 class="crier-teaser-title"><?= $this->Crier->link($post->title, $url) ?></h2>
         <?= $this->element('Crier.crier/blog/meta', ['post' => $post]) ?>
         <?php if ($summary !== '') : ?>
             <p class="crier-teaser-text"><?= h($summary) ?></p>
         <?php endif; ?>
         <p class="crier-more">
-            <?= $this->Html->link(
-                __d('crier', 'Read more') . '<span class="crier-visually-hidden">: ' . h($post->title) . '</span>',
-                $url,
-                ['escapeTitle' => false],
+            <?= $this->Html->tag(
+                'a',
+                h(__d('crier', 'Read more')) . '<span class="crier-visually-hidden">: ' . h($post->title) . '</span>',
+                ['href' => $url],
             ) ?>
         </p>
     </div>

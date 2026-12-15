@@ -16,6 +16,7 @@ use Crier\Html\HtmlFilter;
 use Crier\Model\Entity\Category;
 use Crier\Model\Entity\Post;
 use Crier\Model\Enum\PostStatus;
+use Crier\Routing\AppPath;
 use function Cake\I18n\__d;
 
 /**
@@ -116,7 +117,8 @@ class PostsTable extends Table
 
     /**
      * Turn the entered tag names (`tag_string`) into the post's tags:
-     * existing ones by their slug, the others new.
+     * existing ones by their slug, the others new. A cover image inside the
+     * app is stored without the base path (see `AppPath`).
      *
      * @param \Cake\Event\EventInterface<\Cake\ORM\Table> $event Event
      * @param \ArrayObject<string, mixed> $data Request data
@@ -125,6 +127,9 @@ class PostsTable extends Table
      */
     public function beforeMarshal(EventInterface $event, ArrayObject $data, ArrayObject $options): void
     {
+        if (isset($data['cover_image']) && is_string($data['cover_image'])) {
+            $data['cover_image'] = AppPath::strip(trim($data['cover_image']));
+        }
         if (!isset($data['tag_string']) || !is_string($data['tag_string'])) {
             return;
         }

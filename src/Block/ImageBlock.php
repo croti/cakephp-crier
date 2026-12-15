@@ -5,6 +5,7 @@ namespace Crier\Block;
 
 use Cake\ORM\Locator\LocatorAwareTrait;
 use Crier\Model\Entity\Medium;
+use Crier\Routing\AppPath;
 use Throwable;
 use function Cake\Core\h;
 use function Cake\I18n\__d;
@@ -102,15 +103,16 @@ class ImageBlock extends AbstractBlock
         $medium = is_int($clean['media']) ? $this->medium($clean['media']) : null;
         if ($medium === null) {
             $clean['media'] = null;
+            $clean['url'] = AppPath::strip($this->string($clean, 'url'));
 
             return $clean;
         }
-        $clean['url'] = $medium->displayUrl();
+        $clean['url'] = AppPath::strip($medium->displayUrl());
         if ($medium->width && $medium->height) {
             $clean['width'] = (string)$medium->width;
             $clean['height'] = (string)$medium->height;
         }
-        $clean['srcset'] = $medium->srcset();
+        $clean['srcset'] = AppPath::stripSrcset($medium->srcset());
         if ($clean['alt'] === '' && $medium->alt) {
             $clean['alt'] = mb_substr($medium->alt, 0, 250);
         }
@@ -144,8 +146,12 @@ class ImageBlock extends AbstractBlock
         $size = isset(static::SIZES[$size]) ? $size : 'normal';
         $caption = $this->string($data, 'caption');
 
-        $attributes = sprintf(' src="%s" alt="%s"', h($this->string($data, 'url')), h($this->string($data, 'alt')));
-        $srcset = $this->string($data, 'srcset');
+        $attributes = sprintf(
+            ' src="%s" alt="%s"',
+            h(AppPath::url($this->string($data, 'url'))),
+            h($this->string($data, 'alt')),
+        );
+        $srcset = AppPath::srcset($this->string($data, 'srcset'));
         if ($srcset !== '') {
             $attributes .= sprintf(' srcset="%s" sizes="%s"', h($srcset), h(static::SIZES[$size]));
         }

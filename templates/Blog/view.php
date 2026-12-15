@@ -14,7 +14,8 @@ use function Cake\I18n\__d;
 $this->Crier->assets();
 $this->Crier->seo($post);
 $this->assign('title', $post->title . ' – ' . $blogTitle);
-$feed = $this->Crier->feedUrl();
+// Full address: HtmlHelper would add the base path to a built path again.
+$feed = $this->Crier->feedUrl(true);
 if ($feed !== null) {
     $this->Html->meta('rss', $feed, ['title' => $blogTitle, 'block' => true]);
 }
@@ -22,11 +23,11 @@ if ($feed !== null) {
 <article class="crier-blog crier-post">
     <header class="crier-post-header">
         <p class="crier-kicker">
-            <?= $this->Html->link($blogTitle, $this->Crier->indexUrl() ?? '/') ?>
+            <?= $this->Crier->link($blogTitle, $this->Crier->indexUrl()) ?>
             <?php $category = $this->Crier->visibleCategory($post); ?>
             <?php if ($category) : ?>
                 <span aria-hidden="true">›</span>
-                <?= $this->Html->link($category->name, (string)$this->Crier->categoryUrl($category)) ?>
+                <?= $this->Crier->link($category->name, $this->Crier->categoryUrl($category)) ?>
             <?php endif; ?>
         </p>
         <h1 class="crier-post-title"><?= h($post->title) ?></h1>
@@ -38,7 +39,7 @@ if ($feed !== null) {
 
     <?php if ($post->cover_image) : ?>
         <figure class="crier-cover">
-            <img src="<?= h($post->cover_image) ?>" alt="">
+            <img src="<?= h($this->Crier->appUrl($post->cover_image)) ?>" alt="">
         </figure>
     <?php endif; ?>
 
@@ -49,7 +50,7 @@ if ($feed !== null) {
     <?php if ($post->tags) : ?>
         <ul class="crier-tags" aria-label="<?= h(__d('crier', 'Tags')) ?>">
             <?php foreach ($post->tags as $tag) : ?>
-                <li><?= $this->Html->link('#' . $tag->name, (string)$this->Crier->tagUrl($tag), ['rel' => 'tag']) ?></li>
+                <li><?= $this->Crier->link('#' . $tag->name, $this->Crier->tagUrl($tag), ['rel' => 'tag']) ?></li>
             <?php endforeach; ?>
         </ul>
     <?php endif; ?>
@@ -61,7 +62,7 @@ if ($feed !== null) {
             <?php endif; ?>
             <div>
                 <p class="crier-author-name">
-                    <?= $this->Html->link($post->author->name, (string)$this->Crier->authorUrl($post->author), ['rel' => 'author']) ?>
+                    <?= $this->Crier->link($post->author->name, $this->Crier->authorUrl($post->author), ['rel' => 'author']) ?>
                 </p>
                 <p class="crier-author-bio"><?= nl2br(h($post->author->bio)) ?></p>
             </div>

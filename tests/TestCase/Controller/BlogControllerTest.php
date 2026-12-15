@@ -12,6 +12,42 @@ use Cake\I18n\I18n;
 class BlogControllerTest extends BlogTestCase
 {
     /**
+     * Under a base path (app in a subfolder) every address gets it once:
+     * links, the cover image and images and buttons in the blocks.
+     *
+     * @return void
+     */
+    public function testUnderBasePath(): void
+    {
+        $this->makePost([
+            'title' => 'Bilder', 'status' => 'published', 'published' => '2026-12-02 08:00:00',
+            'category_id' => $this->ids['News'], 'author_id' => $this->ids['Max'], 'tag_string' => 'PHP',
+            'blocks' => [
+                ['type' => 'image', 'data' => ['url' => '/img/a.png', 'alt' => 'A']],
+                ['type' => 'button', 'data' => ['label' => 'Los', 'url' => '/pages/start']],
+            ],
+        ]);
+        Configure::write('App.base', '/sub');
+
+        $this->get('/blog/bilder');
+
+        $this->assertResponseOk();
+        $body = (string)$this->_response->getBody();
+        $this->assertStringNotContainsString('/sub/sub/', $body);
+        $this->assertResponseContains('<a href="/sub/blog/category/news">News</a>');
+        $this->assertResponseContains('<a href="/sub/blog/tag/php" rel="tag">#PHP</a>');
+        $this->assertResponseContains('<img src="/sub/img/a.png" alt="A"');
+        $this->assertResponseContains('href="/sub/pages/start"');
+        $this->assertResponseContains('<link href="http://localhost/sub/blog/feed"');
+
+        $this->get('/blog');
+        $this->assertResponseOk();
+        $this->assertStringNotContainsString('/sub/sub/', (string)$this->_response->getBody());
+        $this->assertResponseContains('<a href="/sub/blog/bilder">Bilder</a>');
+        $this->assertResponseContains('<img src="/sub/img/erster.jpg" alt="" loading="lazy">');
+    }
+
+    /**
      * Titles of the posts listed on the page.
      *
      * @return list<string>
@@ -31,7 +67,7 @@ class BlogControllerTest extends BlogTestCase
         $this->assertSame(['Verborgen', 'Zweiter', 'Erster'], $this->listed(), 'newest first, without draft and future');
         $this->assertResponseContains('<title>Blog</title>');
         $this->assertResponseContains('href="/blog/erster"');
-        $this->assertResponseContains('<link href="/blog/feed" title="Blog" type="application/rss+xml" rel="alternate">');
+        $this->assertResponseContains('<link href="http://localhost/blog/feed" title="Blog" type="application/rss+xml" rel="alternate">');
         $this->assertResponseContains('<link rel="stylesheet" href="/crier/css/crier.css">');
         $this->assertResponseContains('Der erste Beitrag.');
         $this->assertResponseContains('Ohne Anriss, aber mit Text.', 'text when there is no teaser');

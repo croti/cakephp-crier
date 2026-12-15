@@ -5,7 +5,6 @@ namespace Crier\View\Helper;
 
 use Cake\Core\Configure;
 use Cake\I18n\DateTime;
-use Cake\Routing\Router;
 use Cake\View\Helper;
 use Crier\Block\BlockList;
 use Crier\Block\BlockRegistry;
@@ -13,8 +12,10 @@ use Crier\Model\Entity\Author;
 use Crier\Model\Entity\Category;
 use Crier\Model\Entity\Post;
 use Crier\Model\Entity\Tag;
+use Crier\Routing\AppPath;
 use Crier\Routing\BlogUrl;
 use IntlDateFormatter;
+use function Cake\Core\h;
 
 /**
  * Blog output: stored blocks, links to the blog pages, short texts and the
@@ -185,11 +186,12 @@ class CrierHelper extends Helper
     }
 
     /**
+     * @param bool $full With scheme and host
      * @return string|null
      */
-    public function feedUrl(): ?string
+    public function feedUrl(bool $full = false): ?string
     {
-        return BlogUrl::feed();
+        return BlogUrl::feed($full);
     }
 
     /**
@@ -300,7 +302,39 @@ class CrierHelper extends Helper
      */
     protected function absolute(string $url): string
     {
-        return preg_match('#^[a-z][a-z0-9+.-]*:#i', $url) ? $url : Router::url($url, true);
+        return preg_match('#^[a-z][a-z0-9+.-]*:#i', $url) ? $url : AppPath::url($url, true);
+    }
+
+    /**
+     * A link to an address that is already built (like those of `postUrl()`):
+     * unlike `HtmlHelper::link()` it does not add the base path again.
+     * Without an address only the text is returned.
+     *
+     * @param string $title Link text, escaped here
+     * @param string|null $url Built address
+     * @param array<string, mixed> $attributes Attributes; false and null are left out
+     * @return string
+     */
+    public function link(string $title, ?string $url, array $attributes = []): string
+    {
+        if ($url === null) {
+            return h($title);
+        }
+        $attributes = array_filter($attributes, fn($value): bool => $value !== false && $value !== null);
+
+        return $this->Html->tag('a', h($title), ['href' => $url] + $attributes);
+    }
+
+    /**
+     * A stored address (cover image, image block) for the page: paths inside
+     * the app get the base path the app runs under.
+     *
+     * @param string $url Stored address
+     * @return string
+     */
+    public function appUrl(string $url): string
+    {
+        return AppPath::url($url);
     }
 
     /**

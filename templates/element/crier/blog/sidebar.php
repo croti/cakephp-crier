@@ -11,14 +11,14 @@ use Cake\I18n\DateTime;
 use function Cake\Core\h;
 use function Cake\I18n\__d;
 
-$current = $this->getRequest()->getPath();
+$current = $this->getRequest()->getAttribute('base') . $this->getRequest()->getPath();
 $link = function (string $text, ?string $url, string $extra = '') use ($current): string {
     if ($url === null) {
         return h($text) . $extra;
     }
     $here = $url === $current;
 
-    return $this->Html->link($text, $url, ['aria-current' => $here ? 'page' : false]) . $extra;
+    return $this->Crier->link($text, $url, ['aria-current' => $here ? 'page' : false]) . $extra;
 };
 $years = [];
 foreach ($archive as $month) {

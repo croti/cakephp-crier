@@ -16,7 +16,8 @@ $this->assign('title', $page['kind'] === 'index' ? $page['title'] : $page['title
 if ($page['description'] !== '') {
     $this->Html->meta('description', mb_strimwidth($page['description'], 0, 300, '…'), ['block' => true]);
 }
-$feed = $this->Crier->feedUrl();
+// Full address: HtmlHelper would add the base path to a built path again.
+$feed = $this->Crier->feedUrl(true);
 if ($feed !== null) {
     $this->Html->meta('rss', $feed, ['title' => $blogTitle, 'block' => true]);
 }
@@ -30,7 +31,7 @@ $empty = true;
         <header class="crier-list-header">
             <?php if ($page['kind'] !== 'index') : ?>
                 <p class="crier-kicker">
-                    <?= $this->Html->link($blogTitle, $this->Crier->indexUrl() ?? '/') ?>
+                    <?= $this->Crier->link($blogTitle, $this->Crier->indexUrl()) ?>
                 </p>
             <?php endif; ?>
             <h1 class="crier-list-title"><?= h($page['title']) ?></h1>
@@ -40,7 +41,7 @@ $empty = true;
             <?php if (!empty($page['children'])) : ?>
                 <ul class="crier-subcategories">
                     <?php foreach ($page['children'] as $child) : ?>
-                        <li><?= $this->Html->link($child->name, (string)$this->Crier->categoryUrl($child)) ?></li>
+                        <li><?= $this->Crier->link($child->name, $this->Crier->categoryUrl($child)) ?></li>
                     <?php endforeach; ?>
                 </ul>
             <?php endif; ?>
