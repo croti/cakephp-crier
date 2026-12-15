@@ -10,6 +10,7 @@
  * @var array<string, mixed> $data Block data
  * @var string $id Block id, empty for new blocks
  */
+use Crier\Block\ContainerBlockInterface;
 use function Cake\Core\h;
 use function Cake\I18n\__d;
 
@@ -28,7 +29,7 @@ $tools = [
     'remove' => ['x', __d('crier', 'Remove')],
 ];
 ?>
-<div class="crier-card<?= $invalid ? ' crier-card-invalid' : '' ?>" data-crier-card data-crier-type="<?= h($type) ?>">
+<div class="crier-card<?= $invalid ? ' crier-card-invalid' : '' ?><?= $block instanceof ContainerBlockInterface ? ' crier-card-container' : '' ?>" data-crier-card data-crier-type="<?= h($type) ?>"<?= $block instanceof ContainerBlockInterface ? ' data-crier-container' : '' ?>>
     <?= $this->Form->hidden($prefix . '.type', ['value' => $type, 'id' => false]) ?>
     <?= $this->Form->hidden($prefix . '.id', ['value' => $id, 'id' => false]) ?>
     <div class="crier-card-header">
@@ -57,5 +58,8 @@ $tools = [
                 <?= $this->BlockEditor->fieldControl($field, $index, $name, $definition, $data[$name] ?? null) ?>
             </div>
         <?php endforeach; ?>
+        <?php if ($block instanceof ContainerBlockInterface) : ?>
+            <?= $this->BlockEditor->slots($field, $index, $block, $data) ?>
+        <?php endif; ?>
     </div>
 </div>

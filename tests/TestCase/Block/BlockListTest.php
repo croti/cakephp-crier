@@ -36,7 +36,7 @@ class BlockListTest extends TestCase
         $registry = new BlockRegistry();
 
         $this->assertSame(
-            ['text', 'heading', 'image', 'quote', 'notice', 'code', 'button', 'divider'],
+            ['text', 'heading', 'image', 'quote', 'notice', 'code', 'button', 'divider', 'columns'],
             $registry->types(),
         );
         $this->assertInstanceOf(TextBlock::class, $registry->get('text'));

@@ -15,6 +15,7 @@ declare(strict_types=1);
 
 use Crier\Block\ButtonBlock;
 use Crier\Block\CodeBlock;
+use Crier\Block\ColumnsBlock;
 use Crier\Block\DividerBlock;
 use Crier\Block\HeadingBlock;
 use Crier\Block\ImageBlock;
@@ -35,6 +36,7 @@ return [
         'code' => CodeBlock::class,
         'button' => ButtonBlock::class,
         'divider' => DividerBlock::class,
+        'columns' => ColumnsBlock::class,
     ],
 
     // Allowed HTML: tag => allowed attributes. Everything else is removed

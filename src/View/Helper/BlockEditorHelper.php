@@ -8,6 +8,7 @@ use Cake\Routing\Exception\MissingRouteException;
 use Cake\View\Helper;
 use Crier\Block\BlockInterface;
 use Crier\Block\BlockRegistry;
+use Crier\Block\ContainerBlockInterface;
 use function Cake\Core\h;
 use function Cake\I18n\__d;
 
@@ -58,6 +59,12 @@ class BlockEditorHelper extends Helper
     protected bool $assetsAdded = false;
 
     /**
+     * Block types of the editor being rendered, for the blocks inside
+     * containers.
+     */
+    protected ?BlockRegistry $registry = null;
+
+    /**
      * Whether the media dialog was rendered.
      */
     protected bool $dialogAdded = false;
@@ -81,6 +88,7 @@ class BlockEditorHelper extends Helper
     {
         $options += ['label' => __d('crier', 'Content'), 'blocks' => null, 'preview' => null];
         $registry = new BlockRegistry($this->types($options['blocks']));
+        $this->registry = $registry;
 
         // Before any of its controls: cards come and go in the browser.
         $this->Form->unlockField($field);
@@ -122,6 +130,34 @@ class BlockEditorHelper extends Helper
             'block' => $block,
             'data' => $data,
             'id' => $id,
+        ]);
+    }
+
+    /**
+     * The slots of a container block (the columns), with their cards.
+     *
+     * @param string $field Field name
+     * @param string $index Position of the container (or the placeholder)
+     * @param \Crier\Block\ContainerBlockInterface $block Container type
+     * @param array<string, mixed> $data Its data
+     * @return string
+     */
+    public function slots(string $field, string $index, ContainerBlockInterface $block, array $data): string
+    {
+        $registry = ($this->registry ?? new BlockRegistry())->withoutContainers();
+        $slots = $block->slots($data);
+        $max = $block->maxSlots();
+        $paths = [];
+        foreach (range(0, $max - 1) as $slot) {
+            $paths[$slot] = $field . '.' . $index . '.data.' . $block->slotPath($slot);
+        }
+
+        return $this->getView()->element($this->getConfig('element') . 'slots', [
+            'block' => $block,
+            'data' => $data,
+            'slots' => $slots,
+            'paths' => $paths,
+            'registry' => $registry,
         ]);
     }
 

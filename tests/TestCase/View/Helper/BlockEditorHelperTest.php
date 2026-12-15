@@ -112,6 +112,60 @@ class BlockEditorHelperTest extends TestCase
     }
 
     /**
+     * Columns: a list of cards per column, named after the column; the
+     * columns the layout does not use wait hidden. Columns are offered on
+     * top only.
+     *
+     * @return void
+     */
+    public function testColumns(): void
+    {
+        $html = $this->render(new Entity(['blocks' => [
+            ['id' => 'c1', 'type' => 'columns', 'data' => ['layout' => '2-1', 'columns' => [
+                [['id' => 'i1', 'type' => 'heading', 'data' => ['text' => 'Links', 'level' => '2', 'anchor' => '']]],
+                [['id' => 'i2', 'type' => 'divider', 'data' => []]],
+            ]]],
+        ]]));
+
+        $this->assertStringContainsString('data-crier-name="blocks"', $html);
+        $this->assertStringContainsString('class="crier-card crier-card-container" data-crier-card data-crier-type="columns" data-crier-container', $html);
+        $this->assertStringContainsString('<div class="crier-slots crier-columns-2-1" data-crier-slots>', $html);
+        $this->assertStringContainsString('data-crier-slot="0" data-crier-slot-name="blocks[0][data][columns][0]">', $html);
+        $this->assertStringContainsString('data-crier-slot="2" data-crier-slot-name="blocks[0][data][columns][2]" hidden>', $html);
+        $this->assertStringContainsString('name="blocks[0][data][columns][0][0][type]" value="heading"', $html);
+        $this->assertStringContainsString('name="blocks[0][data][columns][0][0][id]" value="i1"', $html);
+        $this->assertStringContainsString('name="blocks[0][data][columns][0][0][data][text]"', $html);
+        $this->assertStringContainsString('name="blocks[0][data][columns][1][0][type]" value="divider"', $html);
+        $this->assertStringContainsString('data-crier-add="columns" data-crier-container', $html);
+        $this->assertStringContainsString('<template data-crier-template="columns">', $html);
+        $this->assertStringContainsString('data-crier-slot-name="blocks[crierindex][data][columns][0]"', $html);
+    }
+
+    /**
+     * An error inside a column shows at that block.
+     *
+     * @return void
+     */
+    public function testErrorsInColumns(): void
+    {
+        ConnectionManager::get('test')->execute('DELETE FROM articles');
+        $articles = $this->getTableLocator()->get('Articles');
+        $articles->addBehavior('Crier.Blocks');
+        $article = $articles->newEntity(['title' => 'x', 'blocks' => [
+            ['type' => 'columns', 'data' => ['layout' => '1-1', 'columns' => [
+                [],
+                [['type' => 'button', 'data' => ['label' => 'Los', 'url' => 'javascript:alert(1)']]],
+            ]]],
+        ]]);
+
+        $html = $this->render($article);
+
+        $this->assertMatchesRegularExpression('/<div class="crier-card crier-card-invalid" data-crier-card data-crier-type="button">/', $html);
+        $this->assertMatchesRegularExpression('/name="blocks\[0\]\[data\]\[columns\]\[1\]\[0\]\[data\]\[url\]"[^>]*value="javascript:alert\(1\)"/', $html);
+        $this->assertStringContainsString('Enter a web address (https://…) or a path (/…).', $html);
+    }
+
+    /**
      * @return void
      */
     public function testEmptyEditor(): void

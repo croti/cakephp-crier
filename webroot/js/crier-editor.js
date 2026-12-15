@@ -88,8 +88,65 @@
         return summary(card) !== '';
     }
 
+    /**
+     * Cards directly in a list (not those inside their columns).
+     */
+    function cardsOf(list) {
+        return Array.prototype.filter.call(list.children, function (child) {
+            return child.hasAttribute('data-crier-card');
+        });
+    }
+
+    function siblingCard(card, forward) {
+        var node = forward ? card.nextElementSibling : card.previousElementSibling;
+        while (node && !node.hasAttribute('data-crier-card')) {
+            node = forward ? node.nextElementSibling : node.previousElementSibling;
+        }
+        return node;
+    }
+
+    /**
+     * Name prefix of a card's controls: `blocks[3]` or, in a column,
+     * `blocks[3][data][columns][0][blocks][1]`.
+     */
+    function prefixOf(card) {
+        var type = card.querySelector(':scope > input[name$="[type]"]');
+        return type ? type.name.slice(0, -'[type]'.length) : null;
+    }
+
+    function rename(card, prefix) {
+        var from = prefixOf(card);
+        if (from === null || from === prefix) {
+            return;
+        }
+        card.querySelectorAll('[name]').forEach(function (control) {
+            if (control.name === from || control.name.indexOf(from + '[') === 0) {
+                control.name = prefix + control.name.slice(from.length);
+            }
+        });
+    }
+
+    /**
+     * The columns of a container card, and the controls that belong to the
+     * card itself (not to the cards in its columns).
+     */
+    function slotsOf(card) {
+        var body = card.querySelector(':scope > .crier-card-body');
+        var slots = body ? body.querySelector(':scope > [data-crier-slots]') : null;
+        return slots ? Array.prototype.slice.call(slots.querySelectorAll(':scope > [data-crier-slot]')) : [];
+    }
+
+    function ownFields(card) {
+        return Array.prototype.filter.call(card.querySelectorAll('[data-crier-field]'), function (field) {
+            return field.closest('[data-crier-card]') === card;
+        });
+    }
+
+    var editors = 0;
+
     function Editor(root) {
         this.root = root;
+        this.name = root.getAttribute('data-crier-name') || 'blocks';
         this.list = root.querySelector('[data-crier-list]');
         this.empty = root.querySelector('[data-crier-empty]');
         this.home = root.querySelector('[data-crier-home]');
@@ -98,24 +155,79 @@
         this.toggle = root.querySelector('[data-crier-picker-toggle]');
         this.placeholder = root.getAttribute('data-crier-placeholder');
         this.next = parseInt(root.getAttribute('data-crier-next'), 10) || 0;
-        this.insertAfter = null;
+        this.group = 'crier-' + (++editors);
+        this.target = null;
 
         root.querySelectorAll('[data-crier-list] textarea[data-crier-richtext]').forEach(mountRichtext);
         this.bind();
-        if (window.Sortable) {
-            window.Sortable.create(this.list, {
-                handle: '[data-crier-handle]',
-                draggable: '[data-crier-card]',
-                animation: 150
-            });
-        }
+        this.sortable(this.list);
+        var self = this;
+        root.querySelectorAll('[data-crier-list] [data-crier-slot-list]').forEach(function (list) {
+            self.sortable(list);
+        });
         var form = root.closest('form');
         if (form) {
             form.addEventListener('submit', function () {
                 syncAll(root);
+                self.names();
             });
         }
     }
+
+    /**
+     * Drag and drop in a list; containers stay out of columns.
+     */
+    Editor.prototype.sortable = function (list) {
+        if (!window.Sortable || list.crierSortable) {
+            return;
+        }
+        var main = this.list;
+        list.crierSortable = window.Sortable.create(list, {
+            group: this.group,
+            handle: '[data-crier-handle]',
+            draggable: '[data-crier-card]',
+            animation: 150,
+            onMove: function (event, original) {
+                if (event.dragged.hasAttribute('data-crier-container') && event.to !== main) {
+                    return false;
+                }
+                // Over the columns of a container the columns decide, not
+                // the list around them (which would drop the block beside).
+                var related = event.related;
+                if (event.to === main && related && related.hasAttribute('data-crier-container') && original
+                    && typeof original.clientX === 'number') {
+                    var at = document.elementFromPoint(original.clientX, original.clientY);
+                    var slots = related.querySelector('[data-crier-slots]');
+                    if (at && slots && slots.contains(at)) {
+                        return false;
+                    }
+                }
+                return true;
+            }
+        });
+    };
+
+    /**
+     * Names the controls after where the cards are now: cards in a column
+     * under the column's path, cards on top under the field. The form then
+     * posts the blocks in screen order, nested as shown.
+     */
+    Editor.prototype.names = function () {
+        var self = this;
+        var top = new RegExp('^' + this.name.replace(/[[\]\\^$.|?*+(){}]/g, '\\$&') + '\\[[^\\]]+\\]$');
+        cardsOf(this.list).forEach(function (card) {
+            var prefix = prefixOf(card);
+            if (prefix !== null && !top.test(prefix)) {
+                rename(card, self.name + '[' + (self.next++) + ']');
+            }
+            slotsOf(card).forEach(function (slot) {
+                var name = slot.getAttribute('data-crier-slot-name');
+                cardsOf(slot.querySelector('[data-crier-slot-list]')).forEach(function (child, index) {
+                    rename(child, name + '[' + index + ']');
+                });
+            });
+        });
+    };
 
     Editor.prototype.bind = function () {
         var self = this;
@@ -126,7 +238,7 @@
                 return;
             }
             if (event.target.closest('[data-crier-picker-toggle]')) {
-                self.openPicker(null);
+                self.openPicker(self.list, null, null);
                 return;
             }
             var tool = event.target.closest('[data-crier-action]');
@@ -134,9 +246,17 @@
                 self.action(tool.getAttribute('data-crier-action'), tool.closest('[data-crier-card]'), tool);
             }
         });
+        this.root.addEventListener('change', function (event) {
+            var select = event.target;
+            var field = select.closest('[data-crier-field="layout"]');
+            var card = field ? field.closest('[data-crier-card]') : null;
+            if (card && card.hasAttribute('data-crier-container')) {
+                self.layout(card);
+            }
+        });
         document.addEventListener('click', function (event) {
             if (!self.picker.hidden && !self.pickerWrap.contains(event.target)
-                && !event.target.closest('[data-crier-action="insert"]')) {
+                && !event.target.closest('[data-crier-action="insert"], [data-crier-action="add-in-slot"]')) {
                 self.closePicker();
             }
         });
@@ -148,16 +268,50 @@
     };
 
     /**
-     * Opens the type picker: at the end, or below a card.
+     * Shows as many columns as the layout has; blocks of columns that go
+     * away move into the last one.
      */
-    Editor.prototype.openPicker = function (afterCard) {
-        if (!this.picker.hidden && this.insertAfter === afterCard) {
+    Editor.prototype.layout = function (card) {
+        var select = ownFields(card).map(function (field) {
+            return field.querySelector('select');
+        }).filter(Boolean)[0];
+        var slots = slotsOf(card);
+        if (!select || slots.length === 0) {
+            return;
+        }
+        var count = Math.max(1, Math.min(slots.length, select.value.split('-').length));
+        var last = slots[count - 1].querySelector('[data-crier-slot-list]');
+        slots.forEach(function (slot, index) {
+            if (index >= count) {
+                cardsOf(slot.querySelector('[data-crier-slot-list]')).forEach(function (child) {
+                    last.appendChild(child);
+                });
+            }
+            slot.hidden = index >= count;
+        });
+        var box = slots[0].parentNode;
+        box.className = box.className.replace(/\bcrier-columns-[0-9-]+/, '').trim() + ' crier-columns-' + select.value;
+    };
+
+    /**
+     * Opens the type picker in a list (the editor's or a column's): below a
+     * card, or at the end. Columns offer no containers.
+     */
+    Editor.prototype.openPicker = function (container, afterCard, opener) {
+        if (!this.picker.hidden && this.target && this.target.container === container && this.target.after === afterCard) {
             this.closePicker(true);
             return;
         }
-        this.insertAfter = afterCard;
+        this.target = { container: container, after: afterCard, opener: opener };
+        var nested = container !== this.list;
+        this.picker.querySelectorAll('[data-crier-add]').forEach(function (item) {
+            item.hidden = nested && item.hasAttribute('data-crier-container');
+        });
         if (afterCard) {
             afterCard.insertAdjacentElement('afterend', this.pickerWrap);
+            this.pickerWrap.classList.add('crier-picker-inline');
+        } else if (nested) {
+            container.insertAdjacentElement('afterend', this.pickerWrap);
             this.pickerWrap.classList.add('crier-picker-inline');
         } else {
             this.home.insertAdjacentElement('afterbegin', this.pickerWrap);
@@ -165,7 +319,7 @@
         }
         this.picker.hidden = false;
         this.toggle.setAttribute('aria-expanded', 'true');
-        var first = this.picker.querySelector('[data-crier-add]');
+        var first = this.picker.querySelector('[data-crier-add]:not([hidden])');
         if (first) {
             first.focus();
         }
@@ -174,12 +328,15 @@
     Editor.prototype.closePicker = function (focusBack) {
         this.picker.hidden = true;
         this.toggle.setAttribute('aria-expanded', 'false');
-        var after = this.insertAfter;
+        var target = this.target;
         this.home.insertAdjacentElement('afterbegin', this.pickerWrap);
         this.pickerWrap.classList.remove('crier-picker-inline');
-        this.insertAfter = null;
+        this.picker.querySelectorAll('[data-crier-add]').forEach(function (item) {
+            item.hidden = false;
+        });
+        this.target = null;
         if (focusBack) {
-            (after ? after.querySelector('[data-crier-action="insert"]') : this.toggle).focus();
+            (target && target.opener ? target.opener : this.toggle).focus();
         }
     };
 
@@ -199,30 +356,35 @@
     };
 
     Editor.prototype.add = function (type) {
+        var target = this.target || { container: this.list, after: null };
         var card = this.create(type);
-        if (!card) {
+        if (!card || (target.container !== this.list && card.hasAttribute('data-crier-container'))) {
             return;
         }
-        var after = this.insertAfter;
         this.closePicker();
-        if (after && after.parentNode === this.list) {
-            after.insertAdjacentElement('afterend', card);
+        if (target.after && target.after.parentNode === target.container) {
+            target.after.insertAdjacentElement('afterend', card);
         } else {
-            this.list.appendChild(card);
+            target.container.appendChild(card);
         }
         this.ready(card);
     };
 
     /**
-     * Mounts editors, updates the empty note and focuses the first field.
+     * Mounts editors and sorting, updates the empty note and focuses the
+     * first field.
      */
     Editor.prototype.ready = function (card) {
+        var self = this;
         card.querySelectorAll('textarea[data-crier-richtext]').forEach(mountRichtext);
+        card.querySelectorAll('[data-crier-slot-list]').forEach(function (list) {
+            self.sortable(list);
+        });
         Media.refresh(card);
         this.update();
         card.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
         var rich = card.querySelector('textarea[data-crier-mounted]');
-        var first = card.querySelector('.crier-card-body input:not([type=hidden]), .crier-card-body select, .crier-card-body textarea:not([hidden])');
+        var first = card.querySelector('.crier-card-body input:not([type=hidden]):not([hidden]), .crier-card-body select, .crier-card-body textarea:not([hidden])');
         if (rich && rich.crierQuill && (!first || rich.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING)) {
             rich.crierQuill.focus();
         } else if (first) {
@@ -240,14 +402,18 @@
         if (!card) {
             return;
         }
-        if (action === 'up' && card.previousElementSibling) {
-            this.list.insertBefore(card, card.previousElementSibling);
+        var list = card.parentNode;
+        if (action === 'up' && siblingCard(card, false)) {
+            list.insertBefore(card, siblingCard(card, false));
             button.focus();
-        } else if (action === 'down' && card.nextElementSibling) {
-            this.list.insertBefore(card.nextElementSibling, card);
+        } else if (action === 'down' && siblingCard(card, true)) {
+            list.insertBefore(siblingCard(card, true), card);
             button.focus();
         } else if (action === 'insert') {
-            this.openPicker(card);
+            this.openPicker(list, card, button);
+        } else if (action === 'add-in-slot') {
+            var slot = button.closest('[data-crier-slot]');
+            this.openPicker(slot.querySelector('[data-crier-slot-list]'), null, button);
         } else if (action === 'duplicate') {
             this.duplicate(card);
         } else if (action === 'collapse') {
@@ -256,7 +422,7 @@
             if (hasContent(card) && !window.confirm(this.root.getAttribute('data-crier-confirm'))) {
                 return;
             }
-            var next = card.nextElementSibling || card.previousElementSibling;
+            var next = siblingCard(card, true) || siblingCard(card, false);
             card.remove();
             this.update();
             (next ? next.querySelector('[data-crier-action="remove"]') : this.toggle).focus();
@@ -264,17 +430,21 @@
     };
 
     /**
-     * A new card of the same type with the same values (and a new id).
+     * A copy of a card with the same values and new ids; a container with
+     * copies of its blocks.
      */
-    Editor.prototype.duplicate = function (card) {
-        syncAll(card);
+    Editor.prototype.copy = function (card) {
+        var self = this;
         var copy = this.create(card.getAttribute('data-crier-type'));
         if (!copy) {
-            return;
+            return null;
         }
-        card.querySelectorAll('[data-crier-field]').forEach(function (field) {
+        var targets = ownFields(copy);
+        ownFields(card).forEach(function (field) {
             var name = field.getAttribute('data-crier-field');
-            var target = copy.querySelector('[data-crier-field="' + name + '"]');
+            var target = targets.filter(function (candidate) {
+                return candidate.getAttribute('data-crier-field') === name;
+            })[0];
             if (!target) {
                 return;
             }
@@ -292,9 +462,31 @@
                 }
             });
         });
+        var slots = slotsOf(card);
+        if (slots.length > 0) {
+            this.layout(copy);
+            var copySlots = slotsOf(copy);
+            slots.forEach(function (slot, index) {
+                var into = copySlots[index] ? copySlots[index].querySelector('[data-crier-slot-list]') : null;
+                cardsOf(slot.querySelector('[data-crier-slot-list]')).forEach(function (child) {
+                    var childCopy = self.copy(child);
+                    if (into && childCopy) {
+                        into.appendChild(childCopy);
+                    }
+                });
+            });
+        }
+        return copy;
+    };
+
+    Editor.prototype.duplicate = function (card) {
+        syncAll(card);
+        var copy = this.copy(card);
+        if (!copy) {
+            return;
+        }
         card.insertAdjacentElement('afterend', copy);
         this.ready(copy);
-        Media.refresh(copy);
     };
 
     Editor.prototype.collapse = function (card, button) {

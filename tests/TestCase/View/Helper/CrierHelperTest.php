@@ -57,6 +57,25 @@ class CrierHelperTest extends TestCase
     }
 
     /**
+     * Blocks in columns go through their elements too.
+     *
+     * @return void
+     */
+    public function testBlocksInColumns(): void
+    {
+        $blocks = (new BlockList())->normalize([['type' => 'columns', 'data' => ['layout' => '1-1', 'columns' => [
+            [['id' => 'n2', 'type' => 'notice', 'data' => ['tone' => 'warning', 'html' => '<p>Tipp</p>']]],
+            [['type' => 'divider']],
+        ]]]]);
+
+        $html = $this->Crier->blocks($blocks);
+
+        $this->assertStringStartsWith('<div class="crier-columns crier-columns-1-1"><div class="crier-column">', $html);
+        $this->assertStringContainsString('<div class="alert alert-warning" id="n2"><p>Tipp</p></div>', $html);
+        $this->assertStringContainsString('<div class="crier-column"><hr class="crier-divider"></div></div>', $html);
+    }
+
+    /**
      * @return void
      */
     public function testBlocksSkipsUnknownAndJunk(): void

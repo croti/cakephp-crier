@@ -47,9 +47,10 @@ interface BlockInterface
 
     /**
      * Errors of cleaned data: field => [rule => message]. Empty when valid.
+     * Containers add the errors of their blocks under the slot's path.
      *
      * @param array<string, mixed> $data Cleaned data
-     * @return array<string, array<string, string>>
+     * @return array<string, array<array-key, mixed>>
      */
     public function validate(array $data): array;
 

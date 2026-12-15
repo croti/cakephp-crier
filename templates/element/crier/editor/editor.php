@@ -10,12 +10,16 @@
  * @var string|null $previewUrl Preview URL, null for none
  * @var string $placeholder Index placeholder of the templates
  */
+use Crier\Block\ContainerBlockInterface;
 use function Cake\Core\h;
 use function Cake\I18n\__d;
 
 $types = $registry->all();
+// The field's name in the form (`blocks`, `page[blocks]`), for the script.
+$parts = explode('.', $field);
+$name = array_shift($parts) . implode('', array_map(fn(string $part): string => '[' . $part . ']', $parts));
 ?>
-<div class="crier-editor" data-crier-editor data-crier-placeholder="<?= h($placeholder) ?>" data-crier-next="<?= count($blocks) ?>"
+<div class="crier-editor" data-crier-editor data-crier-name="<?= h($name) ?>" data-crier-placeholder="<?= h($placeholder) ?>" data-crier-next="<?= count($blocks) ?>"
     data-crier-confirm="<?= h(__d('crier', 'Remove this block?')) ?>">
     <?php if ($label !== false) : ?>
         <div class="crier-editor-label"><?= h($label) ?></div>
@@ -63,7 +67,7 @@ $types = $registry->all();
             </button>
             <div class="crier-picker" data-crier-picker role="menu" aria-label="<?= h(__d('crier', 'Block types')) ?>" hidden>
                 <?php foreach ($types as $type => $block) : ?>
-                    <button type="button" class="crier-picker-item" role="menuitem" data-crier-add="<?= h($type) ?>">
+                    <button type="button" class="crier-picker-item" role="menuitem" data-crier-add="<?= h($type) ?>"<?= $block instanceof ContainerBlockInterface ? ' data-crier-container' : '' ?>>
                         <i class="bi bi-<?= h($block->icon()) ?>" aria-hidden="true"></i>
                         <span><?= h($block->label()) ?></span>
                     </button>

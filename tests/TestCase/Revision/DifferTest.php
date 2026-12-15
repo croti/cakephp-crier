@@ -87,6 +87,23 @@ class DifferTest extends TestCase
         $this->assertSame(['fields' => ['blocks'], 'blocks' => ['added' => 1, 'removed' => 1, 'changed' => 1, 'moved' => 1]], $changes);
     }
 
+    public function testChangeInsideColumns(): void
+    {
+        $columns = fn(string $right): array => ['id' => 'c', 'type' => 'columns', 'data' => ['layout' => '1-1', 'columns' => [
+            [$this->heading('l', 'Links')],
+            [$this->heading('r', $right)],
+        ]]];
+
+        $blocks = $this->differ->blocks([$columns('Rechts')], [$columns('Rechts neu')]);
+
+        $this->assertSame('changed', $blocks[0]['status']);
+        $this->assertSame('Columns', $blocks[0]['label']);
+        $this->assertSame(
+            [['op' => '=', 'text' => 'Links'], ['op' => '=', 'text' => ''], ['op' => '-', 'text' => 'Rechts'], ['op' => '+', 'text' => 'Rechts neu']],
+            $blocks[0]['lines'],
+        );
+    }
+
     public function testBlocksWithoutIdAndUnknownType(): void
     {
         $blocks = $this->differ->blocks(

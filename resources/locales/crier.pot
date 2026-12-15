@@ -948,3 +948,33 @@ msgstr ""
 
 msgid "Restore"
 msgstr ""
+
+msgid "Columns"
+msgstr ""
+
+msgid "Layout"
+msgstr ""
+
+msgid "Two equal columns"
+msgstr ""
+
+msgid "Two columns, the left one wider (2/3 and 1/3)"
+msgstr ""
+
+msgid "Two columns, the right one wider (1/3 and 2/3)"
+msgstr ""
+
+msgid "Two columns, the left one much wider (3/4 and 1/4)"
+msgstr ""
+
+msgid "Two columns, the right one much wider (1/4 and 3/4)"
+msgstr ""
+
+msgid "Three equal columns"
+msgstr ""
+
+msgid "Four equal columns"
+msgstr ""
+
+msgid "Column {0}"
+msgstr ""

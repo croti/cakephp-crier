@@ -8,6 +8,7 @@ use Crier\Block\BlockInterface;
 use Crier\Block\BlockRegistry;
 use Crier\Block\ButtonBlock;
 use Crier\Block\CodeBlock;
+use Crier\Block\ContainerBlockInterface;
 use Crier\Block\DividerBlock;
 use Crier\Block\HeadingBlock;
 use Crier\Block\ImageBlock;
@@ -57,8 +58,12 @@ class BlocksTest extends TestCase
             }
         }
 
-        // Defaults fill every field; nothing extra survives.
+        // Defaults fill every field; nothing extra survives (but the
+        // blocks of a container).
         $data = $block->normalize(['unknown' => 'x']);
+        if ($block instanceof ContainerBlockInterface) {
+            unset($data[explode('.', $block->slotPath(0))[0]]);
+        }
         $this->assertSame(array_keys($block->fields()), array_keys($data));
     }
 

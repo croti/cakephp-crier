@@ -1,6 +1,6 @@
 # Crier
 
-A blog for CakePHP 5. Posts are built from blocks (text, heading, image, quote, notice, code, button, divider) that are chained one after another, as in a block editor.
+A blog for CakePHP 5. Posts are built from blocks (text, heading, image, quote, notice, code, button, divider) that are chained one after another, as in a block editor; columns hold blocks of their own side by side.
 
 > **Status: in development.** This version holds the block foundation (block types, the HTML filter, a behavior that gives any table block content, a helper that renders it), the block editor with a preview, the admin for posts, comments, categories, tags, authors and a media library, the public blog with comments, RSS feed and sitemap, and the connection to Cronyx, Croute and Crowd.
 
@@ -300,6 +300,7 @@ PHP's `upload_max_filesize` and `post_max_size` must allow the size as well. The
 | `code` | `code`, `language` (from `Crier.code.languages`) |
 | `button` | `label`, `url`, `style` (primary, secondary), `newTab` |
 | `divider` | none |
+| `columns` | `layout` (`1-1`, `2-1`, `1-2`, `3-1`, `1-3`, `1-1-1`, `1-1-1-1`), `columns`: a list of blocks per column |
 
 Add your own by implementing `Crier\Block\BlockInterface`, usually by extending `Crier\Block\AbstractBlock`, which cleans and checks the data from the field list:
 
@@ -321,6 +322,22 @@ class VideoBlock extends AbstractBlock
 // config/app.php
 'Crier' => ['blocks' => ['video' => \App\Block\VideoBlock::class, 'code' => false]],
 ```
+
+### Columns
+
+A `columns` block puts two to four columns side by side; each column holds any other blocks, but no columns. On screens narrower than 768px the columns stand one below the other. In the editor every column has its own *Add block* button; blocks move between columns and in and out of them by drag and drop. Fewer columns in the layout move the blocks of the dropped columns into the last one, so nothing is lost.
+
+```php
+['type' => 'columns', 'data' => [
+    'layout' => '2-1',
+    'columns' => [
+        [['type' => 'text', 'data' => ['html' => '<p>Wide column</p>']]],
+        [['type' => 'image', 'data' => ['media' => 12, 'alt' => 'Logo']]],
+    ],
+]]
+```
+
+Ids are unique across the whole post, the blocks in columns included. `$this->Crier->blocks()` renders the blocks inside through their elements too; an element `crier/blocks/columns` replaces the columns with their blocks (get them with `$block->slots($data)`). A block type that holds blocks implements `Crier\Block\ContainerBlockInterface`. The editor's field must not be called `columns` (form protection unlocks it by name).
 
 Field types: `text`, `textarea`, `richtext`, `inline`, `url`, `select` (with `options`), `checkbox`, `media` (an image of the library, with the editor's buttons) and `hidden` (set by the block itself in `normalize()`, not shown). Field options: `label`, `required`, `default`, `maxLength`, and for the editor `help`, `placeholder` and `rows`. In `inline` fields paragraphs become line breaks.
 

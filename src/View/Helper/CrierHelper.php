@@ -8,6 +8,7 @@ use Cake\I18n\DateTime;
 use Cake\View\Helper;
 use Crier\Block\BlockList;
 use Crier\Block\BlockRegistry;
+use Crier\Block\ContainerBlockInterface;
 use Crier\Integration\Plugins;
 use Crier\Model\Entity\Author;
 use Crier\Model\Entity\Category;
@@ -34,6 +35,9 @@ use function Cake\Core\h;
  * app or theme can shape each type (`templates/plugin/Crier/element/crier/blocks/image.php`
  * in the app). The element gets `$block` (the block type), `$data`, `$id`
  * and `$type`. Without an element the block's own HTML is used.
+ *
+ * The blocks in columns go through their elements as well; an element
+ * `crier/blocks/columns` replaces the columns with their blocks.
  *
  * Blocks are rendered as stored: they were cleaned when saved.
  *
@@ -95,6 +99,12 @@ class CrierHelper extends Helper
                     'id' => is_string($block['id'] ?? null) ? $block['id'] : '',
                     'type' => $type,
                 ]);
+            } elseif ($blockType instanceof ContainerBlockInterface) {
+                // The blocks inside through their elements, too.
+                $out[] = $blockType->wrap($data, array_map(
+                    fn(array $blocks): string => $this->blocks($blocks),
+                    $blockType->slots($data),
+                ));
             } else {
                 $out[] = $blockType->html($data);
             }

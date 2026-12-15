@@ -64,7 +64,33 @@ class BlockRegistry
             throw new InvalidArgumentException(sprintf('Unknown block type `%s`.', $type));
         }
 
-        return $this->instances[$type] ??= new $this->classes[$type]();
+        if (!isset($this->instances[$type])) {
+            $block = new $this->classes[$type]();
+            if ($block instanceof ContainerBlockInterface) {
+                $block->setRegistry($this);
+            }
+            $this->instances[$type] = $block;
+        }
+
+        return $this->instances[$type];
+    }
+
+    /**
+     * The same block types without those that hold blocks themselves: the
+     * types allowed inside a container.
+     *
+     * @return static
+     */
+    public function withoutContainers(): static
+    {
+        $registry = clone $this;
+        $registry->instances = [];
+        $registry->classes = array_filter(
+            $this->classes,
+            fn(string $class): bool => !is_subclass_of($class, ContainerBlockInterface::class),
+        );
+
+        return $registry;
     }
 
     /**

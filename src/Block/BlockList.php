@@ -67,6 +67,25 @@ class BlockList
                 $id = $this->newId($ids);
             }
             $ids[$id] = true;
+            if ($this->registry->has($type)) {
+                $blockType = $this->registry->get($type);
+                if ($blockType instanceof ContainerBlockInterface) {
+                    // Ids are unique in the whole list, blocks inside included.
+                    $slots = [];
+                    foreach ($blockType->slots($data) as $blocks) {
+                        $slot = [];
+                        foreach ($blocks as $inner) {
+                            if (isset($ids[$inner['id']]) || $inner['id'] === '') {
+                                $inner['id'] = $this->newId($ids);
+                            }
+                            $ids[$inner['id']] = true;
+                            $slot[] = $inner;
+                        }
+                        $slots[] = $slot;
+                    }
+                    $data = $blockType->withSlots($data, $slots);
+                }
+            }
             $clean[] = ['id' => $id, 'type' => $type, 'data' => $data];
         }
 
