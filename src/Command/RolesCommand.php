@@ -74,6 +74,12 @@ class RolesCommand extends Command
                 $done['created'] ? 'created' : 'exists',
                 $done['added'],
             ));
+            if (!$done['created'] && $done['added'] > 0) {
+                $io->warning(sprintf(
+                    'The existing role %s got the blog permissions above; check it with: bin/cake crowd permissions',
+                    $alias,
+                ));
+            }
         }
         $io->success('Assign them with: bin/cake crowd role assign author someone@example.com');
 

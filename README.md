@@ -315,6 +315,7 @@ Crier uses the other plugins of the family when they are loaded; none of them is
 
   Existing roles keep their other permissions; missing ones are added. Then assign them: `bin/cake crowd role assign author ann@example.com`.
 - The tabs of the admin pages show only what the user may open.
+- With `'crowd' => false`, or Crowd's `authorization` switched off, posts are not limited to their owners: every role allowed `Posts::edit` edits all posts.
 
 Another user system works too: Crier reads the signed-in user from the request's `identity` attribute (cakephp/authentication), stores its id on new posts and links authors to the accounts in `Crier.users`:
 
@@ -322,7 +323,7 @@ Another user system works too: Crier reads the signed-in user from the request's
 'Crier' => ['users' => ['table' => 'Users', 'title' => 'name']],
 ```
 
-Rights for own posts then come from your app.
+Rights for own posts then come from your app. Account ids must be whole numbers; each account has at most one author.
 
 ## Configuration
 

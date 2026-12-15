@@ -184,7 +184,14 @@ class PostsController extends AppController
     protected function assignAuthor(Post $post): void
     {
         $userId = $this->userId();
-        if ($userId === null || ($this->allPosts() && ($post->author_id !== null || !$post->isNew()))) {
+        if ($userId === null) {
+            if (!$this->allPosts()) {
+                $post->author_id = null;
+            }
+
+            return;
+        }
+        if ($this->allPosts() && ($post->author_id !== null || !$post->isNew())) {
             return;
         }
         $own = $this->ownAuthor();

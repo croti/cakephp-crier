@@ -70,7 +70,8 @@ class CrowdRoles
     /**
      * Create the roles and add their permissions.
      *
-     * @return array<string, array{created: bool, added: int}> By alias
+     * @return array<string, array{created: bool, added: int}> By alias; `created`
+     *   false: a role of that alias existed and was extended
      * @throws \RuntimeException When a role cannot be saved
      */
     public function apply(): array

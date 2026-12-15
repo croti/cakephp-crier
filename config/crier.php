@@ -192,12 +192,16 @@ return [
     // - Crowd: posts belong to the user who wrote them (#[OwnRecords]):
     //   roles with `Posts::edit` work on their own posts, `Posts::edit@all`
     //   on all. `bin/cake crier roles` creates the roles author and editor.
+    //   With `'crowd' => false` (or Crowd's `authorization` off) posts are
+    //   not limited to their owners: every role allowed `Posts::edit`
+    //   edits all posts.
     'cronyx' => null,
     'croute' => null,
     'crowd' => null,
 
     // User accounts authors can be linked to, so that a signed-in user
-    // writes as their author. `table`: null takes Crowd's users when Crowd
+    // writes as their author. Account ids must be whole numbers (the
+    // `user_id` columns are integers). `table`: null takes Crowd's users when Crowd
     // is used; any table works (`'Users'`). `title`: field shown in the
     // select box; null: the table's display field.
     'users' => [

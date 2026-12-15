@@ -40,6 +40,6 @@ final class Plugins
      */
     public static function crowdRights(): bool
     {
-        return self::uses(self::CROWD) && Configure::read('Crowd.authorization') !== false;
+        return self::uses(self::CROWD) && (bool)Configure::read('Crowd.authorization');
     }
 }
