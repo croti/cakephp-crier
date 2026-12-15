@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace TestApp;
 
+use Cake\Core\Configure;
 use Cake\Http\BaseApplication;
 use Cake\Http\Middleware\BodyParserMiddleware;
 use Cake\Http\MiddlewareQueue;
@@ -22,6 +23,11 @@ class Application extends BaseApplication
     {
         // The constructor replaced the global plugin collection.
         $this->addPlugin(new CrierPlugin(['path' => ROOT . DS]));
+        // Plugins of the family for the integration tests
+        // (Crier\Test\TestCase\IntegrationsTrait).
+        foreach ((array)Configure::read('TestApp.plugins') as $plugin) {
+            $this->addPlugin($plugin);
+        }
     }
 
     /**

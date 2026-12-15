@@ -2,9 +2,9 @@
 
 A blog for CakePHP 5. Posts are built from blocks (text, heading, image, quote, notice, code, button, divider) that are chained one after another, as in a block editor.
 
-> **Status: in development.** This version holds the block foundation (block types, the HTML filter, a behavior that gives any table block content, a helper that renders it), the block editor with a preview, the admin for posts, categories, tags, authors and a media library, and the public blog with RSS feed and sitemap.
+> **Status: in development.** This version holds the block foundation (block types, the HTML filter, a behavior that gives any table block content, a helper that renders it), the block editor with a preview, the admin for posts, categories, tags, authors and a media library, the public blog with RSS feed and sitemap, and the connection to Cronyx, Croute and Crowd.
 
-Crier works on its own. With [Cronyx](https://github.com/croti/cakephp-cronyx), [Croute](https://github.com/croti/cakephp-croute) or [Crowd](https://github.com/croti/cakephp-crowd) loaded it will use them (theme, menus, users and rights).
+Crier works on its own. With [Cronyx](https://github.com/croti/cakephp-cronyx), [Croute](https://github.com/croti/cakephp-croute) or [Crowd](https://github.com/croti/cakephp-crowd) loaded it uses them (theme, menus, users and rights), see [With Cronyx, Croute and Crowd](#with-cronyx-croute-and-crowd).
 
 ## Requirements
 
@@ -19,7 +19,7 @@ bin/cake plugin load Crier
 bin/cake migrations migrate -p Crier
 ```
 
-The migrations create `crier_posts`, `crier_categories`, `crier_tags`, `crier_posts_tags`, `crier_authors` and `crier_media`. The block editor and the `Blocks` behavior work without them, on your own tables.
+The migrations create `crier_posts` (with `user_id`, the account a post belongs to), `crier_categories`, `crier_tags`, `crier_posts_tags`, `crier_authors` and `crier_media`. The block editor and the `Blocks` behavior work without them, on your own tables.
 
 ## The blog
 
@@ -73,16 +73,16 @@ The admin pages are at `/admin/blog` (`Crier.manage.path`):
 - **Posts**: list with tabs for drafts, scheduled and published posts, filters for category, author and tag, and a title search; visible posts have a link to their page. The form has the block editor with preview, the teaser and a sidebar for status, date, category, author, tags, cover image and the description for search engines. After saving you stay on the post.
 - **Categories**: a tree. Move categories up and down among their siblings, or to another parent. A category with subcategories cannot be deleted; deleting one keeps its posts, without category.
 - **Tags**: with the number of posts. Tags are also created by typing them into a post, separated by commas; a name that differs only in case or accents is the same tag.
-- **Authors**: name, short bio and picture. Inactive authors are no longer offered for new posts. Authors are kept apart from user accounts, so the blog runs without a user plugin; `user_id` links an author to an account.
+- **Authors**: name, short bio and picture. Inactive authors are no longer offered for new posts. Authors are kept apart from user accounts, so the blog runs without a user plugin; with an accounts table (Crowd's, or `Crier.users`) the form links an author to an account.
 - **Media**: the uploaded images with search, several uploads at once, name and alternative text; deleting an image removes its files. See [Media](#media).
 
-Crier checks no rights of its own. The controllers extend your `App\Controller\AppController`, so protect the path with your app's authentication.
+Without Crowd, Crier checks no rights of its own. The controllers extend your `App\Controller\AppController`, so protect the path with your app's authentication.
 
 ```php
 'Crier' => ['manage' => [
     'path' => '/admin/blog',  // any area or none; false: connect your own routes
     'layout' => null,         // e.g. 'admin'; null: the app's default layout
-    'useBlocks' => false,     // true if the layout shows the `title` and `actions` blocks and the breadcrumbs
+    'useBlocks' => null,      // true if the layout shows the `title` and `actions` blocks and the breadcrumbs; null: true with Cronyx's layout
     'limit' => 25,            // rows per page
 ]],
 ```
@@ -289,6 +289,40 @@ Unknown tags are unwrapped (their text stays); `script`, `style`, `iframe`, `for
 ```
 
 `Crier\Html\HtmlFilter` works on its own, too: `HtmlFilter::rich()->filter($html)`.
+
+## With Cronyx, Croute and Crowd
+
+Crier uses the other plugins of the family when they are loaded; none of them is needed. Switch one off with `false`:
+
+```php
+'Crier' => ['cronyx' => false, 'croute' => false, 'crowd' => false],
+```
+
+**Cronyx.** The admin pages take Cronyx's `admin` layout, with the title, the actions and the breadcrumbs in its toolbar, unless `Crier.manage.layout` names one or your app has chosen a layout already. The preview keeps the blog's look.
+
+**Croute.**
+
+- The admin pages carry `#[Nav]` attributes: the automatic menu `admin` gets a group *Blog* with Posts, New post, Categories, Tags, Authors and Media (`Croute.groups.Blog` sets its icon and position).
+- Three data sources can be placed anywhere in a menu: `crier_categories` (active categories as a tree), `crier_posts` (published posts, newest first; filter by category or author) and `crier_tags`. Their links follow the blog's named routes. Configure a source of the same name under `Croute.sources` to replace it, or set it to `false` to remove it.
+
+**Crowd.** The admin pages are closed until the permission matrix opens them. A post belongs to the account that wrote it (`user_id`, `#[OwnRecords]`):
+
+- A role with `Crier.Manage/Posts::index`, `edit` and `delete` sees and changes only its own posts. It always writes as its own author: the author linked to the account, made from the account's name on the first post.
+- `Posts::edit@all` (or the whole controller) opens all posts and the choice of any author. A new post with the author left empty gets the user's own author.
+- `bin/cake crier roles` creates two roles:
+  - **author**: own posts, the preview, the media library and uploads;
+  - **editor**: all posts, categories, tags, authors and media.
+
+  Existing roles keep their other permissions; missing ones are added. Then assign them: `bin/cake crowd role assign author ann@example.com`.
+- The tabs of the admin pages show only what the user may open.
+
+Another user system works too: Crier reads the signed-in user from the request's `identity` attribute (cakephp/authentication), stores its id on new posts and links authors to the accounts in `Crier.users`:
+
+```php
+'Crier' => ['users' => ['table' => 'Users', 'title' => 'name']],
+```
+
+Rights for own posts then come from your app.
 
 ## Configuration
 

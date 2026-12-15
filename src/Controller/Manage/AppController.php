@@ -6,13 +6,23 @@ namespace Crier\Controller\Manage;
 use Cake\Core\Configure;
 use Cake\Event\EventInterface;
 use Crier\Controller\AppController as BaseController;
+use Crier\Integration\Plugins;
 
 /**
  * Base of the admin pages at `Crier.manage.path`. Crier checks no rights
- * of its own: protect the path with your app's authentication.
+ * of its own: protect the path with your app's authentication, or let
+ * Crowd do it.
  */
 class AppController extends BaseController
 {
+    /**
+     * Whether the page belongs to the admin area (layout `Crier.manage.layout`
+     * or Cronyx's admin layout).
+     *
+     * @var bool
+     */
+    protected bool $adminLayout = true;
+
     /**
      * @var array<string, mixed>
      */
@@ -28,8 +38,10 @@ class AppController extends BaseController
     }
 
     /**
-     * Layout from `Crier.manage.layout`; whether the layout shows the title,
-     * actions and breadcrumbs (`Crier.manage.useBlocks`).
+     * Layout from `Crier.manage.layout`; without one, Cronyx's admin layout
+     * when Cronyx is used and the app has not chosen a layout. Whether the
+     * layout shows the title, actions and breadcrumbs: `Crier.manage.useBlocks`,
+     * by default true with Cronyx's layout.
      *
      * @param \Cake\Event\EventInterface<\Cake\Controller\Controller> $event Event
      * @return void
@@ -38,12 +50,18 @@ class AppController extends BaseController
     {
         parent::beforeRender($event);
 
+        $useBlocks = Configure::read('Crier.manage.useBlocks');
         $layout = Configure::read('Crier.manage.layout');
-        if (is_string($layout) && $layout !== '') {
+        if ($this->adminLayout && is_string($layout) && $layout !== '') {
             $this->viewBuilder()->setLayout($layout);
+        } elseif ($this->adminLayout && Plugins::uses(Plugins::CRONYX) && $this->viewBuilder()->getLayout() === null) {
+            $builder = $this->viewBuilder();
+            $builder->setLayout($builder->getTheme() === 'Cronyx' ? 'admin' : 'Cronyx.admin');
+            $this->set('cronyxArea', 'admin');
+            $useBlocks ??= true;
         }
         $this->viewBuilder()->addHelper('Crier.BlockEditor')->addHelper('Crier.Crier');
-        $this->set('crierUseBlocks', (bool)Configure::read('Crier.manage.useBlocks'));
+        $this->set('crierUseBlocks', (bool)$useBlocks);
     }
 
     /**

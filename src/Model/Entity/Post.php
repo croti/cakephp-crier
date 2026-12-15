@@ -21,6 +21,7 @@ use Crier\Model\Enum\PostStatus;
  * @property \Cake\I18n\DateTime|null $published
  * @property int|null $category_id
  * @property int|null $author_id
+ * @property int|null $user_id Account the post belongs to
  * @property string|null $cover_image
  * @property string|null $meta_description
  * @property \Cake\I18n\DateTime|null $created

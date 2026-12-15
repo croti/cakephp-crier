@@ -12,12 +12,14 @@ use Crier\Model\Entity\Author;
 use Crier\Model\Entity\Post;
 use Crier\Model\Entity\Tag;
 use Crier\Model\Table\PostsTable;
+use Croute\Attribute\Nav;
 use function Cake\I18n\__d;
 
 /**
  * The public blog: overview, posts, and the lists by category, tag,
  * author and month. Only published posts whose date has come are shown.
  */
+#[Nav(label: 'Blog', icon: 'journal-text', domain: 'crier')]
 class BlogController extends AppController
 {
     protected PostsTable $Posts;

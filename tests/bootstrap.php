@@ -17,6 +17,7 @@ use Cake\Datasource\ConnectionManager;
 use Cake\I18n\I18n;
 use Cake\Utility\Security;
 use Crier\CrierPlugin;
+use Crowd\CrowdPlugin;
 use Migrations\TestSuite\Migrator;
 use TestApp\Controller\AppController;
 
@@ -122,6 +123,8 @@ I18n::setLocale('en_US');
 Cache::setConfig([
     '_cake_translations_' => ['className' => 'Array'],
     '_cake_model_' => ['className' => 'Array'],
+    // Crowd's permissions, when the integration tests load Crowd.
+    '_crowd_' => ['className' => 'Array'],
 ]);
 
 ConnectionManager::setConfig('test', [
@@ -136,7 +139,15 @@ ConnectionManager::alias('test', 'default');
 Plugin::getCollection()->add(new CrierPlugin(['path' => $pluginRoot . DS]));
 CrierPlugin::loadConfig();
 
-(new Migrator())->run(['plugin' => 'Crier']);
+// Crowd's tables too when Crowd is installed (dev dependency), for the
+// integration tests; the plugin is loaded only while they run.
+if (class_exists(CrowdPlugin::class)) {
+    Plugin::getCollection()->add(new CrowdPlugin());
+    (new Migrator())->runMany([['plugin' => 'Crier'], ['plugin' => 'Crowd']]);
+    Plugin::getCollection()->remove('Crowd');
+} else {
+    (new Migrator())->run(['plugin' => 'Crier']);
+}
 
 // A plain app table with block content for the behavior tests.
 ConnectionManager::get('test')->execute(

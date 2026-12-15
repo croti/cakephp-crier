@@ -8,6 +8,7 @@ use Cake\Event\EventInterface;
 use Cake\Http\Response;
 use Crier\Model\Entity\Medium;
 use Crier\Model\Table\MediaTable;
+use Croute\Attribute\Nav;
 use Psr\Http\Message\UploadedFileInterface;
 use function Cake\I18n\__d;
 
@@ -15,6 +16,7 @@ use function Cake\I18n\__d;
  * The media library: list, upload, edit the texts, delete. `browse` and
  * `upload` answer the editor's dialog in JSON.
  */
+#[Nav(label: 'Media', icon: 'images', group: 'Blog', menu: 'admin', order: 50, domain: 'crier')]
 class MediaController extends AppController
 {
     protected MediaTable $Media;

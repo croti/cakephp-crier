@@ -4,6 +4,7 @@
  * @var \Crier\Model\Entity\Post $post
  * @var array<int, string> $categories
  * @var array<int, string> $authors
+ * @var string|false|null $authorEmpty
  */
 use Crier\Model\Enum\PostStatus;
 use function Cake\I18n\__d;
@@ -80,7 +81,7 @@ $field = fn(string $name, array $options): string => $this->element('Crier.crier
                 <?= $field('author_id', [
                     'label' => __d('crier', 'Author'),
                     'options' => $authors,
-                    'empty' => __d('crier', '(none)'),
+                    'empty' => $authorEmpty ?? __d('crier', '(none)'),
                 ]) ?>
                 <?= $field('tag_string', [
                     'type' => 'text',

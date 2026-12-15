@@ -112,8 +112,8 @@ return [
         'layout' => null,
         // true if the layout shows the `title` and `actions` view blocks and
         // the breadcrumbs (as Cronyx's admin layout does); otherwise the
-        // pages render their own header.
-        'useBlocks' => false,
+        // pages render their own header. null: true with Cronyx's layout.
+        'useBlocks' => null,
         // Rows per page in the lists.
         'limit' => 25,
     ],
@@ -180,5 +180,28 @@ return [
             'sql' => 'SQL',
             'yaml' => 'YAML',
         ],
+    ],
+
+    // Other plugins of the family. null: used when the plugin is loaded;
+    // false: never used.
+    // - Cronyx: the admin pages take its `admin` layout (with title,
+    //   actions and breadcrumbs) unless `manage.layout` is set.
+    // - Croute: the admin pages appear in automatic menus (#[Nav], menu
+    //   `admin`, group `Blog`); categories, posts and tags become data
+    //   sources for menus (`crier_categories`, `crier_posts`, `crier_tags`).
+    // - Crowd: posts belong to the user who wrote them (#[OwnRecords]):
+    //   roles with `Posts::edit` work on their own posts, `Posts::edit@all`
+    //   on all. `bin/cake crier roles` creates the roles author and editor.
+    'cronyx' => null,
+    'croute' => null,
+    'crowd' => null,
+
+    // User accounts authors can be linked to, so that a signed-in user
+    // writes as their author. `table`: null takes Crowd's users when Crowd
+    // is used; any table works (`'Users'`). `title`: field shown in the
+    // select box; null: the table's display field.
+    'users' => [
+        'table' => null,
+        'title' => null,
     ],
 ];

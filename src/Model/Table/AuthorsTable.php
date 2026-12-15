@@ -76,6 +76,10 @@ class AuthorsTable extends Table
     public function buildRules(RulesChecker $rules): RulesChecker
     {
         $rules->add($rules->isUnique(['slug'], __d('crier', 'This address is taken already.')));
+        $rules->add($rules->isUnique(
+            ['user_id'],
+            ['allowMultipleNulls' => true, 'message' => __d('crier', 'This account has an author already.')],
+        ));
 
         return $rules;
     }
@@ -91,6 +95,39 @@ class AuthorsTable extends Table
     public function afterDelete(EventInterface $event, EntityInterface $entity, ArrayObject $options): void
     {
         $this->Posts->updateAll(['author_id' => null], ['author_id' => $entity->get('id')]);
+    }
+
+    /**
+     * The author a user account writes as.
+     *
+     * @param string|int $userId Account
+     * @return \Crier\Model\Entity\Author|null
+     */
+    public function forUser(string|int $userId): ?Author
+    {
+        /** @var \Crier\Model\Entity\Author|null */
+        return $this->find()->where(['Authors.user_id' => $userId])->first();
+    }
+
+    /**
+     * The author of a user account; a new one with the given name if the
+     * account has none yet.
+     *
+     * @param string|int $userId Account
+     * @param string $name Name of a new author
+     * @return \Crier\Model\Entity\Author|null Null if it could not be saved
+     */
+    public function findOrCreateForUser(string|int $userId, string $name): ?Author
+    {
+        $author = $this->forUser($userId);
+        if ($author !== null) {
+            return $author;
+        }
+        $author = $this->newEntity(['name' => $name, 'active' => true]);
+        $author->user_id = (int)$userId;
+        $saved = $this->save($author);
+
+        return $saved instanceof Author ? $saved : null;
     }
 
     /**

@@ -1,0 +1,139 @@
+<?php
+declare(strict_types=1);
+
+namespace Crier\Integration;
+
+use ArrayAccess;
+use Cake\Core\Configure;
+use Cake\Datasource\EntityInterface;
+use Cake\Http\ServerRequest;
+use Cake\ORM\Locator\LocatorAwareTrait;
+use Cake\ORM\Table;
+use Throwable;
+
+/**
+ * The user accounts of the app (`Crier.users`, by default Crowd's users)
+ * and the signed-in user of a request.
+ */
+class UserAccounts
+{
+    use LocatorAwareTrait;
+
+    /**
+     * The table of the accounts, or null without one.
+     *
+     * @return \Cake\ORM\Table|null
+     */
+    public function table(): ?Table
+    {
+        $name = Configure::read('Crier.users.table');
+        if ($name === false) {
+            return null;
+        }
+        if (!is_string($name) || $name === '') {
+            if (!Plugins::uses(Plugins::CROWD)) {
+                return null;
+            }
+            $name = 'Crowd.Users';
+        }
+
+        try {
+            return $this->fetchTable($name);
+        } catch (Throwable) {
+            return null;
+        }
+    }
+
+    /**
+     * Accounts for a select box: id => name.
+     *
+     * @return array<int|string, string>
+     */
+    public function options(): array
+    {
+        $table = $this->table();
+        if ($table === null) {
+            return [];
+        }
+        $title = $this->titleField($table);
+        $key = $table->getPrimaryKey();
+        $sort = $table->getDisplayField();
+        if (!is_string($key) || !is_string($sort)) {
+            return [];
+        }
+
+        try {
+            /** @var array<int|string, string> */
+            return $table->find('list', keyField: $key, valueField: $title)
+                ->orderBy([$table->aliasField($sort) => 'ASC'])
+                ->toArray();
+        } catch (Throwable) {
+            return [];
+        }
+    }
+
+    /**
+     * Id of the signed-in user, from the `identity` request attribute.
+     *
+     * @param \Cake\Http\ServerRequest $request Request
+     * @return string|int|null
+     */
+    public static function id(ServerRequest $request): string|int|null
+    {
+        $identity = $request->getAttribute('identity');
+        if (is_object($identity) && method_exists($identity, 'getIdentifier')) {
+            $id = $identity->getIdentifier();
+
+            return is_int($id) || (is_string($id) && $id !== '') ? $id : null;
+        }
+
+        return null;
+    }
+
+    /**
+     * Name of the signed-in user for a new author: display name, name,
+     * user name or e-mail address.
+     *
+     * @param \Cake\Http\ServerRequest $request Request
+     * @return string|null
+     */
+    public static function name(ServerRequest $request): ?string
+    {
+        $identity = $request->getAttribute('identity');
+        $data = null;
+        if (is_object($identity) && method_exists($identity, 'getOriginalData')) {
+            $data = $identity->getOriginalData();
+        }
+        foreach (['display_name', 'name', 'username', 'email'] as $field) {
+            $value = null;
+            if ($data instanceof EntityInterface) {
+                $value = $data->get($field);
+            } elseif (is_array($data) || $data instanceof ArrayAccess) {
+                $value = $data[$field] ?? null;
+            }
+            if (is_string($value) && trim($value) !== '') {
+                return mb_substr(trim($value), 0, 100);
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @param \Cake\ORM\Table $table Accounts
+     * @return string
+     */
+    protected function titleField(Table $table): string
+    {
+        $title = Configure::read('Crier.users.title');
+        if (is_string($title) && $title !== '') {
+            return $title;
+        }
+        if ($table->getRegistryAlias() === 'Crowd.Users') {
+            return 'display_name';
+        }
+        $display = $table->getDisplayField();
+
+        return is_string($display) ? $display : 'id';
+    }
+}

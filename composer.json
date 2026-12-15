@@ -2,7 +2,14 @@
     "name": "croti/cakephp-crier",
     "description": "Crier: a blog for CakePHP 5. Posts are built from blocks (text, heading, image, quote, code, ...) that are chained like in a block editor.",
     "type": "cakephp-plugin",
-    "keywords": ["cakephp", "blog", "cms", "block editor", "blocks", "posts"],
+    "keywords": [
+        "cakephp",
+        "blog",
+        "cms",
+        "block editor",
+        "blocks",
+        "posts"
+    ],
     "homepage": "https://github.com/croti/cakephp-crier",
     "support": {
         "issues": "https://github.com/croti/cakephp-crier/issues",
@@ -20,6 +27,9 @@
     "require-dev": {
         "cakephp/cakephp-codesniffer": "^5.0",
         "cakephp/migrations": "^4.5 || ^5.0",
+        "croti/cakephp-cronyx": "dev-main",
+        "croti/cakephp-croute": "dev-main",
+        "croti/cakephp-crowd": "dev-main",
         "phpstan/phpstan": "^2.0",
         "phpunit/phpunit": "^10.5.5 || ^11.1.3"
     },
@@ -31,6 +41,20 @@
         "ext-exif": "Turns phone photos upright in the smaller copies",
         "ext-gd": "Smaller copies of uploaded images for responsive pages"
     },
+    "repositories": [
+        {
+            "type": "vcs",
+            "url": "https://github.com/croti/cakephp-cronyx"
+        },
+        {
+            "type": "vcs",
+            "url": "https://github.com/croti/cakephp-croute"
+        },
+        {
+            "type": "vcs",
+            "url": "https://github.com/croti/cakephp-crowd"
+        }
+    ],
     "autoload": {
         "psr-4": {
             "Crier\\": "src/",

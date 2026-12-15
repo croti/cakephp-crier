@@ -11,11 +11,13 @@ use Crier\Feed\Sitemap;
 use Crier\Model\Entity\Author;
 use Crier\Model\Table\PostsTable;
 use Crier\Routing\BlogUrl;
+use Croute\Attribute\Nav;
 use function Cake\I18n\__d;
 
 /**
  * RSS feed and sitemap of the blog.
  */
+#[Nav(hidden: true)]
 class FeedController extends AppController
 {
     protected PostsTable $Posts;

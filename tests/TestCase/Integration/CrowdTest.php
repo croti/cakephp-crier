@@ -1,0 +1,279 @@
+<?php
+declare(strict_types=1);
+
+namespace Crier\Test\TestCase\Integration;
+
+use Cake\Console\TestSuite\ConsoleIntegrationTestTrait;
+use Cake\Core\Configure;
+use Cake\TestSuite\IntegrationTestTrait;
+use Cake\TestSuite\TestCase;
+use Crier\Integration\CrowdRoles;
+use Crier\Model\Entity\Post;
+use Crier\Model\Table\PostsTable;
+use Crier\Test\TestCase\IntegrationsTrait;
+use Crowd\Model\Entity\User;
+use Crowd\Model\Table\UsersTable;
+
+/**
+ * Crier with Crowd: own posts, the roles author and editor, authors as
+ * users.
+ */
+class CrowdTest extends TestCase
+{
+    use ConsoleIntegrationTestTrait;
+    use IntegrationTestTrait;
+    use IntegrationsTrait;
+
+    /**
+     * @var list<string>
+     */
+    protected array $fixtures = [
+        'plugin.Crier.Authors',
+        'plugin.Crier.Categories',
+        'plugin.Crier.Tags',
+        'plugin.Crier.Posts',
+        'plugin.Crier.PostsTags',
+        'plugin.Crier.Media',
+        'plugin.Crowd.Users',
+        'plugin.Crowd.Roles',
+        'plugin.Crowd.RolesUsers',
+        'plugin.Crowd.Permissions',
+        'plugin.Crowd.Access',
+        'plugin.Crowd.Log',
+        'plugin.Crowd.Tokens',
+    ];
+
+    protected PostsTable $Posts;
+
+    protected UsersTable $Users;
+
+    /**
+     * @return void
+     */
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->loadFamily('Crowd');
+        /** @var \Crier\Model\Table\PostsTable $posts */
+        $posts = $this->getTableLocator()->get('Crier.Posts');
+        $this->Posts = $posts;
+        /** @var \Crowd\Model\Table\UsersTable $users */
+        $users = $this->getTableLocator()->get('Crowd.Users');
+        $this->Users = $users;
+        (new CrowdRoles())->apply();
+        $this->resetFamily();
+    }
+
+    /**
+     * @return void
+     */
+    protected function tearDown(): void
+    {
+        $this->unloadFamily();
+        parent::tearDown();
+    }
+
+    /**
+     * The roles are created once; a second run adds nothing.
+     *
+     * @return void
+     */
+    public function testRoles(): void
+    {
+        $roles = $this->Users->Roles->find()->where(['alias IN' => ['author', 'editor']])->all()->combine('alias', 'name')->toArray();
+        $this->assertSame(['author' => 'Author', 'editor' => 'Editor'], $roles);
+
+        $again = (new CrowdRoles())->apply();
+        $this->assertSame(['created' => false, 'added' => 0], $again['author']);
+        $this->assertSame(['created' => false, 'added' => 0], $again['editor']);
+    }
+
+    /**
+     * `bin/cake crier roles` reports what it did.
+     *
+     * @return void
+     */
+    public function testRolesCommand(): void
+    {
+        $role = $this->Users->Roles->find()->where(['alias' => 'author'])->firstOrFail();
+        $this->getTableLocator()->get('Crowd.Permissions')->deleteAll(['role_id' => $role->id, 'action' => 'upload']);
+
+        $this->exec('crier roles');
+        $this->assertExitSuccess();
+        $this->assertOutputContains('author: exists, 1 permission(s) added.');
+        $this->assertOutputContains('editor: exists, 0 permission(s) added.');
+    }
+
+    /**
+     * Guests are sent to the sign-in page.
+     *
+     * @return void
+     */
+    public function testGuest(): void
+    {
+        $this->get('/admin/blog/posts');
+        $this->assertRedirectContains('/login');
+    }
+
+    /**
+     * An author sees and edits only their own posts, writes as their own
+     * author (created from the account) and may not open the categories.
+     *
+     * @return void
+     */
+    public function testAuthor(): void
+    {
+        $ann = $this->user('ann@example.com', 'Ann Author', 'author');
+        $bob = $this->user('bob@example.com', 'Bob Author', 'author');
+        $own = $this->makePost('Anns Beitrag', $ann);
+        $other = $this->makePost('Bobs Beitrag', $bob);
+
+        $this->session(['Auth' => $ann->id]);
+        $this->get('/admin/blog/posts');
+        $this->assertResponseOk();
+        $this->assertResponseContains('Anns Beitrag');
+        $this->assertResponseNotContains('Bobs Beitrag');
+        // Tabs: only what the role may open.
+        $this->assertResponseContains('/admin/blog/media');
+        $this->assertResponseNotContains('/admin/blog/categories');
+
+        $this->get('/admin/blog/posts/edit/' . $other->id);
+        $this->assertResponseCode(403);
+        $this->get('/admin/blog/categories');
+        $this->assertResponseCode(403);
+
+        $this->get('/admin/blog/posts/edit/' . $own->id);
+        $this->assertResponseOk();
+
+        $this->get('/admin/blog/posts/add');
+        $this->assertResponseOk();
+        $this->assertResponseContains('Ann Author (new author)');
+
+        $this->enableCsrfToken();
+        $this->post('/admin/blog/posts/add', ['title' => 'Neu von Ann', 'status' => 'draft', 'author_id' => '']);
+        $post = $this->Posts->find()->where(['title' => 'Neu von Ann'])->contain(['Authors'])->firstOrFail();
+        $this->assertSame($ann->id, $post->user_id);
+        $this->assertSame('Ann Author', $post->author?->name);
+        $this->assertSame($ann->id, $post->author->user_id);
+
+        // The next post: the same author, chosen already.
+        $this->get('/admin/blog/posts/add');
+        $this->assertResponseNotContains('(new author)');
+        $this->assertResponseContains('<option value="' . $post->author_id . '" selected="selected">Ann Author</option>');
+
+        // Another author cannot be forced in.
+        $erika = $this->Posts->Authors->saveOrFail($this->Posts->Authors->newEntity(['name' => 'Erika']));
+        $this->post('/admin/blog/posts/edit/' . $post->id, ['title' => 'Neu von Ann', 'author_id' => $erika->id]);
+        $this->assertSame($post->author_id, $this->Posts->get($post->id)->author_id);
+
+        $this->post('/admin/blog/posts/delete/' . $other->id);
+        $this->assertResponseCode(403);
+        $this->assertTrue($this->Posts->exists(['id' => $other->id]));
+    }
+
+    /**
+     * An editor works on all posts and chooses any author.
+     *
+     * @return void
+     */
+    public function testEditor(): void
+    {
+        $ann = $this->user('ann@example.com', 'Ann Author', 'author');
+        $eve = $this->user('eve@example.com', 'Eve Editor', 'editor');
+        $erika = $this->Posts->Authors->saveOrFail($this->Posts->Authors->newEntity(['name' => 'Erika']));
+        $other = $this->makePost('Anns Beitrag', $ann);
+
+        $this->session(['Auth' => $eve->id]);
+        $this->get('/admin/blog/posts');
+        $this->assertResponseContains('Anns Beitrag');
+        $this->assertResponseContains('/admin/blog/categories');
+
+        $this->enableCsrfToken();
+        $this->post('/admin/blog/posts/edit/' . $other->id, ['title' => 'Anns Beitrag', 'author_id' => $erika->id]);
+        $this->assertRedirect(['plugin' => 'Crier', 'prefix' => 'Manage', 'controller' => 'Posts', 'action' => 'edit', $other->id]);
+        $this->assertSame($erika->id, $this->Posts->get($other->id)->author_id);
+        $this->assertSame($ann->id, $this->Posts->get($other->id)->user_id);
+
+        // An empty author on a new post: the editor's own.
+        $this->post('/admin/blog/posts/add', ['title' => 'Von Eve', 'author_id' => '']);
+        $post = $this->Posts->find()->where(['title' => 'Von Eve'])->contain(['Authors'])->firstOrFail();
+        $this->assertSame('Eve Editor', $post->author?->name);
+        $this->assertSame($eve->id, $post->user_id);
+    }
+
+    /**
+     * With Crowd's authorization switched off, Crowd only signs people in:
+     * no limits on own posts.
+     *
+     * @return void
+     */
+    public function testWithoutAuthorization(): void
+    {
+        Configure::write('Crowd.authorization', false);
+        $ann = $this->user('ann@example.com', 'Ann Author', 'author');
+        $bob = $this->user('bob@example.com', 'Bob Author', 'author');
+        $other = $this->makePost('Bobs Beitrag', $bob);
+
+        $this->session(['Auth' => $ann->id]);
+        $this->get('/admin/blog/posts');
+        $this->assertResponseOk();
+        $this->assertResponseContains('Bobs Beitrag');
+        $this->assertResponseContains('/admin/blog/categories');
+        $this->get('/admin/blog/posts/edit/' . $other->id);
+        $this->assertResponseOk();
+    }
+
+    /**
+     * Authors can be linked to accounts in their form.
+     *
+     * @return void
+     */
+    public function testAuthorAccount(): void
+    {
+        $eve = $this->user('eve@example.com', 'Eve Editor', 'editor');
+        $ann = $this->user('ann@example.com', 'Ann Author', 'author');
+        $this->session(['Auth' => $eve->id]);
+
+        $this->get('/admin/blog/authors/add');
+        $this->assertResponseContains('name="user_id"');
+        $this->assertResponseContains('>Ann Author</option>');
+
+        $this->enableCsrfToken();
+        $this->post('/admin/blog/authors/add', ['name' => 'Ann', 'user_id' => $ann->id, 'active' => '1']);
+        $author = $this->Posts->Authors->find()->where(['name' => 'Ann'])->firstOrFail();
+        $this->assertSame($ann->id, $author->user_id);
+
+        $this->post('/admin/blog/authors/add', ['name' => 'Ann zwei', 'user_id' => $ann->id]);
+        $this->assertResponseContains('This account has an author already.');
+        $this->post('/admin/blog/authors/add', ['name' => 'Niemand', 'user_id' => 999]);
+        $this->assertResponseContains('Choose one of the options.');
+        $this->assertFalse($this->Posts->Authors->exists(['name' => 'Niemand']));
+    }
+
+    /**
+     * @param string $email E-mail address
+     * @param string $name Name
+     * @param string $role Role alias
+     * @return \Crowd\Model\Entity\User
+     */
+    protected function user(string $email, string $name, string $role): User
+    {
+        $user = $this->Users->newEntity(['email' => $email, 'name' => $name, 'password' => 'Secret-123-xyz']);
+        $user->roles = [$this->Users->Roles->find()->where(['alias' => $role])->firstOrFail()];
+
+        return $this->Users->saveOrFail($user);
+    }
+
+    /**
+     * @param string $title Title
+     * @param \Crowd\Model\Entity\User $user Owner
+     * @return \Crier\Model\Entity\Post
+     */
+    protected function makePost(string $title, User $user): Post
+    {
+        $post = $this->Posts->newEntity(['title' => $title, 'status' => 'draft']);
+        $post->user_id = $user->id;
+
+        return $this->Posts->saveOrFail($post);
+    }
+}

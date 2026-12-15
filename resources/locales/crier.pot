@@ -613,3 +613,33 @@ msgstr ""
 
 msgid "Name or text contains"
 msgstr ""
+
+msgid "{0} (new author)"
+msgstr ""
+
+msgid "Blog categories"
+msgstr ""
+
+msgid "Blog posts"
+msgstr ""
+
+msgid "Blog tags"
+msgstr ""
+
+msgid "Writes blog posts and edits their own."
+msgstr ""
+
+msgid "Editor"
+msgstr ""
+
+msgid "Edits all blog posts, categories, tags, authors and media."
+msgstr ""
+
+msgid "This account has an author already."
+msgstr ""
+
+msgid "User account"
+msgstr ""
+
+msgid "The user writes as this author; new posts of the user get this author."
+msgstr ""

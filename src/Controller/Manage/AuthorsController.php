@@ -4,13 +4,17 @@ declare(strict_types=1);
 namespace Crier\Controller\Manage;
 
 use Cake\Http\Response;
+use Crier\Integration\UserAccounts;
 use Crier\Model\Entity\Author;
 use Crier\Model\Table\AuthorsTable;
+use Croute\Attribute\Nav;
 use function Cake\I18n\__d;
 
 /**
- * Authors: list, create, edit, delete.
+ * Authors: list, create, edit, delete. An author can be linked to a user
+ * account (`Crier.users`), who then writes as this author.
  */
+#[Nav(label: 'Authors', icon: 'person-badge', group: 'Blog', menu: 'admin', order: 40, domain: 'crier')]
 class AuthorsController extends AppController
 {
     protected AuthorsTable $Authors;
@@ -94,8 +98,20 @@ class AuthorsController extends AppController
      */
     protected function form(Author $author): ?Response
     {
+        $accounts = (new UserAccounts())->options();
         if ($this->request->is(['post', 'put', 'patch'])) {
-            $author = $this->Authors->patchEntity($author, (array)$this->request->getData());
+            $data = (array)$this->request->getData();
+            $author = $this->Authors->patchEntity($author, $data);
+            if ($accounts !== [] && array_key_exists('user_id', $data)) {
+                $userId = $data['user_id'];
+                if ($userId === '' || $userId === null) {
+                    $author->user_id = null;
+                } elseif (is_scalar($userId) && array_key_exists((string)$userId, $accounts)) {
+                    $author->user_id = (int)$userId;
+                } else {
+                    $author->setError('user_id', __d('crier', 'Choose one of the options.'));
+                }
+            }
             if ($this->Authors->save($author)) {
                 $this->Flash->success(__d('crier', 'The author "{0}" is saved.', $author->name));
 
@@ -105,6 +121,7 @@ class AuthorsController extends AppController
         }
 
         $this->set('author', $author);
+        $this->set('accounts', $accounts);
         $this->render('form');
 
         return null;

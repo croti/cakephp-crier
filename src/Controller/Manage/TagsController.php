@@ -6,12 +6,14 @@ namespace Crier\Controller\Manage;
 use Cake\Http\Response;
 use Crier\Model\Entity\Tag;
 use Crier\Model\Table\TagsTable;
+use Croute\Attribute\Nav;
 use function Cake\I18n\__d;
 
 /**
  * Tags: list with the number of posts, create, rename, delete. Tags are
  * also created by typing them into a post.
  */
+#[Nav(label: 'Tags', icon: 'tags', group: 'Blog', menu: 'admin', order: 30, domain: 'crier')]
 class TagsController extends AppController
 {
     protected TagsTable $Tags;

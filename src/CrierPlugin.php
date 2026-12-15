@@ -3,11 +3,15 @@ declare(strict_types=1);
 
 namespace Crier;
 
+use Cake\Console\CommandCollection;
 use Cake\Core\BasePlugin;
 use Cake\Core\Configure;
 use Cake\Core\PluginApplicationInterface;
 use Cake\Routing\Route\DashedRoute;
 use Cake\Routing\RouteBuilder;
+use Crier\Command\RolesCommand;
+use Crier\Integration\CrouteSetup;
+use Crier\Integration\Plugins;
 
 /**
  * Crier blog plugin.
@@ -27,7 +31,7 @@ class CrierPlugin extends BasePlugin
     /**
      * @var bool
      */
-    protected bool $consoleEnabled = false;
+    protected bool $consoleEnabled = true;
 
     /**
      * @var bool
@@ -41,6 +45,18 @@ class CrierPlugin extends BasePlugin
     public function bootstrap(PluginApplicationInterface $app): void
     {
         static::loadConfig();
+        if (Plugins::uses(Plugins::CROUTE)) {
+            CrouteSetup::apply();
+        }
+    }
+
+    /**
+     * @param \Cake\Console\CommandCollection $commands Commands
+     * @return \Cake\Console\CommandCollection
+     */
+    public function console(CommandCollection $commands): CommandCollection
+    {
+        return $commands->add('crier roles', RolesCommand::class);
     }
 
     /**

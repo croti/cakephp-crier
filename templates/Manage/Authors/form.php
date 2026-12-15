@@ -2,6 +2,7 @@
 /**
  * @var \Cake\View\View $this
  * @var \Crier\Model\Entity\Author $author
+ * @var array<int|string, string> $accounts
  */
 use function Cake\I18n\__d;
 
@@ -28,6 +29,14 @@ $field = fn(string $name, array $options): string => $this->element('Crier.crier
             'label' => __d('crier', 'Picture'),
             'placeholder' => __d('crier', 'https://… or /…'),
         ]) ?>
+        <?php if (!empty($accounts)) : ?>
+            <?= $field('user_id', [
+                'label' => __d('crier', 'User account'),
+                'options' => $accounts,
+                'empty' => __d('crier', '(none)'),
+                'help' => __d('crier', 'The user writes as this author; new posts of the user get this author.'),
+            ]) ?>
+        <?php endif; ?>
         <?= $field('active', [
             'type' => 'checkbox',
             'label' => __d('crier', 'Active: can be chosen for posts'),

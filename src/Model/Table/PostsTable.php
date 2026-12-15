@@ -268,13 +268,14 @@ class PostsTable extends Table
     /**
      * Number of posts per state.
      *
+     * @param array<array-key, mixed> $conditions Only posts matching these
      * @return array<string, int> state ⇒ count
      */
-    public function stateCounts(): array
+    public function stateCounts(array $conditions = []): array
     {
         $counts = [];
         foreach ([Post::STATE_DRAFT, Post::STATE_SCHEDULED, Post::STATE_PUBLISHED] as $state) {
-            $counts[$state] = $this->find('inState', state: $state)->count();
+            $counts[$state] = $this->find('inState', state: $state)->where($conditions)->count();
         }
 
         return $counts;

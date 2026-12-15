@@ -615,3 +615,33 @@ msgstr "JPG, PNG, GIF oder WebP, jeweils höchstens {0}."
 
 msgid "Name or text contains"
 msgstr "Name oder Text enthält"
+
+msgid "{0} (new author)"
+msgstr "{0} (neuer Autor)"
+
+msgid "Blog categories"
+msgstr "Blog-Kategorien"
+
+msgid "Blog posts"
+msgstr "Blog-Beiträge"
+
+msgid "Blog tags"
+msgstr "Blog-Schlagwörter"
+
+msgid "Writes blog posts and edits their own."
+msgstr "Schreibt Blogbeiträge und bearbeitet die eigenen."
+
+msgid "Editor"
+msgstr "Redakteur"
+
+msgid "Edits all blog posts, categories, tags, authors and media."
+msgstr "Bearbeitet alle Blogbeiträge, Kategorien, Schlagwörter, Autoren und Medien."
+
+msgid "This account has an author already."
+msgstr "Zu diesem Konto gibt es schon einen Autor."
+
+msgid "User account"
+msgstr "Benutzerkonto"
+
+msgid "The user writes as this author; new posts of the user get this author."
+msgstr "Der Benutzer schreibt als dieser Autor; seine neuen Beiträge bekommen diesen Autor."

@@ -6,11 +6,13 @@ namespace Crier\Controller\Manage;
 use Cake\Http\Response;
 use Crier\Model\Entity\Category;
 use Crier\Model\Table\CategoriesTable;
+use Croute\Attribute\Nav;
 use function Cake\I18n\__d;
 
 /**
  * Categories: tree, create, edit, move, delete.
  */
+#[Nav(label: 'Categories', icon: 'folder', group: 'Blog', menu: 'admin', order: 20, domain: 'crier')]
 class CategoriesController extends AppController
 {
     protected CategoriesTable $Categories;

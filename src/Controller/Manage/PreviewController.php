@@ -7,13 +7,22 @@ use Cake\Core\Configure;
 use Cake\Event\EventInterface;
 use Cake\Utility\Hash;
 use Crier\Block\BlockList;
+use Croute\Attribute\Nav;
 
 /**
  * Preview of unsaved blocks: the editor's preview button posts the whole
  * form here, into a new tab. Nothing is saved.
  */
+#[Nav(hidden: true)]
 class PreviewController extends AppController
 {
+    /**
+     * The preview shows the blog's look, not the admin area.
+     *
+     * @var bool
+     */
+    protected bool $adminLayout = false;
+
     /**
      * The form posted here belongs to another action: its form protection
      * token cannot match.
