@@ -16,8 +16,12 @@ Crier works on its own. With [Cronyx](https://github.com/croti/cakephp-cronyx), 
 ```bash
 composer require croti/cakephp-crier
 bin/cake plugin load Crier
-bin/cake migrations migrate -p Crier
+bin/cake crier install
 ```
+
+`bin/cake crier install` asks for the addresses of the blog and its admin pages and their routing prefix, then runs the migrations, creates the media folder and, with Crowd, the roles author and editor (`crier roles`). It is the same as `bin/cake migrations migrate -p Crier` plus those steps and writes them to `config/crier.php` of your app, which the plugin reads by itself (`config/app.php` still wins over it). Options answer the questions (`bin/cake crier install --help`); `--yes` asks nothing and keeps the current values. Run it again at any time, e.g. after an update.
+
+With Crowd, run `bin/cake crowd install` first.
 
 The migrations create `crier_posts` (with `user_id`, the account a post belongs to, and `comments_open`), `crier_comments`, `crier_revisions`, `crier_categories`, `crier_tags`, `crier_posts_tags`, `crier_authors` and `crier_media`. The block editor and the `Blocks` behavior work without them, on your own tables.
 

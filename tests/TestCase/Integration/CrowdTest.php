@@ -9,6 +9,7 @@ use Cake\TestSuite\IntegrationTestTrait;
 use Cake\TestSuite\TestCase;
 use Crier\Comment\SpamGuard;
 use Crier\CrierPlugin;
+use Crier\Install\AppConfigFile;
 use Crier\Integration\CrowdRoles;
 use Crier\Model\Entity\Post;
 use Crier\Model\Enum\CommentStatus;
@@ -214,6 +215,43 @@ class CrowdTest extends TestCase
         $this->assertResponseCode(403);
         $this->get('/admin/blog/categories');
         $this->assertResponseCode(403);
+    }
+
+    /**
+     * `crier install` with Crowd: the roles get the new prefix.
+     *
+     * @return void
+     */
+    public function testInstallWithPrefix(): void
+    {
+        $dir = TMP . 'crier-install-crowd' . DS;
+        if (!is_dir($dir)) {
+            mkdir($dir, 0775, true);
+        }
+        AppConfigFile::$directory = $dir;
+        AppConfigFile::$appDirectory = $dir;
+        Configure::write('Crier.media.path', $dir . 'media');
+        try {
+            $this->exec('crier install --yes --skip-migrations --prefix Admin');
+        } finally {
+            AppConfigFile::$directory = null;
+            AppConfigFile::$appDirectory = null;
+            if (is_file($dir . 'crier.php')) {
+                unlink($dir . 'crier.php');
+            }
+            if (is_dir($dir . 'media')) {
+                rmdir($dir . 'media');
+            }
+        }
+
+        $this->assertExitSuccess();
+        $this->assertErrorContains('The prefix changed from Manage to Admin');
+        $this->assertOutputContains('author: exists');
+        $this->assertSame('Admin', Configure::read('Crowd.discovery.prefixes.Crier.Manage'));
+        $permissions = $this->getTableLocator()->get('Crowd.Permissions')->find()
+            ->where(['resource' => 'Crier.Admin/Posts'])->count();
+        // author: seven actions, editor: all (*).
+        $this->assertSame(8, $permissions);
     }
 
     /**

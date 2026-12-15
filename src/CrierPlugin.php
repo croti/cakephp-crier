@@ -11,8 +11,10 @@ use Cake\Core\PluginApplicationInterface;
 use Cake\Routing\Route\DashedRoute;
 use Cake\Routing\RouteBuilder;
 use Cake\Utility\Inflector;
+use Crier\Command\InstallCommand;
 use Crier\Command\RevisionsPruneCommand;
 use Crier\Command\RolesCommand;
+use Crier\Install\AppConfigFile;
 use Crier\Integration\CrouteSetup;
 use Crier\Integration\Plugins;
 
@@ -180,6 +182,7 @@ class CrierPlugin extends BasePlugin
     public function console(CommandCollection $commands): CommandCollection
     {
         return $commands
+            ->add('crier install', InstallCommand::class)
             ->add('crier roles', RolesCommand::class)
             ->add('crier revisions prune', RevisionsPruneCommand::class);
     }
@@ -278,6 +281,7 @@ class CrierPlugin extends BasePlugin
     {
         /** @var array<string, mixed> $defaults */
         $defaults = require dirname(__DIR__) . DIRECTORY_SEPARATOR . 'config' . DIRECTORY_SEPARATOR . 'crier.php';
+        $defaults = static::merge($defaults, AppConfigFile::read());
         Configure::write('Crier', static::merge($defaults, (array)Configure::read('Crier', [])));
     }
 
