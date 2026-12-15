@@ -432,3 +432,60 @@ msgstr "Keine Schlagwörter gefunden."
 
 msgid "There are no tags yet."
 msgstr "Es gibt noch keine Schlagwörter."
+
+msgid "This post does not exist."
+msgstr "Diesen Beitrag gibt es nicht."
+
+msgid "This category does not exist."
+msgstr "Diese Kategorie gibt es nicht."
+
+msgid "This tag does not exist."
+msgstr "Dieses Schlagwort gibt es nicht."
+
+msgid "Tag: {0}"
+msgstr "Schlagwort: {0}"
+
+msgid "This author does not exist."
+msgstr "Diesen Autor gibt es nicht."
+
+msgid "Archive {0}"
+msgstr "Archiv {0}"
+
+msgid "There are no posts here yet."
+msgstr "Hier gibt es noch keine Beiträge."
+
+msgid "More posts"
+msgstr "Weitere Beiträge"
+
+msgid "Older post"
+msgstr "Älterer Beitrag"
+
+msgid "Newer post"
+msgstr "Neuerer Beitrag"
+
+msgid "by {0}"
+msgstr "von {0}"
+
+msgid "in {0}"
+msgstr "in {0}"
+
+msgid "← Older posts"
+msgstr "← Ältere Beiträge"
+
+msgid "Page {0} of {1}"
+msgstr "Seite {0} von {1}"
+
+msgid "Newer posts →"
+msgstr "Neuere Beiträge →"
+
+msgid "Archive"
+msgstr "Archiv"
+
+msgid "Read more"
+msgstr "Weiterlesen"
+
+msgid "View on the blog"
+msgstr "Im Blog ansehen"
+
+msgid "View"
+msgstr "Ansehen"

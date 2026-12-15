@@ -42,7 +42,7 @@ class AppController extends BaseController
         if (is_string($layout) && $layout !== '') {
             $this->viewBuilder()->setLayout($layout);
         }
-        $this->viewBuilder()->addHelper('Crier.BlockEditor');
+        $this->viewBuilder()->addHelper('Crier.BlockEditor')->addHelper('Crier.Crier');
         $this->set('crierUseBlocks', (bool)Configure::read('Crier.manage.useBlocks'));
     }
 

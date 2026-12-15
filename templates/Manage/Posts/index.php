@@ -134,6 +134,13 @@ $filtered = $query !== [];
                                 : '<span class="text-body-secondary">–</span>' ?>
                         </td>
                         <td class="text-end text-nowrap">
+                            <?php $public = $post->isVisible() ? $this->Crier->postUrl($post) : null; ?>
+                            <?php if ($public !== null) : ?>
+                                <?= $this->Html->link(__d('crier', 'View'), $public, [
+                                    'class' => 'btn btn-sm btn-outline-secondary',
+                                    'target' => '_blank',
+                                ]) ?>
+                            <?php endif; ?>
                             <?= $this->Html->link(__d('crier', 'Edit'), ['action' => 'edit', $post->id], ['class' => 'btn btn-sm btn-outline-secondary']) ?>
                             <?= $this->Form->postLink(
                                 __d('crier', 'Delete'),

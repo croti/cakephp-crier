@@ -77,6 +77,32 @@ return [
         'schemes' => ['http', 'https', 'mailto', 'tel'],
     ],
 
+    // The public blog.
+    'blog' => [
+        // URL path of the blog: '/blog', '/news', '/' (the site root: your
+        // app's own routes come first). false: no routes, connect your own.
+        'path' => '/blog',
+        // Name of the blog: heading of the overview, title of the feed.
+        // null: "Blog" in the current language.
+        'title' => null,
+        // A sentence about the blog, for the feed and search engines.
+        'description' => '',
+        // Layout of the blog pages; null keeps the app's default.
+        'layout' => null,
+        // Posts per page.
+        'limit' => 10,
+        // Show categories, archive and tags beside the lists.
+        'sidebar' => true,
+        // Add Crier's stylesheet for posts and blocks to the `css` view block.
+        'assets' => true,
+        // RSS feed: number of posts; whether items carry the whole post or
+        // only the teaser.
+        'feed' => [
+            'limit' => 20,
+            'fullText' => true,
+        ],
+    ],
+
     // Admin area: path of its routes (any area or none, e.g. '/blog-admin');
     // false: no routes. The controllers use the plugin's own `Manage`
     // prefix and extend your App\Controller\AppController: protect the path.

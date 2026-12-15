@@ -61,6 +61,12 @@ $field = fn(string $name, array $options): string => $this->element('Crier.crier
                     <?= $this->Form->button(__d('crier', 'Save'), ['class' => 'btn btn-primary']) ?>
                     <?= $this->Html->link(__d('crier', 'Back to the list'), ['action' => 'index'], ['class' => 'btn btn-link']) ?>
                 </div>
+                <?php $public = !$post->isNew() && !$post->isDirty() && $post->isVisible() ? $this->Crier->postUrl($post) : null; ?>
+                <?php if ($public !== null) : ?>
+                    <p class="small mt-3 mb-0">
+                        <?= $this->Html->link(__d('crier', 'View on the blog'), $public, ['target' => '_blank']) ?>
+                    </p>
+                <?php endif; ?>
             </div>
         </div>
         <div class="card mb-4">

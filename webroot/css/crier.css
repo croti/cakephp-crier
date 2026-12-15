@@ -1,0 +1,434 @@
+/*
+ * Crier: blog pages and blocks. Uses Bootstrap 5's CSS variables when
+ * Bootstrap is loaded (light and dark), with fallbacks of its own.
+ * Every rule is scoped to .crier-blog, so the site's styles stay as they are.
+ */
+.crier-blog {
+    --crier-text: var(--bs-body-color, #212529);
+    --crier-muted: var(--bs-secondary-color, #6c757d);
+    --crier-border: var(--bs-border-color, #dee2e6);
+    --crier-surface: var(--bs-tertiary-bg, #f8f9fa);
+    --crier-link: var(--bs-link-color, #0d6efd);
+    --crier-primary: var(--bs-primary, #0d6efd);
+    --crier-radius: var(--bs-border-radius, .375rem);
+    --crier-measure: 44rem;
+    color: var(--crier-text);
+    line-height: 1.6;
+}
+
+.crier-blog img {
+    max-width: 100%;
+    height: auto;
+}
+
+.crier-visually-hidden {
+    position: absolute !important;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+}
+
+/* Lists with the sidebar beside them. */
+.crier-with-sidebar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 15rem;
+    gap: 3rem;
+    align-items: start;
+}
+
+@media (max-width: 767.98px) {
+    .crier-with-sidebar {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2rem;
+    }
+}
+
+.crier-kicker {
+    margin: 0 0 .25rem;
+    font-size: .875rem;
+    color: var(--crier-muted);
+}
+
+.crier-kicker a {
+    color: inherit;
+}
+
+.crier-list-header {
+    margin-bottom: 2rem;
+}
+
+.crier-list-title,
+.crier-post-title {
+    margin: 0 0 .5rem;
+    font-size: clamp(1.75rem, 1.4rem + 1.5vw, 2.5rem);
+    line-height: 1.2;
+}
+
+.crier-list-description {
+    max-width: var(--crier-measure);
+    color: var(--crier-muted);
+}
+
+.crier-subcategories,
+.crier-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.crier-subcategories a,
+.crier-tags a {
+    display: inline-block;
+    padding: .125rem .625rem;
+    border: 1px solid var(--crier-border);
+    border-radius: 2rem;
+    font-size: .875rem;
+    text-decoration: none;
+}
+
+.crier-count {
+    color: var(--crier-muted);
+    font-size: .8125rem;
+}
+
+/* Post lists. */
+.crier-posts {
+    display: grid;
+    gap: 2rem;
+}
+
+.crier-teaser {
+    display: grid;
+    grid-template-columns: 12rem minmax(0, 1fr);
+    gap: 1.25rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--crier-border);
+}
+
+.crier-teaser:not(:has(.crier-teaser-image)) {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+@media (max-width: 575.98px) {
+    .crier-teaser {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.crier-teaser-image img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: var(--crier-radius);
+}
+
+.crier-teaser-title {
+    margin: 0 0 .25rem;
+    font-size: 1.375rem;
+    line-height: 1.3;
+}
+
+.crier-teaser-title a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.crier-teaser-title a:hover,
+.crier-teaser-title a:focus-visible {
+    color: var(--crier-link);
+    text-decoration: underline;
+}
+
+.crier-teaser-text {
+    margin: .5rem 0;
+}
+
+.crier-more {
+    margin: 0;
+    font-size: .9375rem;
+}
+
+.crier-meta {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: .375rem;
+    margin: 0;
+    font-size: .875rem;
+    color: var(--crier-muted);
+}
+
+.crier-meta a {
+    color: inherit;
+}
+
+.crier-empty {
+    color: var(--crier-muted);
+}
+
+.crier-pagination,
+.crier-neighbours {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 2.5rem;
+}
+
+.crier-page-of {
+    color: var(--crier-muted);
+    font-size: .875rem;
+}
+
+.crier-newer {
+    margin-left: auto;
+    text-align: right;
+}
+
+/* Sidebar. */
+.crier-sidebar-section + .crier-sidebar-section {
+    margin-top: 2rem;
+}
+
+.crier-sidebar-title {
+    margin: 0 0 .5rem;
+    font-size: .8125rem;
+    font-weight: 600;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: var(--crier-muted);
+}
+
+.crier-sidebar-list,
+.crier-sidebar-list ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.crier-sidebar-list li {
+    padding: .125rem 0;
+}
+
+.crier-sidebar-list ul {
+    padding-left: 1rem;
+}
+
+.crier-sidebar-list .crier-depth-1 { padding-left: 1rem; }
+.crier-sidebar-list .crier-depth-2 { padding-left: 2rem; }
+.crier-sidebar-list .crier-depth-3 { padding-left: 3rem; }
+
+.crier-sidebar a {
+    text-decoration: none;
+}
+
+.crier-sidebar a[aria-current="page"] {
+    font-weight: 600;
+    color: var(--crier-text);
+}
+
+/* One post. */
+.crier-post {
+    max-width: var(--crier-measure);
+    margin: 0 auto;
+}
+
+.crier-post-header {
+    margin-bottom: 1.5rem;
+}
+
+.crier-lead {
+    margin: 1rem 0 0;
+    font-size: 1.1875rem;
+    color: var(--crier-muted);
+}
+
+.crier-cover {
+    margin: 0 0 2rem;
+}
+
+.crier-cover img {
+    display: block;
+    width: 100%;
+    border-radius: var(--crier-radius);
+}
+
+.crier-post-body > * {
+    margin-top: 0;
+    margin-bottom: 1.25rem;
+}
+
+.crier-post-body h2,
+.crier-post-body h3,
+.crier-post-body h4 {
+    margin-top: 2rem;
+    margin-bottom: .75rem;
+    line-height: 1.3;
+    scroll-margin-top: 1rem;
+}
+
+.crier-post .crier-tags {
+    margin-top: 2rem;
+}
+
+.crier-author-box {
+    display: flex;
+    gap: 1rem;
+    margin-top: 2.5rem;
+    padding: 1.25rem;
+    background: var(--bs-body-bg, #fff);
+    border: 1px solid var(--crier-border);
+    border-radius: var(--crier-radius);
+}
+
+.crier-blog .crier-avatar {
+    flex: none;
+    width: 4rem;
+    height: 4rem;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.crier-author-name {
+    margin: 0 0 .25rem;
+    font-weight: 600;
+}
+
+.crier-author-bio {
+    margin: 0;
+    color: var(--crier-muted);
+}
+
+.crier-neighbours {
+    align-items: stretch;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--crier-border);
+}
+
+.crier-neighbours a {
+    display: flex;
+    flex-direction: column;
+    max-width: 48%;
+    text-decoration: none;
+}
+
+.crier-neighbour-label {
+    font-size: .8125rem;
+    color: var(--crier-muted);
+}
+
+/* Blocks. */
+.crier-blog .crier-image {
+    margin-left: 0;
+    margin-right: 0;
+}
+
+.crier-blog .crier-image img {
+    display: block;
+    width: 100%;
+    border-radius: var(--crier-radius);
+}
+
+@media (min-width: 992px) {
+    .crier-blog .crier-image-wide {
+        margin-left: -4rem;
+        margin-right: -4rem;
+    }
+
+    .crier-blog .crier-image-full {
+        width: min(100vw - 2rem, 72rem);
+        margin-left: 50%;
+        transform: translateX(-50%);
+    }
+}
+
+.crier-blog figcaption {
+    margin-top: .5rem;
+    font-size: .875rem;
+    color: var(--crier-muted);
+}
+
+.crier-blog .crier-quote {
+    margin-left: 0;
+    margin-right: 0;
+    padding-left: 1.25rem;
+    border-left: 4px solid var(--crier-primary);
+}
+
+.crier-blog .crier-quote blockquote {
+    margin: 0;
+    font-size: 1.1875rem;
+    font-style: italic;
+}
+
+.crier-blog .crier-quote blockquote p {
+    margin: 0;
+}
+
+.crier-blog .crier-notice {
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--bs-info-border-subtle, #9eeaf9);
+    border-left-width: 4px;
+    border-radius: var(--crier-radius);
+    background: var(--bs-info-bg-subtle, #cff4fc);
+    color: var(--bs-info-text-emphasis, #055160);
+}
+
+.crier-blog .crier-notice-tip {
+    border-color: var(--bs-success-border-subtle, #a3cfbb);
+    background: var(--bs-success-bg-subtle, #d1e7dd);
+    color: var(--bs-success-text-emphasis, #0a3622);
+}
+
+.crier-blog .crier-notice-warning {
+    border-color: var(--bs-warning-border-subtle, #ffe69c);
+    background: var(--bs-warning-bg-subtle, #fff3cd);
+    color: var(--bs-warning-text-emphasis, #664d03);
+}
+
+.crier-blog .crier-notice > :last-child {
+    margin-bottom: 0;
+}
+
+.crier-blog .crier-notice-title {
+    margin-bottom: .25rem;
+}
+
+.crier-blog .crier-code {
+    padding: 1rem 1.25rem;
+    overflow-x: auto;
+    background: var(--crier-surface);
+    border: 1px solid var(--crier-border);
+    border-radius: var(--crier-radius);
+    font-size: .875rem;
+    line-height: 1.5;
+}
+
+.crier-blog .crier-button a {
+    display: inline-block;
+    padding: .5rem 1.25rem;
+    border: 1px solid var(--crier-primary);
+    border-radius: var(--crier-radius);
+    background: var(--crier-primary);
+    color: #fff;
+    text-decoration: none;
+}
+
+.crier-blog .crier-button a.crier-button-secondary {
+    background: transparent;
+    color: var(--crier-primary);
+}
+
+.crier-blog .crier-divider {
+    margin: 2.5rem auto;
+    width: 6rem;
+    border: 0;
+    border-top: 2px solid var(--crier-border);
+    opacity: 1;
+}

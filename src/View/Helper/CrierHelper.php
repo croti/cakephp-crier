@@ -3,14 +3,25 @@ declare(strict_types=1);
 
 namespace Crier\View\Helper;
 
+use Cake\Core\Configure;
+use Cake\I18n\DateTime;
+use Cake\Routing\Router;
 use Cake\View\Helper;
 use Crier\Block\BlockList;
 use Crier\Block\BlockRegistry;
+use Crier\Model\Entity\Author;
+use Crier\Model\Entity\Category;
+use Crier\Model\Entity\Post;
+use Crier\Model\Entity\Tag;
+use Crier\Routing\BlogUrl;
+use IntlDateFormatter;
 
 /**
- * Blog output; for now: renders stored blocks.
+ * Blog output: stored blocks, links to the blog pages, short texts and the
+ * tags for search engines.
  *
  *     echo $this->Crier->blocks($post->blocks);
+ *     echo $this->Html->link($post->title, $this->Crier->postUrl($post));
  *
  * (Not called `Blocks`: a view's `$this->Blocks` holds its view blocks.)
  *
@@ -21,10 +32,21 @@ use Crier\Block\BlockRegistry;
  *
  * Blocks are rendered as stored: they were cleaned when saved.
  *
+ * @property \Cake\View\Helper\HtmlHelper $Html
  * @extends \Cake\View\Helper<\Cake\View\View>
  */
 class CrierHelper extends Helper
 {
+    /**
+     * @var array<string>
+     */
+    protected array $helpers = ['Html'];
+
+    /**
+     * Whether the stylesheet was added.
+     */
+    protected bool $assetsAdded = false;
+
     /**
      * @var array<string, mixed>
      */
@@ -87,6 +109,198 @@ class CrierHelper extends Helper
         $list = new BlockList($this->registry());
 
         return $list->text($list->normalize($blocks));
+    }
+
+    /**
+     * @param \Crier\Model\Entity\Post $post Post
+     * @param bool $full With scheme and host
+     * @return string|null Null when the blog has no routes
+     */
+    public function postUrl(Post $post, bool $full = false): ?string
+    {
+        return BlogUrl::post($post, $full);
+    }
+
+    /**
+     * @param \Crier\Model\Entity\Category $category Category
+     * @return string|null
+     */
+    public function categoryUrl(Category $category): ?string
+    {
+        return BlogUrl::category($category);
+    }
+
+    /**
+     * The post's category, if it is shown on the blog. The blog pages set
+     * `crierVisibleCategories`; elsewhere every category counts as shown.
+     *
+     * @param \Crier\Model\Entity\Post $post Post with its category
+     * @return \Crier\Model\Entity\Category|null
+     */
+    public function visibleCategory(Post $post): ?Category
+    {
+        $category = $post->category;
+        if ($category === null) {
+            return null;
+        }
+        $visible = $this->getView()->get('crierVisibleCategories');
+
+        return !is_array($visible) || in_array($category->id, $visible, true) ? $category : null;
+    }
+
+    /**
+     * @param \Crier\Model\Entity\Tag $tag Tag
+     * @return string|null
+     */
+    public function tagUrl(Tag $tag): ?string
+    {
+        return BlogUrl::tag($tag);
+    }
+
+    /**
+     * @param \Crier\Model\Entity\Author $author Author
+     * @return string|null
+     */
+    public function authorUrl(Author $author): ?string
+    {
+        return BlogUrl::author($author);
+    }
+
+    /**
+     * @param int $year Year
+     * @param int|null $month Month, or null for the year
+     * @return string|null
+     */
+    public function archiveUrl(int $year, ?int $month = null): ?string
+    {
+        return BlogUrl::archive($year, $month);
+    }
+
+    /**
+     * @return string|null
+     */
+    public function indexUrl(): ?string
+    {
+        return BlogUrl::index();
+    }
+
+    /**
+     * @return string|null
+     */
+    public function feedUrl(): ?string
+    {
+        return BlogUrl::feed();
+    }
+
+    /**
+     * A short description: the meta description, else the teaser, else the
+     * start of the text.
+     *
+     * @param \Crier\Model\Entity\Post $post Post
+     * @param int $length Longest length of the start of the text
+     * @return string
+     */
+    public function summary(Post $post, int $length = 160): string
+    {
+        foreach ([$post->meta_description, $post->teaser] as $text) {
+            if (is_string($text) && trim($text) !== '') {
+                return trim($text);
+            }
+        }
+        $text = trim((string)preg_replace('/\s+/u', ' ', (string)$post->body_text));
+
+        return mb_strlen($text) > $length ? rtrim(mb_substr($text, 0, $length - 1)) . '…' : $text;
+    }
+
+    /**
+     * A date as words in the current language, e.g. "15. Dezember 2026".
+     *
+     * @param \Cake\I18n\DateTime|null $date Date
+     * @return string
+     */
+    public function date(?DateTime $date): string
+    {
+        return $date === null ? '' : (string)$date->i18nFormat([IntlDateFormatter::LONG, IntlDateFormatter::NONE]);
+    }
+
+    /**
+     * Add Crier's stylesheet to the `css` view block, once, unless
+     * `Crier.blog.assets` is off.
+     *
+     * @return void
+     */
+    public function assets(): void
+    {
+        if ($this->assetsAdded || !Configure::read('Crier.blog.assets')) {
+            return;
+        }
+        $this->assetsAdded = true;
+        $this->Html->css('Crier.crier', ['block' => true]);
+    }
+
+    /**
+     * Tags for search engines and sharing, in the `meta` view block:
+     * description, canonical address, Open Graph, and the post as
+     * schema.org BlogPosting.
+     *
+     * @param \Crier\Model\Entity\Post $post Post
+     * @return void
+     */
+    public function seo(Post $post): void
+    {
+        $description = $this->summary($post);
+        $url = $this->postUrl($post, true);
+        $image = $post->cover_image !== null && $post->cover_image !== ''
+            ? $this->absolute($post->cover_image)
+            : null;
+
+        $meta = fn(array $attributes) => $this->Html->meta($attributes, null, ['block' => true]);
+        if ($description !== '') {
+            $meta(['name' => 'description', 'content' => $description]);
+        }
+        if ($url !== null) {
+            $meta(['link' => $url, 'rel' => 'canonical']);
+        }
+        $meta(['property' => 'og:type', 'content' => 'article']);
+        $meta(['property' => 'og:title', 'content' => $post->title]);
+        if ($description !== '') {
+            $meta(['property' => 'og:description', 'content' => $description]);
+        }
+        if ($url !== null) {
+            $meta(['property' => 'og:url', 'content' => $url]);
+        }
+        if ($image !== null) {
+            $meta(['property' => 'og:image', 'content' => $image]);
+        }
+        if ($post->published !== null) {
+            $meta(['property' => 'article:published_time', 'content' => $post->published->format(DATE_ATOM)]);
+        }
+
+        $data = array_filter([
+            '@context' => 'https://schema.org',
+            '@type' => 'BlogPosting',
+            'headline' => $post->title,
+            'description' => $description !== '' ? $description : null,
+            'url' => $url,
+            'mainEntityOfPage' => $url,
+            'image' => $image,
+            'datePublished' => $post->published?->format(DATE_ATOM),
+            'dateModified' => ($post->modified ?? $post->published)?->format(DATE_ATOM),
+            'author' => $post->author ? ['@type' => 'Person', 'name' => $post->author->name] : null,
+        ], fn($value) => $value !== null);
+        $json = json_encode($data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP);
+        $this->getView()->append('meta', '<script type="application/ld+json">' . $json . '</script>');
+    }
+
+    /**
+     * A full address for a path or address.
+     *
+     * @param string $url Path or address
+     * @return string
+     */
+    protected function absolute(string $url): string
+    {
+        return preg_match('#^[a-z][a-z0-9+.-]*:#i', $url) ? $url : Router::url($url, true);
     }
 
     /**

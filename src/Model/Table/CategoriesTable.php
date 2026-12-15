@@ -147,6 +147,60 @@ class CategoriesTable extends Table
     }
 
     /**
+     * Categories shown on the blog, in tree order with their depth: active
+     * ones whose parents are all active.
+     *
+     * @return list<array{category: \Crier\Model\Entity\Category, depth: int}>
+     */
+    public function visibleTree(): array
+    {
+        $tree = [];
+        $open = [];
+        $hiddenUntil = null;
+        foreach ($this->find()->orderBy(['Categories.lft' => 'ASC'])->all() as $category) {
+            while ($open !== [] && end($open) < $category->lft) {
+                array_pop($open);
+            }
+            $depth = count($open);
+            $open[] = $category->rght;
+            if ($hiddenUntil !== null && $category->lft < $hiddenUntil) {
+                continue;
+            }
+            $hiddenUntil = null;
+            if (!$category->active) {
+                $hiddenUntil = $category->rght;
+                continue;
+            }
+            $tree[] = ['category' => $category, 'depth' => $depth];
+        }
+
+        return $tree;
+    }
+
+    /**
+     * An active category whose parents are all active, by its slug.
+     *
+     * @param string $slug Slug
+     * @return \Crier\Model\Entity\Category|null
+     */
+    public function findVisibleBySlug(string $slug): ?Category
+    {
+        $category = $this->find()->where(['Categories.slug' => $slug])->first();
+        if (!$category instanceof Category) {
+            return null;
+        }
+        $hidden = $this->find()
+            ->where([
+                'Categories.lft <=' => $category->lft,
+                'Categories.rght >=' => $category->rght,
+                'Categories.active' => false,
+            ])
+            ->count();
+
+        return $hidden === 0 ? $category : null;
+    }
+
+    /**
      * Whether the chosen parent is the category itself or lies below it.
      *
      * @param \Cake\Datasource\EntityInterface $category Category

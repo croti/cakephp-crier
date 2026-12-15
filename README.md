@@ -2,7 +2,7 @@
 
 A blog for CakePHP 5. Posts are built from blocks (text, heading, image, quote, notice, code, button, divider) that are chained one after another, as in a block editor.
 
-> **Status: in development.** This version holds the block foundation (block types, the HTML filter, a behavior that gives any table block content, a helper that renders it), the block editor with a preview and the admin for posts, categories, tags and authors. The public blog pages, feeds and media follow.
+> **Status: in development.** This version holds the block foundation (block types, the HTML filter, a behavior that gives any table block content, a helper that renders it), the block editor with a preview, the admin for posts, categories, tags and authors, and the public blog with RSS feed and sitemap. Media uploads follow.
 
 Crier works on its own. With [Cronyx](https://github.com/croti/cakephp-cronyx), [Croute](https://github.com/croti/cakephp-croute) or [Crowd](https://github.com/croti/cakephp-crowd) loaded it will use them (theme, menus, users and rights).
 
@@ -21,11 +21,56 @@ bin/cake migrations migrate -p Crier
 
 The migration creates `crier_posts`, `crier_categories`, `crier_tags`, `crier_posts_tags` and `crier_authors`. The block editor and the `Blocks` behavior work without them, on your own tables.
 
+## The blog
+
+The blog is at `/blog` (`Crier.blog.path`):
+
+| Address | Page |
+|---|---|
+| `/blog` | newest posts |
+| `/blog/{slug}` | a post |
+| `/blog/category/{slug}` | posts of a category and its subcategories |
+| `/blog/tag/{slug}`, `/blog/author/{slug}` | posts with a tag, of an author |
+| `/blog/archive/2026`, `/blog/archive/2026/12` | posts of a year, a month |
+| `/blog/feed` | RSS 2.0 with the newest posts, whole or teaser only |
+| `/blog/sitemap.xml` | the blog's pages for search engines |
+
+Only published posts whose date has come are shown; drafts and scheduled posts give a 404. Hidden categories (and those below them) have no page and are left out of lists and links; their posts stay visible.
+
+A post page carries a meta description (the description for search engines, else the teaser, else the start of the text), a canonical link, Open Graph tags and the post as schema.org `BlogPosting`. Lists link the feed for autodiscovery.
+
+```php
+'Crier' => ['blog' => [
+    'path' => '/blog',     // '/news', or '/' for the site root (your own routes come first); false: no routes
+    'title' => null,       // name of the blog; null: "Blog" in the current language
+    'description' => '',   // for the feed and the overview
+    'layout' => null,      // layout of the blog pages; null: the app's default
+    'limit' => 10,         // posts per page
+    'sidebar' => true,     // categories, archive and tags beside the lists
+    'assets' => true,      // add webroot/css/crier.css to the `css` view block
+    'feed' => ['limit' => 20, 'fullText' => true],
+]],
+```
+
+The pages use their own `crier-*` classes and a small stylesheet that follows Bootstrap's CSS variables (light and dark) when Bootstrap is loaded. Override the templates `Blog/index`, `Blog/view` and the elements in `crier/blog/` (`teaser`, `meta`, `sidebar`, `pagination`) in `templates/plugin/Crier/`. Your layout needs `$this->fetch('meta')` and `$this->fetch('css')`.
+
+All routes are named, so links do not depend on the path:
+
+```php
+use Crier\Routing\BlogUrl;
+
+BlogUrl::post($post);            // '/blog/my-post'; null if the blog has no routes
+BlogUrl::category($category);
+BlogUrl::feed(true);             // with scheme and host
+// in templates: $this->Crier->postUrl($post), ->categoryUrl(), ->tagUrl(), ->authorUrl(), ->archiveUrl(2026, 12)
+// or: $this->Url->build(['_name' => 'crier.post', 'slug' => $post->slug])
+```
+
 ## Admin
 
 The admin pages are at `/admin/blog` (`Crier.manage.path`):
 
-- **Posts**: list with tabs for drafts, scheduled and published posts, filters for category, author and tag, and a title search. The form has the block editor with preview, the teaser and a sidebar for status, date, category, author, tags, cover image and the description for search engines. After saving you stay on the post.
+- **Posts**: list with tabs for drafts, scheduled and published posts, filters for category, author and tag, and a title search; visible posts have a link to their page. The form has the block editor with preview, the teaser and a sidebar for status, date, category, author, tags, cover image and the description for search engines. After saving you stay on the post.
 - **Categories**: a tree. Move categories up and down among their siblings, or to another parent. A category with subcategories cannot be deleted; deleting one keeps its posts, without category.
 - **Tags**: with the number of posts. Tags are also created by typing them into a post, separated by commas; a name that differs only in case or accents is the same tag.
 - **Authors**: name, short bio and picture. Inactive authors are no longer offered for new posts. Authors are kept apart from user accounts, so the blog runs without a user plugin; `user_id` links an author to an account.

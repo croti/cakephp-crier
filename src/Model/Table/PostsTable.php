@@ -13,6 +13,7 @@ use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
 use Crier\Html\HtmlFilter;
+use Crier\Model\Entity\Category;
 use Crier\Model\Entity\Post;
 use Crier\Model\Enum\PostStatus;
 use function Cake\I18n\__d;
@@ -181,6 +182,87 @@ class PostsTable extends Table
             Post::STATE_PUBLISHED => $this->findPublished($query, $now),
             default => $query,
         };
+    }
+
+    /**
+     * Visible posts for a list on the blog: newest first, with category,
+     * author and tags.
+     *
+     * @param \Cake\ORM\Query\SelectQuery<\Crier\Model\Entity\Post> $query Query
+     * @param \Cake\I18n\DateTime|null $now Point in time; now by default
+     * @return \Cake\ORM\Query\SelectQuery<\Crier\Model\Entity\Post>
+     */
+    public function findListed(SelectQuery $query, ?DateTime $now = null): SelectQuery
+    {
+        return $this->findPublished($query, $now)
+            ->contain(['Categories', 'Authors', 'Tags'])
+            ->orderBy([$this->aliasField('published') => 'DESC', $this->aliasField('id') => 'DESC']);
+    }
+
+    /**
+     * Posts in a category or any of its subcategories.
+     *
+     * @param \Cake\ORM\Query\SelectQuery<\Crier\Model\Entity\Post> $query Query
+     * @param \Crier\Model\Entity\Category $category Category
+     * @return \Cake\ORM\Query\SelectQuery<\Crier\Model\Entity\Post>
+     */
+    public function findInCategory(SelectQuery $query, Category $category): SelectQuery
+    {
+        $branch = $this->Categories->find()
+            ->select(['Categories.id'])
+            ->where(['Categories.lft >=' => $category->lft, 'Categories.rght <=' => $category->rght]);
+
+        return $query->where([$this->aliasField('category_id') . ' IN' => $branch]);
+    }
+
+    /**
+     * Visible posts per month, newest month first.
+     *
+     * @param \Cake\I18n\DateTime|null $now Point in time; now by default
+     * @return list<array{year: int, month: int, count: int}>
+     */
+    public function archive(?DateTime $now = null): array
+    {
+        $query = $this->find('published', now: $now);
+        $year = $query->func()->extract('year', $this->aliasField('published'));
+        $month = $query->func()->extract('month', $this->aliasField('published'));
+        $rows = $query
+            ->select(['year' => $year, 'month' => $month, 'count' => $query->func()->count('*')])
+            ->groupBy([$year, $month])
+            ->disableHydration()
+            ->all();
+        $archive = [];
+        foreach ($rows as $row) {
+            $archive[] = ['year' => (int)$row['year'], 'month' => (int)$row['month'], 'count' => (int)$row['count']];
+        }
+        usort($archive, fn(array $a, array $b): int => [$b['year'], $b['month']] <=> [$a['year'], $a['month']]);
+
+        return $archive;
+    }
+
+    /**
+     * The visible post just before (older) or after (newer) the given one.
+     *
+     * @param \Crier\Model\Entity\Post $post Post
+     * @param bool $newer Newer instead of older
+     * @param \Cake\I18n\DateTime|null $now Point in time; now by default
+     * @return \Crier\Model\Entity\Post|null
+     */
+    public function neighbour(Post $post, bool $newer, ?DateTime $now = null): ?Post
+    {
+        $published = $this->aliasField('published');
+        $id = $this->aliasField('id');
+        $direction = $newer ? 'ASC' : 'DESC';
+        $neighbour = $this->find('published', now: $now)
+            ->select([$id, $this->aliasField('title'), $this->aliasField('slug'), $published])
+            ->where(['OR' => [
+                [$published . ($newer ? ' >' : ' <') => $post->published],
+                [$published => $post->published, $id . ($newer ? ' >' : ' <') => $post->id],
+            ]])
+            ->orderBy([$published => $direction, $id => $direction])
+            ->first();
+
+        return $neighbour instanceof Post ? $neighbour : null;
     }
 
     /**

@@ -233,4 +233,34 @@ class PostsTableTest extends TestCase
         $this->assertSame([$category->id => 2], $this->Posts->countsBy('category_id'));
         $this->assertSame(['draft' => 1, 'scheduled' => 1, 'published' => 1], $this->Posts->stateCounts());
     }
+
+    public function testNeighboursWithTheSameDate(): void
+    {
+        $now = new DateTime('2026-12-15 12:00:00');
+        $a = $this->save(['title' => 'A', 'status' => 'published', 'published' => '2026-12-01 08:00:00']);
+        $b = $this->save(['title' => 'B', 'status' => 'published', 'published' => '2026-12-01 08:00:00']);
+        $c = $this->save(['title' => 'C', 'status' => 'published', 'published' => '2026-12-02 08:00:00']);
+        $this->save(['title' => 'Ahead', 'status' => 'published', 'published' => '2026-12-24 08:00:00']);
+
+        $this->assertNull($this->Posts->neighbour($a, false, $now));
+        $this->assertSame('B', $this->Posts->neighbour($a, true, $now)?->title);
+        $this->assertSame('A', $this->Posts->neighbour($b, false, $now)?->title);
+        $this->assertSame('C', $this->Posts->neighbour($b, true, $now)?->title);
+        $this->assertNull($this->Posts->neighbour($c, true, $now), 'not the scheduled post');
+    }
+
+    public function testArchive(): void
+    {
+        $now = new DateTime('2026-12-15 12:00:00');
+        $this->save(['title' => 'A', 'status' => 'published', 'published' => '2025-12-31 23:00:00']);
+        $this->save(['title' => 'B', 'status' => 'published', 'published' => '2026-02-01 08:00:00']);
+        $this->save(['title' => 'C', 'status' => 'published', 'published' => '2026-02-28 08:00:00']);
+        $this->save(['title' => 'D', 'status' => 'published', 'published' => '2026-12-24 08:00:00']);
+        $this->save(['title' => 'E']);
+
+        $this->assertSame([
+            ['year' => 2026, 'month' => 2, 'count' => 2],
+            ['year' => 2025, 'month' => 12, 'count' => 1],
+        ], $this->Posts->archive($now));
+    }
 }

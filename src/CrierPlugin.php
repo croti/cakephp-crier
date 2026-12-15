@@ -54,6 +54,8 @@ class CrierPlugin extends BasePlugin
      */
     public function routes(RouteBuilder $routes): void
     {
+        $this->blogRoutes($routes);
+
         $path = Configure::read('Crier.manage.path');
         if (!is_string($path) || trim($path, '/') === '') {
             return;
@@ -67,6 +69,58 @@ class CrierPlugin extends BasePlugin
                 $routes->connect('/', ['controller' => 'Posts', 'action' => 'index']);
                 $routes->connect('/preview', ['controller' => 'Preview', 'action' => 'blocks']);
                 $routes->fallbacks();
+            },
+        );
+    }
+
+    /**
+     * The public blog at `Crier.blog.path`, by default /blog. All routes are
+     * named (`crier.blog`, `crier.post`, …), so links do not depend on the
+     * path; see `Crier\Routing\BlogUrl`.
+     *
+     * @param \Cake\Routing\RouteBuilder $routes Route builder
+     * @return void
+     */
+    protected function blogRoutes(RouteBuilder $routes): void
+    {
+        $path = Configure::read('Crier.blog.path');
+        if (!is_string($path) || $path === '') {
+            return;
+        }
+
+        $routes->scope(
+            '/' . trim($path, '/'),
+            ['plugin' => 'Crier'],
+            function (RouteBuilder $routes): void {
+                $slug = '[a-z0-9]+(?:-[a-z0-9]+)*';
+                $routes->connect('/', ['controller' => 'Blog', 'action' => 'index'], ['_name' => 'crier.blog']);
+                $routes->connect('/feed', ['controller' => 'Feed', 'action' => 'rss'], ['_name' => 'crier.feed']);
+                $routes->connect('/sitemap.xml', ['controller' => 'Feed', 'action' => 'sitemap'], [
+                    '_name' => 'crier.sitemap',
+                ]);
+                foreach (['category', 'tag', 'author'] as $kind) {
+                    $routes->connect('/' . $kind . '/{slug}', ['controller' => 'Blog', 'action' => $kind], [
+                        '_name' => 'crier.' . $kind,
+                        'pass' => ['slug'],
+                        'slug' => $slug,
+                    ]);
+                }
+                $routes->connect('/archive/{year}', ['controller' => 'Blog', 'action' => 'archive'], [
+                    '_name' => 'crier.year',
+                    'pass' => ['year'],
+                    'year' => '[12][0-9]{3}',
+                ]);
+                $routes->connect('/archive/{year}/{month}', ['controller' => 'Blog', 'action' => 'archive'], [
+                    '_name' => 'crier.month',
+                    'pass' => ['year', 'month'],
+                    'year' => '[12][0-9]{3}',
+                    'month' => '0[1-9]|1[0-2]',
+                ]);
+                $routes->connect('/{slug}', ['controller' => 'Blog', 'action' => 'view'], [
+                    '_name' => 'crier.post',
+                    'pass' => ['slug'],
+                    'slug' => $slug,
+                ]);
             },
         );
     }

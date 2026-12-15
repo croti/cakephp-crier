@@ -430,3 +430,60 @@ msgstr ""
 
 msgid "There are no tags yet."
 msgstr ""
+
+msgid "This post does not exist."
+msgstr ""
+
+msgid "This category does not exist."
+msgstr ""
+
+msgid "This tag does not exist."
+msgstr ""
+
+msgid "Tag: {0}"
+msgstr ""
+
+msgid "This author does not exist."
+msgstr ""
+
+msgid "Archive {0}"
+msgstr ""
+
+msgid "There are no posts here yet."
+msgstr ""
+
+msgid "More posts"
+msgstr ""
+
+msgid "Older post"
+msgstr ""
+
+msgid "Newer post"
+msgstr ""
+
+msgid "by {0}"
+msgstr ""
+
+msgid "in {0}"
+msgstr ""
+
+msgid "← Older posts"
+msgstr ""
+
+msgid "Page {0} of {1}"
+msgstr ""
+
+msgid "Newer posts →"
+msgstr ""
+
+msgid "Archive"
+msgstr ""
+
+msgid "Read more"
+msgstr ""
+
+msgid "View on the blog"
+msgstr ""
+
+msgid "View"
+msgstr ""

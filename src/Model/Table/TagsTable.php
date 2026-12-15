@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace Crier\Model\Table;
 
+use Cake\I18n\DateTime;
 use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
@@ -70,6 +71,33 @@ class TagsTable extends Table
         ]);
 
         return $rules;
+    }
+
+    /**
+     * Tags with the number of visible posts, most used first.
+     *
+     * @param int $limit At most this many
+     * @param \Cake\I18n\DateTime|null $now Point in time; now by default
+     * @return list<array{tag: \Crier\Model\Entity\Tag, count: int}>
+     */
+    public function popular(int $limit = 30, ?DateTime $now = null): array
+    {
+        $query = $this->find();
+        $count = $query->func()->count('Posts.id');
+        $tags = $query
+            ->select($this)
+            ->select(['post_count' => $count])
+            ->innerJoinWith('Posts', fn($posts) => $posts->find('published', now: $now))
+            ->groupBy(['Tags.id', 'Tags.name', 'Tags.slug', 'Tags.created', 'Tags.modified'])
+            ->orderBy(['post_count' => 'DESC', 'Tags.name' => 'ASC'])
+            ->limit($limit)
+            ->all();
+        $popular = [];
+        foreach ($tags as $tag) {
+            $popular[] = ['tag' => $tag, 'count' => (int)$tag->get('post_count')];
+        }
+
+        return $popular;
     }
 
     /**
