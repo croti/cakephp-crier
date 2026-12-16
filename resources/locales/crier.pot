@@ -1041,7 +1041,7 @@ msgstr ""
 msgid "About you as an author"
 msgstr ""
 
-msgid "Empty: your profile picture is shown."
+msgid "Empty: your profile picture is shown while your profile page is public."
 msgstr ""
 
 msgid "In the blog"

@@ -146,12 +146,16 @@ class AuthorProfileTest extends TestCase
         $ann = $this->user('ann@example.com', 'Ann');
         $author = $this->author($ann, 'Ann Writer', null);
         $this->session(['Auth' => $ann->id]);
+        // A later listener does not turn the result back.
+        $later = fn(): bool => true;
+        EventManager::instance()->on('Crowd.Profile.beforeSave', ['priority' => 100], $later);
 
         $this->post('/profile', [
             'name' => 'Ann Changed',
             'email' => 'ann@example.com',
             'crier_author' => ['name' => '', 'bio' => 'Kept in the form.', 'avatar' => 'javascript:alert(1)'],
         ]);
+        EventManager::instance()->off('Crowd.Profile.beforeSave', $later);
         $this->assertResponseOk();
         $this->assertResponseContains('This field is required.');
         $this->assertResponseContains('Enter a web address');
@@ -234,13 +238,26 @@ class AuthorProfileTest extends TestCase
         $this->assertResponseContains('About Ann.');
         $this->assertResponseNotContains('crier-avatar');
 
-        // The profile picture fills in.
+        // A profile picture, but the profile page is not public: none.
         $profiles = $this->getTableLocator()->get('Crowd.Profiles');
         $profile = $profiles->newEmptyEntity();
         $profile->patch(['user_id' => $ann->id, 'avatar' => '0123456789abcdef.png'], ['guard' => false]);
         $profiles->saveOrFail($profile);
         $this->get('/blog/' . $post->slug);
+        $this->assertResponseNotContains('crier-avatar');
+
+        // Public: the profile picture fills in.
+        $profile->set('public', true);
+        $profiles->saveOrFail($profile);
+        $this->get('/blog/' . $post->slug);
         $this->assertResponseContains('class="crier-avatar" src="/pictures/0123456789abcdef.png"');
+
+        // Not for a blocked account.
+        $users = $this->getTableLocator()->get('Crowd.Users');
+        $users->updateAll(['status' => User::STATUS_BLOCKED], ['id' => $ann->id]);
+        $this->get('/blog/' . $post->slug);
+        $this->assertResponseNotContains('crier-avatar');
+        $users->updateAll(['status' => User::STATUS_ACTIVE], ['id' => $ann->id]);
 
         // Switched off.
         Configure::write('Crier.users.picture', false);
@@ -268,10 +285,16 @@ class AuthorProfileTest extends TestCase
         $this->session(['Auth' => $ann->id]);
 
         $this->get('/profile');
-        $this->assertResponseContains('Empty: your profile picture is shown.');
+        $this->assertResponseContains('Empty: your profile picture is shown while your profile page is public.');
         Configure::write('Crier.users.picture', false);
         $this->get('/profile');
-        $this->assertResponseNotContains('Empty: your profile picture is shown.');
+        $this->assertResponseNotContains('Empty: your profile picture is shown while your profile page is public.');
+
+        // Without public profile pages the picture never stands in.
+        Configure::write('Crier.users.picture', true);
+        Configure::write('Crowd.people.path', null);
+        $this->get('/profile');
+        $this->assertResponseNotContains('Empty: your profile picture is shown while your profile page is public.');
     }
 
     /**

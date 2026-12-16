@@ -75,9 +75,13 @@ class UserAccounts
     /**
      * Picture URLs of accounts by id, for authors without a picture of
      * their own: what the account entity's `avatarUrl()` gives (Crowd's
-     * profile picture), loaded with the table's `withProfile()` when it has
-     * one. Off with `Crier.users.picture` false. Accounts without a picture
-     * are left out.
+     * profile picture). Off with `Crier.users.picture` false. Accounts
+     * without a picture are left out.
+     *
+     * With a `Profiles` association (Crowd) only active accounts whose
+     * profile is public count: the picture is the person's to show, and
+     * only the profile and the key are loaded. A profile table without a
+     * `public` column gives none.
      *
      * @param list<int|string> $ids Account ids
      * @return array<int|string, string>
@@ -100,9 +104,17 @@ class UserAccounts
             return [];
         }
         try {
-            $query = $table->find()->where([$table->aliasField($key) . ' IN' => $ids]);
-            if (method_exists($table, 'withProfile')) {
-                $query->contain($table->withProfile());
+            $query = $table->hasFinder('active') ? $table->find('active') : $table->find();
+            $query->where([$table->aliasField($key) . ' IN' => $ids]);
+            if ($table->hasAssociation('Profiles')) {
+                $profiles = $table->getAssociation('Profiles');
+                if (!$profiles->getTarget()->getSchema()->hasColumn('public')) {
+                    return [];
+                }
+                $query->select([$table->aliasField($key)])
+                    ->contain(['Profiles'])
+                    ->select($profiles)
+                    ->where([$profiles->aliasField('public') => true]);
             }
             $pictures = [];
             foreach ($query->all() as $account) {

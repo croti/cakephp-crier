@@ -13,6 +13,7 @@ use Cake\ORM\Locator\LocatorAwareTrait;
 use Crier\Model\Entity\Author;
 use Crier\Model\Table\AuthorsTable;
 use Crier\Routing\BlogUrl;
+use Crowd\CrowdPlugin;
 use WeakMap;
 use function Cake\I18n\__d;
 
@@ -126,10 +127,23 @@ class AuthorProfile implements EventListenerInterface
             'data' => [
                 'author' => $author,
                 'authorUrl' => BlogUrl::author($author),
-                'pictureFallback' => Configure::read('Crier.users.picture') !== false,
+                'pictureFallback' => Configure::read('Crier.users.picture') !== false
+                    && static::publicProfiles(),
             ],
         ];
         $event->setData('sections', $sections);
+    }
+
+    /**
+     * Whether Crowd offers public profile pages (and so the switch that
+     * lets the profile picture stand in for an author's own). Called only
+     * when Crowd is used.
+     *
+     * @return bool
+     */
+    protected static function publicProfiles(): bool
+    {
+        return CrowdPlugin::publicProfiles();
     }
 
     /**
@@ -206,6 +220,8 @@ class AuthorProfile implements EventListenerInterface
         }
         $author = $this->author($user, (array)$event->getData('data'));
         if ($author !== null && $author->hasErrors()) {
+            // Stopped, so that no later listener turns the result back.
+            $event->stopPropagation();
             $event->setResult(false);
         }
     }
@@ -227,6 +243,7 @@ class AuthorProfile implements EventListenerInterface
             return;
         }
         if (!$this->authors()->save($author, ['atomic' => false])) {
+            $event->stopPropagation();
             $event->setResult(false);
         }
     }

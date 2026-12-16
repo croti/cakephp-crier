@@ -38,4 +38,6 @@ $field = fn(string $name, array $options): string => $this->element('Crier.crier
     'label' => __d('crier', 'Picture'),
     'placeholder' => __d('crier', 'https://… or /…'),
     'maxlength' => 2048,
-] + ($pictureFallback ? ['help' => __d('crier', 'Empty: your profile picture is shown.')] : [])) ?>
+] + ($pictureFallback
+    ? ['help' => __d('crier', 'Empty: your profile picture is shown while your profile page is public.')]
+    : [])) ?>

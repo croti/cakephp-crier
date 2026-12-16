@@ -299,7 +299,8 @@ return [
     // users, Crowd's profile page shows a section "Author in the blog" to
     // users linked to an author, who change its name, text and picture
     // there; false: not. `picture`: an author without a picture of their
-    // own shows the picture of their account (Crowd's profile picture;
+    // own shows the picture of their account (Crowd's profile picture,
+    // only while the account is active and its profile page public;
     // another table: its entities' avatarUrl()); false: none. `posts`:
     // Crowd's public profile pages list this many of the latest posts of
     // the person's author (section "In the blog"); 0: none.

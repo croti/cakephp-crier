@@ -1043,8 +1043,8 @@ msgstr "Dieser Autor ist inaktiv: Er wird für neue Beiträge nicht angeboten."
 msgid "About you as an author"
 msgstr "Über Sie als Autor"
 
-msgid "Empty: your profile picture is shown."
-msgstr "Leer: Ihr Profilbild wird angezeigt."
+msgid "Empty: your profile picture is shown while your profile page is public."
+msgstr "Leer: Ihr Profilbild wird angezeigt, solange Ihre Profilseite öffentlich ist."
 
 msgid "In the blog"
 msgstr "Im Blog"
