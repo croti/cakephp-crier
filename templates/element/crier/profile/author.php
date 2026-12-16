@@ -7,10 +7,12 @@
  * @var \Cake\View\View $this
  * @var \Crier\Model\Entity\Author $author
  * @var string|null $authorUrl
+ * @var bool|null $pictureFallback Whether an empty picture shows the profile picture
  */
 use function Cake\Core\h;
 use function Cake\I18n\__d;
 
+$pictureFallback ??= false;
 $field = fn(string $name, array $options): string => $this->element('Crier.crier/manage/field', [
     'field' => 'crier_author.' . $name,
     'options' => $options + ['required' => false],
@@ -36,4 +38,4 @@ $field = fn(string $name, array $options): string => $this->element('Crier.crier
     'label' => __d('crier', 'Picture'),
     'placeholder' => __d('crier', 'https://… or /…'),
     'maxlength' => 2048,
-]) ?>
+] + ($pictureFallback ? ['help' => __d('crier', 'Empty: your profile picture is shown.')] : [])) ?>

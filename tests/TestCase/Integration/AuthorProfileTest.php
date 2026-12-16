@@ -9,6 +9,7 @@ use Cake\TestSuite\IntegrationTestTrait;
 use Cake\TestSuite\TestCase;
 use Crier\Integration\AuthorProfile;
 use Crier\Model\Entity\Author;
+use Crier\Model\Entity\Post;
 use Crier\Model\Table\AuthorsTable;
 use Crier\Test\TestCase\IntegrationsTrait;
 use Crowd\Model\Entity\User;
@@ -214,6 +215,66 @@ class AuthorProfileTest extends TestCase
     }
 
     /**
+     * The box below a post: the author's own picture, else the profile
+     * picture of the linked account, else none.
+     *
+     * @return void
+     */
+    public function testPictureFallback(): void
+    {
+        Configure::write('Crowd.profile.avatar.url', '/pictures');
+        Configure::write('Crowd.access.public', ['Crier.Blog::*']);
+        $ann = $this->user('ann@example.com', 'Ann');
+        $author = $this->author($ann, 'Ann Writer', 'About Ann.');
+        $post = $this->publish('Anns Beitrag', $author);
+
+        // Neither the author nor the account has a picture.
+        $this->get('/blog/' . $post->slug);
+        $this->assertResponseOk();
+        $this->assertResponseContains('About Ann.');
+        $this->assertResponseNotContains('crier-avatar');
+
+        // The profile picture fills in.
+        $profiles = $this->getTableLocator()->get('Crowd.Profiles');
+        $profile = $profiles->newEmptyEntity();
+        $profile->patch(['user_id' => $ann->id, 'avatar' => '0123456789abcdef.png'], ['guard' => false]);
+        $profiles->saveOrFail($profile);
+        $this->get('/blog/' . $post->slug);
+        $this->assertResponseContains('class="crier-avatar" src="/pictures/0123456789abcdef.png"');
+
+        // Switched off.
+        Configure::write('Crier.users.picture', false);
+        $this->get('/blog/' . $post->slug);
+        $this->assertResponseNotContains('crier-avatar');
+        Configure::write('Crier.users.picture', true);
+
+        // The author's own picture wins.
+        $author->avatar = '/img/ann.png';
+        $this->Authors->saveOrFail($author);
+        $this->get('/blog/' . $post->slug);
+        $this->assertResponseContains('class="crier-avatar" src="/img/ann.png"');
+        $this->assertResponseNotContains('0123456789abcdef.png');
+    }
+
+    /**
+     * The profile section says what an empty picture does.
+     *
+     * @return void
+     */
+    public function testPictureHint(): void
+    {
+        $ann = $this->user('ann@example.com', 'Ann');
+        $this->author($ann, 'Ann Writer', null);
+        $this->session(['Auth' => $ann->id]);
+
+        $this->get('/profile');
+        $this->assertResponseContains('Empty: your profile picture is shown.');
+        Configure::write('Crier.users.picture', false);
+        $this->get('/profile');
+        $this->assertResponseNotContains('Empty: your profile picture is shown.');
+    }
+
+    /**
      * The listener is added once, however often the plugin boots.
      *
      * @return void
@@ -238,6 +299,25 @@ class AuthorProfileTest extends TestCase
         return $this->Users->saveOrFail(
             $this->Users->newEntity(['email' => $email, 'name' => $name, 'password' => 'Secret-123-xyz']),
         );
+    }
+
+    /**
+     * @param string $title Title
+     * @param \Crier\Model\Entity\Author $author Author
+     * @return \Crier\Model\Entity\Post
+     */
+    protected function publish(string $title, Author $author): Post
+    {
+        $posts = $this->getTableLocator()->get('Crier.Posts');
+        $post = $posts->newEntity([
+            'title' => $title,
+            'status' => 'published',
+            'published' => '2026-11-03 10:00:00',
+            'author_id' => $author->id,
+        ]);
+
+        /** @var \Crier\Model\Entity\Post */
+        return $posts->saveOrFail($post);
     }
 
     /**

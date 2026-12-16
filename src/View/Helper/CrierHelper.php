@@ -11,6 +11,7 @@ use Crier\Block\BlockList;
 use Crier\Block\BlockRegistry;
 use Crier\Block\ContainerBlockInterface;
 use Crier\Integration\Plugins;
+use Crier\Integration\UserAccounts;
 use Crier\Model\Entity\Author;
 use Crier\Model\Entity\Category;
 use Crier\Model\Entity\Post;
@@ -73,6 +74,13 @@ class CrierHelper extends Helper
      * @var bool
      */
     protected bool $autosaveAssetsAdded = false;
+
+    /**
+     * Pictures of user accounts already looked up: id => URL or null.
+     *
+     * @var array<int|string, string|null>
+     */
+    protected array $accountPictures = [];
 
     /**
      * @var array<string, mixed>
@@ -197,6 +205,47 @@ class CrierHelper extends Helper
     public function authorUrl(Author $author): ?string
     {
         return BlogUrl::author($author);
+    }
+
+    /**
+     * Address of an author's picture: their own, else the picture of the
+     * user account they are linked to (Crowd's profile picture; off with
+     * `Crier.users.picture` false). Null without either.
+     *
+     * Pass the other authors of the page as `$others` to look up their
+     * accounts in the same query.
+     *
+     * @param \Crier\Model\Entity\Author $author Author
+     * @param iterable<\Crier\Model\Entity\Author|null> $others More authors of the page
+     * @return string|null
+     */
+    public function authorPicture(Author $author, iterable $others = []): ?string
+    {
+        if (is_string($author->avatar) && trim($author->avatar) !== '') {
+            return $this->appUrl(trim($author->avatar));
+        }
+        $userId = $author->user_id;
+        if ($userId === null) {
+            return null;
+        }
+        if (!array_key_exists($userId, $this->accountPictures)) {
+            $ids = [$userId];
+            foreach ($others as $other) {
+                if ($other instanceof Author && $other->user_id !== null && !$other->avatar) {
+                    $ids[] = $other->user_id;
+                }
+            }
+            $ids = array_values(array_filter(
+                array_unique($ids),
+                fn(int $id): bool => !array_key_exists($id, $this->accountPictures),
+            ));
+            $found = (new UserAccounts())->pictures($ids);
+            foreach ($ids as $id) {
+                $this->accountPictures[$id] = $found[$id] ?? null;
+            }
+        }
+
+        return $this->accountPictures[$userId];
     }
 
     /**

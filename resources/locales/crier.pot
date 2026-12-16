@@ -1040,3 +1040,6 @@ msgstr ""
 
 msgid "About you as an author"
 msgstr ""
+
+msgid "Empty: your profile picture is shown."
+msgstr ""

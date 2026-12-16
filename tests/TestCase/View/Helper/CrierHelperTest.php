@@ -6,6 +6,7 @@ namespace Crier\Test\TestCase\View\Helper;
 use Cake\TestSuite\TestCase;
 use Cake\View\View;
 use Crier\Block\BlockList;
+use Crier\Model\Entity\Author;
 use Crier\View\Helper\CrierHelper;
 
 class CrierHelperTest extends TestCase
@@ -100,5 +101,20 @@ class CrierHelperTest extends TestCase
                 ['type' => 'text', 'data' => ['html' => '<p>Absatz</p>']],
             ]),
         );
+    }
+
+    /**
+     * An author's own picture; without one and without a user plugin none.
+     *
+     * @return void
+     */
+    public function testAuthorPicture(): void
+    {
+        $author = new Author(['name' => 'Ann', 'avatar' => 'https://example.com/ann.png']);
+        $this->assertSame('https://example.com/ann.png', $this->Crier->authorPicture($author));
+
+        $author = new Author(['name' => 'Ann', 'avatar' => '', 'user_id' => 3]);
+        $this->assertNull($this->Crier->authorPicture($author));
+        $this->assertNull($this->Crier->authorPicture(new Author(['name' => 'Bob'])));
     }
 }

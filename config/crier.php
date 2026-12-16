@@ -298,10 +298,13 @@ return [
     // select box; null: the table's display field. `profile`: with Crowd's
     // users, Crowd's profile page shows a section "Author in the blog" to
     // users linked to an author, who change its name, text and picture
-    // there; false: not.
+    // there; false: not. `picture`: an author without a picture of their
+    // own shows the picture of their account (Crowd's profile picture;
+    // another table: its entities' avatarUrl()); false: none.
     'users' => [
         'table' => null,
         'title' => null,
         'profile' => true,
+        'picture' => true,
     ],
 ];

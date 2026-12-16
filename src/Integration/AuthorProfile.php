@@ -118,7 +118,11 @@ class AuthorProfile implements EventListenerInterface
         $sections[] = [
             'title' => __d('crier', 'Author in the blog'),
             'element' => 'Crier.crier/profile/author',
-            'data' => ['author' => $author, 'authorUrl' => BlogUrl::author($author)],
+            'data' => [
+                'author' => $author,
+                'authorUrl' => BlogUrl::author($author),
+                'pictureFallback' => Configure::read('Crier.users.picture') !== false,
+            ],
         ];
         $event->setData('sections', $sections);
     }

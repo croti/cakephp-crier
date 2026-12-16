@@ -73,6 +73,55 @@ class UserAccounts
     }
 
     /**
+     * Picture URLs of accounts by id, for authors without a picture of
+     * their own: what the account entity's `avatarUrl()` gives (Crowd's
+     * profile picture), loaded with the table's `withProfile()` when it has
+     * one. Off with `Crier.users.picture` false. Accounts without a picture
+     * are left out.
+     *
+     * @param list<int|string> $ids Account ids
+     * @return array<int|string, string>
+     */
+    public function pictures(array $ids): array
+    {
+        $ids = array_values(array_unique(array_filter(
+            $ids,
+            fn(int|string $id): bool => is_int($id) || ctype_digit($id),
+        )));
+        if ($ids === [] || Configure::read('Crier.users.picture') === false) {
+            return [];
+        }
+        $table = $this->table();
+        if ($table === null) {
+            return [];
+        }
+        $key = $table->getPrimaryKey();
+        if (!is_string($key)) {
+            return [];
+        }
+        try {
+            $query = $table->find()->where([$table->aliasField($key) . ' IN' => $ids]);
+            if (method_exists($table, 'withProfile')) {
+                $query->contain($table->withProfile());
+            }
+            $pictures = [];
+            foreach ($query->all() as $account) {
+                if (!method_exists($account, 'avatarUrl')) {
+                    continue;
+                }
+                $url = $account->avatarUrl();
+                if (is_string($url) && $url !== '') {
+                    $pictures[$account->get($key)] = $url;
+                }
+            }
+
+            return $pictures;
+        } catch (Throwable) {
+            return [];
+        }
+    }
+
+    /**
      * Id of the signed-in user, from the `identity` request attribute.
      *
      * @param \Cake\Http\ServerRequest $request Request

@@ -58,8 +58,9 @@ if ($feed !== null) {
 
     <?php if ($post->author && $post->author->bio) : ?>
         <aside class="crier-author-box">
-            <?php if ($post->author->avatar) : ?>
-                <img class="crier-avatar" src="<?= h($this->Crier->appUrl($post->author->avatar)) ?>" alt="" width="64" height="64">
+            <?php $picture = $this->Crier->authorPicture($post->author); ?>
+            <?php if ($picture !== null) : ?>
+                <img class="crier-avatar" src="<?= h($picture) ?>" alt="" width="64" height="64">
             <?php endif; ?>
             <div>
                 <p class="crier-author-name">

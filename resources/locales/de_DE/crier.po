@@ -1042,3 +1042,6 @@ msgstr "Dieser Autor ist inaktiv: Er wird für neue Beiträge nicht angeboten."
 
 msgid "About you as an author"
 msgstr "Über Sie als Autor"
+
+msgid "Empty: your profile picture is shown."
+msgstr "Leer: Ihr Profilbild wird angezeigt."
