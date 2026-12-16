@@ -1027,3 +1027,18 @@ msgstr "Verwerfen"
 
 msgid "Discard the automatic save?"
 msgstr "Die automatische Sicherung verwerfen?"
+
+msgid "Author in the blog"
+msgstr "Autor im Blog"
+
+msgid "Shown with your posts."
+msgstr "Wird bei Ihren Beiträgen angezeigt."
+
+msgid "View your author page"
+msgstr "Ihre Autorenseite ansehen"
+
+msgid "This author is inactive: it is not offered for new posts."
+msgstr "Dieser Autor ist inaktiv: Er wird für neue Beiträge nicht angeboten."
+
+msgid "About you as an author"
+msgstr "Über Sie als Autor"

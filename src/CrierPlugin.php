@@ -15,6 +15,7 @@ use Crier\Command\InstallCommand;
 use Crier\Command\RevisionsPruneCommand;
 use Crier\Command\RolesCommand;
 use Crier\Install\AppConfigFile;
+use Crier\Integration\AuthorProfile;
 use Crier\Integration\CrouteSetup;
 use Crier\Integration\Plugins;
 
@@ -150,6 +151,9 @@ class CrierPlugin extends BasePlugin
         if (Plugins::uses(Plugins::CROUTE)) {
             CrouteSetup::apply();
         }
+        // Checks `AuthorProfile::enabled()` on each event: the app may
+        // switch Crowd or the section off after the plugin booted.
+        AuthorProfile::register();
     }
 
     /**

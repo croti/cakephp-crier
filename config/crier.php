@@ -295,9 +295,13 @@ return [
     // writes as their author. Account ids must be whole numbers (the
     // `user_id` columns are integers). `table`: null takes Crowd's users when Crowd
     // is used; any table works (`'Users'`). `title`: field shown in the
-    // select box; null: the table's display field.
+    // select box; null: the table's display field. `profile`: with Crowd's
+    // users, Crowd's profile page shows a section "Author in the blog" to
+    // users linked to an author, who change its name, text and picture
+    // there; false: not.
     'users' => [
         'table' => null,
         'title' => null,
+        'profile' => true,
     ],
 ];

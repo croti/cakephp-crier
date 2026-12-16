@@ -449,6 +449,7 @@ Crier uses the other plugins of the family when they are loaded; none of them is
 - The tabs of the admin pages show only what the user may open.
 - Comments are moderated with `Crier.Manage/Comments` (part of the role editor). The blog itself (`Crier.Blog`) must be open to read and write comments: add `'Crier.Blog::*'` to `Crowd.access.public` for guests and to `Crowd.access.signedIn` for everybody signed in, or open it in the matrix.
 - With `'crowd' => false`, or Crowd's `authorization` switched off, posts are not limited to their owners: every role allowed `Posts::edit` edits all posts.
+- Crowd's profile page (`/profile`) gets a section *Author in the blog* for users linked to an author: there they change the author's name, text and picture, saved together with the profile. The address, the account link and *active* stay with the admin pages. `'users' => ['profile' => false]` removes the section; with another accounts table in `Crier.users` it is not shown.
 
 Another user system works too: Crier reads the signed-in user from the request's `identity` attribute (cakephp/authentication), stores its id on new posts and links authors to the accounts in `Crier.users`:
 

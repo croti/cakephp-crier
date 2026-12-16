@@ -1025,3 +1025,18 @@ msgstr ""
 
 msgid "Discard the automatic save?"
 msgstr ""
+
+msgid "Author in the blog"
+msgstr ""
+
+msgid "Shown with your posts."
+msgstr ""
+
+msgid "View your author page"
+msgstr ""
+
+msgid "This author is inactive: it is not offered for new posts."
+msgstr ""
+
+msgid "About you as an author"
+msgstr ""
