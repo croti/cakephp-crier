@@ -17,10 +17,14 @@ use WeakMap;
 use function Cake\I18n\__d;
 
 /**
- * The author on Crowd's profile page: a user whose account is linked to an
- * author changes the author's name, text and picture there (section
- * "Author in the blog", fields `crier_author.<column>`). Saved with the
- * profile, in its transaction. `Crier.users.profile` false switches it off.
+ * The author on Crowd's profile pages.
+ *
+ * - Own profile page: a user whose account is linked to an author changes
+ *   the author's name, text and picture there (section "Author in the
+ *   blog", fields `crier_author.<column>`). Saved with the profile, in its
+ *   transaction. `Crier.users.profile` false switches it off.
+ * - Public profile page: the latest posts of the author (section "In the
+ *   blog"); `Crier.users.posts` sets how many, 0 switches it off.
  */
 class AuthorProfile implements EventListenerInterface
 {
@@ -90,6 +94,7 @@ class AuthorProfile implements EventListenerInterface
             'Crowd.Profile.sections' => 'sections',
             'Crowd.Profile.beforeSave' => 'beforeSave',
             'Crowd.Profile.afterSave' => 'afterSave',
+            'Crowd.Person.sections' => 'personSections',
         ];
     }
 
@@ -122,6 +127,66 @@ class AuthorProfile implements EventListenerInterface
                 'author' => $author,
                 'authorUrl' => BlogUrl::author($author),
                 'pictureFallback' => Configure::read('Crier.users.picture') !== false,
+            ],
+        ];
+        $event->setData('sections', $sections);
+    }
+
+    /**
+     * Whether a person's posts are shown on Crowd's public profile pages,
+     * and how many: `Crier.users.posts` (default 5), 0 when not.
+     *
+     * @return int
+     */
+    public static function personPosts(): int
+    {
+        if (!Plugins::uses(Plugins::CROWD)) {
+            return 0;
+        }
+        $table = Configure::read('Crier.users.table');
+        if ($table !== null && $table !== '' && $table !== 'Crowd.Users') {
+            return 0;
+        }
+        $limit = Configure::read('Crier.users.posts', 5);
+
+        return is_numeric($limit) ? max(0, (int)$limit) : 0;
+    }
+
+    /**
+     * The public profile page: the author's latest posts, when there are any.
+     *
+     * @param \Cake\Event\EventInterface<object> $event Event
+     * @return void
+     */
+    public function personSections(EventInterface $event): void
+    {
+        $user = $event->getData('user');
+        $limit = static::personPosts();
+        if ($limit === 0 || !$user instanceof EntityInterface) {
+            return;
+        }
+        $id = $user->get('id');
+        if (!is_int($id) && !(is_string($id) && ctype_digit($id))) {
+            return;
+        }
+        $author = $this->authors()->forUser($id);
+        if ($author === null) {
+            return;
+        }
+        $query = $this->authors()->Posts->find('listed')->where(['Posts.author_id' => $author->id]);
+        $count = $query->count();
+        if ($count === 0) {
+            return;
+        }
+        $sections = (array)$event->getData('sections');
+        $sections[] = [
+            'title' => __d('crier', 'In the blog'),
+            'element' => 'Crier.crier/profile/posts',
+            'data' => [
+                'author' => $author,
+                'posts' => $query->limit($limit)->all()->toList(),
+                'count' => $count,
+                'authorUrl' => BlogUrl::author($author),
             ],
         ];
         $event->setData('sections', $sections);

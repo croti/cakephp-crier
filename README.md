@@ -451,6 +451,7 @@ Crier uses the other plugins of the family when they are loaded; none of them is
 - With `'crowd' => false`, or Crowd's `authorization` switched off, posts are not limited to their owners: every role allowed `Posts::edit` edits all posts.
 - Crowd's profile page (`/profile`) gets a section *Author in the blog* for users linked to an author: there they change the author's name, text and picture, saved together with the profile. The address, the account link and *active* stay with the admin pages. `'users' => ['profile' => false]` removes the section; with another accounts table in `Crier.users` it is not shown.
 - An author without a picture of their own shows the profile picture of the linked account (in the box below a post; `$this->Crier->authorPicture($author)` in your templates). `'users' => ['picture' => false]` turns this off. With another accounts table, entities with an `avatarUrl()` method work the same.
+- Crowd's public profile pages (`/people/{id}`, for users who switched theirs on) get a section *In the blog* with the latest posts of the person's author and a link to the author page, when there are posts. `'users' => ['posts' => 5]` sets how many; 0 removes the section.
 
 Another user system works too: Crier reads the signed-in user from the request's `identity` attribute (cakephp/authentication), stores its id on new posts and links authors to the accounts in `Crier.users`:
 

@@ -300,11 +300,14 @@ return [
     // users linked to an author, who change its name, text and picture
     // there; false: not. `picture`: an author without a picture of their
     // own shows the picture of their account (Crowd's profile picture;
-    // another table: its entities' avatarUrl()); false: none.
+    // another table: its entities' avatarUrl()); false: none. `posts`:
+    // Crowd's public profile pages list this many of the latest posts of
+    // the person's author (section "In the blog"); 0: none.
     'users' => [
         'table' => null,
         'title' => null,
         'profile' => true,
         'picture' => true,
+        'posts' => 5,
     ],
 ];

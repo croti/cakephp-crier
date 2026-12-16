@@ -275,6 +275,55 @@ class AuthorProfileTest extends TestCase
     }
 
     /**
+     * Crowd's public profile page lists the latest listed posts of the
+     * person's author, with a link to all of them.
+     *
+     * @return void
+     */
+    public function testPublicPagePosts(): void
+    {
+        Configure::write('Crowd.access.public', ['Crier.Blog::*']);
+        $ann = $this->user('ann@example.com', 'Ann');
+        $profiles = $this->getTableLocator()->get('Crowd.Profiles');
+        $profile = $profiles->newEmptyEntity();
+        $profile->patch(['user_id' => $ann->id, 'public' => true], ['guard' => false]);
+        $profiles->saveOrFail($profile);
+
+        // No author yet: no section.
+        $this->get('/people/' . $ann->id);
+        $this->assertResponseOk();
+        $this->assertResponseNotContains('In the blog');
+
+        // An author without listed posts: still none.
+        $author = $this->author($ann, 'Ann Writer', null);
+        $draft = $this->publish('Entwurf', $author);
+        $draft->status = 'draft';
+        $this->getTableLocator()->get('Crier.Posts')->saveOrFail($draft);
+        $this->get('/people/' . $ann->id);
+        $this->assertResponseNotContains('In the blog');
+
+        Configure::write('Crier.users.posts', 2);
+        $this->publish('Erster', $author, '2026-11-01 10:00:00');
+        $this->publish('Zweiter', $author, '2026-11-02 10:00:00');
+        $this->publish('Dritter', $author, '2026-11-03 10:00:00');
+        $this->publish('Später', $author, '2999-01-01 10:00:00');
+        $this->get('/people/' . $ann->id);
+        $this->assertResponseContains('<h2 class="h5 mb-3">In the blog</h2>');
+        $this->assertResponseContains('>Dritter</a>');
+        $this->assertResponseContains('>Zweiter</a>');
+        $this->assertResponseNotContains('>Erster</a>');
+        $this->assertResponseNotContains('Später');
+        $this->assertResponseNotContains('Entwurf');
+        $this->assertResponseContains('href="/blog/author/ann-writer"');
+        $this->assertResponseContains('All posts by Ann Writer (3)');
+        $this->assertResponseNotContains('ann@example.com');
+
+        Configure::write('Crier.users.posts', 0);
+        $this->get('/people/' . $ann->id);
+        $this->assertResponseNotContains('In the blog');
+    }
+
+    /**
      * The listener is added once, however often the plugin boots.
      *
      * @return void
@@ -304,15 +353,16 @@ class AuthorProfileTest extends TestCase
     /**
      * @param string $title Title
      * @param \Crier\Model\Entity\Author $author Author
+     * @param string $published Publishing time
      * @return \Crier\Model\Entity\Post
      */
-    protected function publish(string $title, Author $author): Post
+    protected function publish(string $title, Author $author, string $published = '2026-11-03 10:00:00'): Post
     {
         $posts = $this->getTableLocator()->get('Crier.Posts');
         $post = $posts->newEntity([
             'title' => $title,
             'status' => 'published',
-            'published' => '2026-11-03 10:00:00',
+            'published' => $published,
             'author_id' => $author->id,
         ]);
 

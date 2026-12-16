@@ -1045,3 +1045,9 @@ msgstr "Über Sie als Autor"
 
 msgid "Empty: your profile picture is shown."
 msgstr "Leer: Ihr Profilbild wird angezeigt."
+
+msgid "In the blog"
+msgstr "Im Blog"
+
+msgid "All posts by {0}"
+msgstr "Alle Beiträge von {0}"

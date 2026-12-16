@@ -1043,3 +1043,9 @@ msgstr ""
 
 msgid "Empty: your profile picture is shown."
 msgstr ""
+
+msgid "In the blog"
+msgstr ""
+
+msgid "All posts by {0}"
+msgstr ""
